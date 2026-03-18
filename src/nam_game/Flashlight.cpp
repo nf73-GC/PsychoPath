@@ -3,8 +3,8 @@
 
 void Flashlight::OnInit()
 {
-	m_duration.Init(120.f, false, true);
-	m_strokingTimer.Init(120.f * 0.05f, false, true);
+	m_duration.Init(MAX_BATTERY, false, true);
+	m_strokingTimer.Init(PAUSE_BATTERY_STROKING, false, true);
 	m_desactivateTimer.Init(0.1f, false, true);
 	m_activateTimer.Init(0.1f, false, true);
 
@@ -50,10 +50,7 @@ void Flashlight::OnUpdate()
 	}
 
 	float timeRemaining = (m_duration.GetProgress() / m_duration.GetTargetTime()) * 100.f;
-	if(timeRemaining >= 75.f)
-	{
-		//m_maxIntensity -= dt;
-	}
+
 	if (timeRemaining >= 75.f)
 	{
 		

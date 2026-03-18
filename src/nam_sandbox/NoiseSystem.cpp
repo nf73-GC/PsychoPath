@@ -31,11 +31,7 @@ void NoiseSystem::Update(Ecs& ecs)
 
 	auto IsMonsterOnlyInSoundRange = [&](XMFLOAT3 monsterPos, XMFLOAT3 soundPos, float soundRange) -> bool
 		{
-			float dx = (monsterPos.x - soundPos.x);
-			float dy = (monsterPos.y - soundPos.y);
-			float dz = (monsterPos.z - soundPos.z);
-
-			float sqrSoundDist = dx * dx + dy * dy + dz * dz;
+			float sqrSoundDist = Maths::GetSquareDistance(monsterPos, soundPos);
 
 			Vector<GameObject*> objs = p_scene->GetAllGameObjectsWithTag({ (int)TagObject::_WallIsolate });
 
@@ -50,17 +46,14 @@ void NoiseSystem::Update(Ecs& ecs)
 				bool allRaysBlocked = true;
 				float hitDist = 0;
 
-					XMVECTOR origin = {};
-					origin = XMLoadFloat3(&soundPos);
+				XMFLOAT3 dir = Maths::GetDirection(monsterPos, soundPos);
 
-					XMVECTOR dir = XMVector3Normalize(XMVectorSubtract(XMLoadFloat3(&monsterPos), origin));
+				if (box.Intersects(XMLoadFloat3(&soundPos), XMLoadFloat3(&dir), hitDist) == false)
+				{
+					allRaysBlocked = false;
+					break;
+				}
 
-					if (box.Intersects(origin, dir, hitDist) == false)
-					{
-						allRaysBlocked = false;
-						break;
-					}
-		
 				if (allRaysBlocked)
 				{
 					if (hitDist * hitDist < sqrSoundDist)
@@ -88,10 +81,6 @@ void NoiseSystem::Update(Ecs& ecs)
 
 			if (IsMonsterOnlyInSoundRange(monsterPos, soundPos, nc.m_soundRange))
 			{
-				//TODO Remove
-				Print("Monster heard you ! You're in the merde");
-				AudioManager::PlaySound("Vine", 1.f);
-
 				Monster* p_monsterCast = (Monster*)p_monster;
 
 				p_monsterCast->SetSeek(true);

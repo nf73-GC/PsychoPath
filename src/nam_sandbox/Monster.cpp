@@ -46,14 +46,11 @@ void Monster::OnUpdate()
 
 	XMFLOAT3 m = mp_transform->GetWorldPosition();
 	m.y = 0.f;
-	XMVECTOR monsterPos = XMLoadFloat3(&m);
 
 	XMFLOAT3 p = p_player->mp_transform->GetWorldPosition();
 	p.y = 0.f;
-	XMVECTOR playerPos = XMLoadFloat3(&p);
 
-	XMFLOAT3 dir = {};
-	XMStoreFloat3(&dir, XMVector3Normalize(XMVectorSubtract(playerPos, monsterPos)));
+	XMFLOAT3 dir = Maths::GetDirection(m, p);
 	XMVECTOR dirV = XMLoadFloat3(&dir);
 
 	float dt = CHRONO.GetScaledDeltaTime();
@@ -90,8 +87,12 @@ void Monster::SetSeek(bool state)
 {
 	m_seek = state;
 
-	if(m_seek)
+	if (m_seek)
+	{
+		Print("Monster heard you ! You're in the merde");
+		AudioManager::PlaySound("Vine", 1.f);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
+	}
 	else
 	{
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
@@ -108,36 +109,24 @@ bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float
 		BoxColliderComponent& bc = p_player->GetComponent<BoxColliderComponent>();
 		DirectX::BoundingOrientedBox box = bc.m_box;
 
-		float hitDist = 0;
+		XMVECTOR monsterPos = XMLoadFloat3(&m);
+		XMVECTOR playerPos = XMLoadFloat3(&box.Center);
 
-		bool m_isSeen = false;
-		int raysPerSide = 5.f;
+		XMVECTOR toPlayer = XMVector3Normalize(playerPos - monsterPos);
 
-		float step = (box.Extents.y) / (raysPerSide + 0.5f);
+		XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
+		XMVECTOR forwardV = XMLoadFloat3(&forward);
 
-		for (int i = -raysPerSide; i < raysPerSide + 1; i++)
-		{
-			XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
-			forward.y += i * step;
+		float dot = XMVectorGetX(XMVector3Dot(forwardV, toPlayer));
 
-			XMVECTOR forwardV = XMVector3Normalize(XMLoadFloat3(&forward));
+		float fov = XM_PIDIV4;
+		float threshold = cosf(fov * 0.5f);
 
-			if (box.Intersects(XMLoadFloat3(&m), forwardV, hitDist))
-			{
-				m_isSeen = true;
-				break;
-			}
-		}
-
-		if (m_isSeen == false)
+		if (dot <= threshold)
 			return false;
 	}
 
-	float dx = (m.x - p.x);
-	float dy = (m.y - p.y);
-	float dz = (m.z - p.z);
-
-	float sqrSoundDist = dx * dx + dy * dy + dz * dz;
+	float sqrSoundDist = Maths::GetSquareDistance(m, p);
 
 	Vector<GameObject*> objs = GetScene()->GetAllGameObjectsWithTag({ (int)TagObject::_WallIsolate, (int)TagObject::_WallPaper });
 	for (GameObject* obj : objs)

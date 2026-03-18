@@ -27,7 +27,7 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	mp_transform->SetWorldPosition({ 0, 1, 0 });
+	mp_transform->SetWorldPosition({ -1, 1, 0 });
 }
 
 void Player::OnUpdate()
@@ -96,11 +96,17 @@ void Player::OnUpdate()
 
 void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
 {
-	//GameObject* gameObject = GetScene()->GetGameObject(other);
-	//int tagOther = gameObject->GetTag();
+	GameObject* gameObject = GetScene()->GetGameObject(other);
+	int tagOther = gameObject->GetTag();
 
-	//if (tagOther == (int)TagObject::_Floor)
+	//if (tagOther == (int)TagObject::_Box)
 	//{
+	//	XMFLOAT3 n = collisionInfo.m_normal;
+
+	//	if (n.x == 0 && n.y == -1 && n.z == 0)
+	//	{
+	//		Print("On top !");
+	//	}
 	//}
 }
 

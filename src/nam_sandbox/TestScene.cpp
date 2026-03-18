@@ -69,7 +69,6 @@ void TestScene::Start()
 		p_wallTest->mp_transform->SetWorldPosition(pos);
 	}
 
-
 	mp_monster = CreateGameObject<Monster>();
 	{
 	}

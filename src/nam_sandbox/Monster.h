@@ -1,0 +1,23 @@
+#pragma once
+#include <GameObject.h>
+
+class Monster : public nam::GameObject
+{
+	bool m_seek = false;
+
+	Timer m_afkTimer;
+public:
+	void OnInit() override;
+	void OnStart() override;
+	void OnUpdate() override;
+	void OnEnd() override;
+	
+	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
+	void OnDestroy() override;
+
+	void SetSeek(bool state);
+
+private: 
+	bool IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange);
+};
+

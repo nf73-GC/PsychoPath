@@ -1,0 +1,218 @@
+#include "pch.h"
+#include "PathFinding.h"
+namespace nam
+{
+
+    void Node::CalculateTotalCost()
+    {
+        m_TotalCost = m_DistToStart + m_DistToTarget;
+    }
+
+    void Node::ResetData()
+    {
+        m_CameFrom = nullptr;
+        m_DistToStart = 0;
+        m_DistToTarget = 0;
+        m_TotalCost = 0;
+        m_IsVisited = false;
+    }
+
+    size_t Grid::GridIndex(size_t row, size_t col, size_t Height, size_t colCount, size_t HeightCount)
+    {
+        size_t index = row * colCount + col * HeightCount + Height;
+        return index;
+    }
+
+    size_t Grid::StairIndex(size_t row, size_t col, size_t Height, size_t colCount)
+    {
+        size_t index = row * colCount + col + Height;
+        return index;
+    }
+
+
+    Node* Grid::GetNode(size_t floor,size_t row, size_t col)
+    {
+        if (VerifyNode(floor, row, col))
+            return m_Grid[floor].m_FloorGrid[row][col];
+        else
+            return nullptr;
+    }
+
+    void Grid::InitFloor(Vector<Vector<Node*>> gridFloor)
+    {
+        if (gridFloor.empty())
+            return;
+
+        m_Grid.push_back(Floor());
+
+        Floor& floor = m_Grid.back();
+        floor.m_FloorGrid = gridFloor;
+
+        InitNeighbor(floor);
+    }
+
+    void Grid::InitNeighbor(Floor& floor)
+    {
+        for (size_t i = 0; i < floor.m_FloorGrid.size(); i++)
+        {
+            for (size_t j = 0; j < floor.m_FloorGrid[i].size(); j++)
+            {
+                size_t floorNumber = m_Grid.size() - 1;
+                if (VerifyNode(floorNumber, i - 1, j))
+                    floor.m_FloorGrid[i][j]->m_Neighbors.push_back(floor.m_FloorGrid[i - 1][j]);
+                if (VerifyNode(floorNumber, i + 1, j))
+                    floor.m_FloorGrid[i][j]->m_Neighbors.push_back(floor.m_FloorGrid[i + 1][j]);
+                if (VerifyNode(floorNumber, i, j - 1))
+                    floor.m_FloorGrid[i][j]->m_Neighbors.push_back(floor.m_FloorGrid[i][j - 1]);
+                if (VerifyNode(floorNumber, i, j + 1))
+                    floor.m_FloorGrid[i][j]->m_Neighbors.push_back(floor.m_FloorGrid[i][j + 1]);
+
+            }
+        }
+    }
+
+    bool Grid::VerifyNode(size_t floor, size_t row, size_t col)
+    {
+        if (row < 0 || row > m_Grid[floor].m_FloorGrid.size())
+        {
+            _ASSERT(false && "error row out of index ");
+            return false;
+        }
+        else if (col < 0 || col > m_Grid[floor].m_FloorGrid[row].size())
+        {
+            _ASSERT(false && "error col out of index ");
+            return false;
+        }
+        else
+            return true;
+    }
+
+    void Grid::ResetNodesData()
+    {
+        for (Floor& f : m_Grid)
+        {
+            for (Vector<Node*>& v : f.m_FloorGrid)
+            {
+                for (Node* n : v)
+                {
+                    n->ResetData();
+                }
+            }
+        }
+    }
+
+
+    void PathFinding::CalCulateDistanceManatthan(Node* start)
+    {
+
+        start->m_DistToTarget = std::abs(start->m_Pos.x - m_End->m_Pos.x)
+            + std::abs(start->m_Pos.z - m_End->m_Pos.z)
+            + std::abs(start->m_Pos.y - m_End->m_Pos.y);
+    }
+
+
+    void PathFinding::CalculateTotalCost(Node* node)
+    {
+        node->m_TotalCost = node->m_DistToStart + node->m_DistToTarget;
+    }
+
+    void PathFinding::ClearPriorityQueue()
+    {
+        PrioQueue<Node*, Vector<Node*>, CompareCostCells> empty;
+        std::swap(m_PriorityQueue, empty);
+    }
+
+    void PathFinding::ClearPath()
+    {
+        Vector<Node*> empty;
+        std::swap(m_Path, empty);
+    }
+
+    void PathFinding::CheckNeighbors(Node* currentNode)
+    {
+        for (Node* n : currentNode->m_Neighbors)
+        {
+            if (!n->m_IsWalkable)
+                continue;
+            else if (n->m_IsVisited)
+                continue;
+            else
+            {
+                n->m_CameFrom = currentNode;
+                n->m_DistToStart = currentNode->m_DistToStart + 1;
+                CalCulateDistanceManatthan(n);
+                n->CalculateTotalCost();
+                n->m_IsVisited = true;
+                m_PriorityQueue.push(n);
+                
+            }
+        }
+    }
+
+    PathFinding::~PathFinding()
+    {
+        ClearPriorityQueue();
+        ClearPath();
+
+    }
+
+    void PathFinding::InitEndNode(Node* end)
+    {
+        m_End = end;
+    }
+
+    void PathFinding::InitStartNode(Node* start)
+    {
+        start->m_CameFrom = nullptr;
+        start->m_DistToStart = 0;
+
+        CalCulateDistanceManatthan(start);
+        CalculateTotalCost(start);
+
+        m_PriorityQueue.push(start);
+    }
+
+    bool PathFinding::FindPath(Grid grid, Node* start)
+    {
+        ClearPriorityQueue();
+        ClearPath();
+
+        InitStartNode(start);
+
+        while (!m_PriorityQueue.empty()) {
+
+            Node* cur = m_PriorityQueue.top(); 
+            m_PriorityQueue.pop();
+
+            if (cur->m_IsVisited) 
+                continue;
+
+            cur->m_IsVisited = true;
+
+            if (cur == m_End) {
+                BuildPathNodes(start);
+                return true;
+            }
+
+            CheckNeighbors(cur);
+        }
+        return false;
+    }
+
+    void PathFinding::BuildPathNodes(Node* startNode)
+    {
+        Node* cur = m_End;
+        while ( cur != startNode)
+        {
+            m_Path.push_back(cur);
+            cur = cur->m_CameFrom;
+        }
+    }
+
+    Vector<Node*> PathFinding::GetPathNodes()
+    {
+        return m_Path;
+    }
+
+
+}

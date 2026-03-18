@@ -1,0 +1,51 @@
+#ifndef PCH_H
+#define PCH_H
+
+//lib
+
+#pragma comment(lib, "../../ide/nam_engine/x64/Debug/nam_engine.lib")
+#include <FrameworkEngine.h>
+
+#include <CollisionInfo.h>
+
+using namespace nam;
+using namespace DirectX;
+
+enum class TagMaterial : size
+{
+	_METAL,
+	_MONSTER,
+};
+
+enum class TagTexture : size
+{
+	_Wall,
+	_Floor,
+};
+
+enum class TagCollision : size 
+{
+	_Decor,
+};
+
+enum class TagObject : size
+{
+	_Player,
+	_Camera,
+	_Floor,
+	_WallPaper,
+	_WallIsolate,
+
+	_NoiseEmitter,
+	_Monster,
+};
+
+enum class TagScene : size
+{
+	_Main
+};
+
+#include "Camera.h"
+#include "Player.h"
+
+#endif

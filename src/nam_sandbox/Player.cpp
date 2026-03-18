@@ -10,7 +10,7 @@ void Player::OnInit()
 	AddBoxCollider();
 
 	PhysicComponent pc;
-	pc.m_bounciness = 0.f;
+	pc.m_bounciness = 0.f; 
 	AddComponent(pc);
 
 	SetTag((int)TagObject::_Player);

@@ -8,13 +8,17 @@ void Monster::OnInit()
 	MeshRendererComponent meshComp;
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
 
-	p_mesh->BuildCapsule(0.25f, 10, 10, 1.f, { 0, 0, 1, 1 });
+	float height = 2.5f;
+
+	p_mesh->BuildCapsule(0.25f, 10, 10, height, { 0, 0, 1, 1 });
 	p_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
+
+	float eyeHeight = height * 0.5f - 0.25f;
 
 	for (int x = -1; x < 2; x += 2)
 	{
-		p_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, { (float)x * 0.15f, 0.25f, 0.25f });
-		p_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, 0.25f, 0.3f });
+		p_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, { (float)x * 0.15f, eyeHeight, 0.25f });
+		p_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, eyeHeight, 0.3f });
 	}
 
 	AddComponent(meshComp);
@@ -90,11 +94,13 @@ void Monster::SetSeek(bool state)
 	if (m_seek)
 	{
 		Print("Monster heard you ! You're in the merde");
+		AudioManager::PlayMusic("SkyHigh", 1.f, true, true);
 		AudioManager::PlaySound("Vine", 1.f);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 	}
 	else
 	{
+		AudioManager::PlayMusic("Windfall", 0.25f, true, false);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
 		m_afkTimer.ResetProgress();
 	}

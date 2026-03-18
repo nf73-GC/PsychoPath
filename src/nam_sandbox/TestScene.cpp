@@ -14,6 +14,8 @@ void TestScene::Init()
 	AudioManager::LoadSound("Oof", "../../res/Sfx/Oof.mp3", 1.f);
 
 	AudioManager::LoadMusic("Windfall", "../../res/Musics/Windfall.mp3");
+	AudioManager::LoadMusic("SkyHigh", "../../res/Musics/Skyhigh.mp3");
+
 	AudioManager::PlayMusic("Windfall", 0.2f, true, true);
 
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);

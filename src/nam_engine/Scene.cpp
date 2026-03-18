@@ -97,12 +97,15 @@ namespace nam
 		return nullptr;
 	}
 
-	Vector<GameObject*> Scene::GetAllGameObjectsWithTag(Vector<int> tags)
+	Vector<GameObject*> Scene::GetAllGameObjectsWithTag(Vector<int> tags, bool ignoreDesactivatedObjs)
 	{
 		Vector<GameObject*> toGet;
 
 		for (auto& [key, go] : m_gameObjects)
 		{
+			if (ignoreDesactivatedObjs && go->m_isActive == false)
+				continue;
+
 			for (int tag : tags)
 			{
 				if (go->GetTag() == tag)

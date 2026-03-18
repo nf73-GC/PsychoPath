@@ -19,7 +19,7 @@ void Player::OnInit()
 	MeshRendererComponent meshComp;
 
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
-	p_mesh->BuildIcoSphere(0.5f, 3, { 0, 0, 1, 1 });
+	p_mesh->BuildCube(1.f, { 0, 0, 1, 1 });
 	AddComponent(meshComp);
 
 	InitLights();

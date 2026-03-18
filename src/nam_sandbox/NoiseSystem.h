@@ -11,5 +11,8 @@ public:
 	void SetMonsterTag(int tag);
 
 	void Update(Ecs& ecs) override;
+
+private:
+	bool IsMonsterHearingSound(Scene* p_scene, XMFLOAT3 monsterPos, XMFLOAT3 soundPos, float soundRange);
 };
 

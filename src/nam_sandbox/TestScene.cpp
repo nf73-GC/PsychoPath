@@ -52,7 +52,7 @@ void TestScene::Start()
 		MeshRendererComponent meshComp;
 		meshComp.SetMeshInstance(p_mesh);
 		p_wallTest->AddComponent(meshComp);
-		p_wallTest->SetTag((int)TagObject::_WallPaper);
+		p_wallTest->SetTag((int)TagObject::_WallIsolate);
 
 		BoxColliderComponent bc;
 		bc.m_collisionTag = (int)TagCollision::_Decor;

@@ -4,7 +4,7 @@
 class Monster : public nam::GameObject
 {
 	bool m_seek = false;
-
+	float m_fov = XM_PIDIV4;
 	Timer m_afkTimer;
 public:
 	void OnInit() override;
@@ -19,5 +19,7 @@ public:
 
 private: 
 	bool IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange);
+
+	bool IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player);
 };
 

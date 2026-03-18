@@ -50,7 +50,7 @@ namespace nam
 
 	public:
 		GameObject* GetFirstGameObjectWithTag(int tag);
-		Vector<GameObject*> GetAllGameObjectsWithTag(Vector<int> tags);
+		Vector<GameObject*> GetAllGameObjectsWithTag(Vector<int> tags, bool ignoreDesactivatedObjs = false);
 
 		GameObject* GetGameObject(u32 id) const;
 

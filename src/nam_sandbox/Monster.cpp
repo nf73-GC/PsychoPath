@@ -13,7 +13,7 @@ void Monster::OnInit()
 
 	for (int x = -1; x < 2; x += 2)
 	{
-		p_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, {(float)x * 0.15f, 0.25f, 0.25f});
+		p_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, { (float)x * 0.15f, 0.25f, 0.25f });
 		p_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, 0.25f, 0.3f });
 	}
 
@@ -63,7 +63,7 @@ void Monster::OnUpdate()
 	{
 		if (m_afkTimer.IsTargetReached())
 		{
-			if (IsSeeingPlayer(m, p, p_player, 1000.f))
+			if (IsSeeingPlayer(m, p, p_player, 10.f))
 				SetSeek(true);
 		}
 		else
@@ -102,33 +102,16 @@ void Monster::SetSeek(bool state)
 
 bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange)
 {
-	{
-		if (p_player->HasComponent<BoxColliderComponent>() == false)
-			return false;
+	if (IsPlayerInCone(m, p, p_player) == false)
+		return false;
 
-		BoxColliderComponent& bc = p_player->GetComponent<BoxColliderComponent>();
-		DirectX::BoundingOrientedBox box = bc.m_box;
+	float monsterPlayerDist = sqrtf(Maths::GetSquareDistance(m, p));
 
-		XMVECTOR monsterPos = XMLoadFloat3(&m);
-		XMVECTOR playerPos = XMLoadFloat3(&box.Center);
+	bool blocked = false;
+	Vector<GameObject*> objs = GetScene()->GetAllGameObjectsWithTag(
+		{ (int)TagObject::_Floor, (int)TagObject::_WallIsolate, (int)TagObject::_WallPaper }, true
+	);
 
-		XMVECTOR toPlayer = XMVector3Normalize(playerPos - monsterPos);
-
-		XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
-		XMVECTOR forwardV = XMLoadFloat3(&forward);
-
-		float dot = XMVectorGetX(XMVector3Dot(forwardV, toPlayer));
-
-		float fov = XM_PIDIV4;
-		float threshold = cosf(fov * 0.5f);
-
-		if (dot <= threshold)
-			return false;
-	}
-
-	float sqrSoundDist = Maths::GetSquareDistance(m, p);
-
-	Vector<GameObject*> objs = GetScene()->GetAllGameObjectsWithTag({ (int)TagObject::_WallIsolate, (int)TagObject::_WallPaper });
 	for (GameObject* obj : objs)
 	{
 		if (obj->HasComponent<BoxColliderComponent>() == false)
@@ -137,26 +120,46 @@ bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float
 		BoxColliderComponent& bc = obj->GetComponent<BoxColliderComponent>();
 		DirectX::BoundingOrientedBox box = bc.m_box;
 
-		bool allRaysBlocked = true;
+		XMFLOAT3 dir = Maths::GetDirection(m, p);
+		XMVECTOR dirV = XMLoadFloat3(&dir);
+
 		float hitDist = 0;
-
-		XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
-		XMVECTOR forwardV = XMLoadFloat3(&forward);
-
-		if (box.Intersects(XMLoadFloat3(&m), forwardV, hitDist) == false)
+		if (box.Intersects(XMLoadFloat3(&m), dirV, hitDist) && hitDist < monsterPlayerDist)
 		{
-			allRaysBlocked = false;
+			blocked = true;
 			break;
-		}
-
-		if (allRaysBlocked)
-		{
-			if (hitDist * hitDist < sqrSoundDist)
-			{
-				return false;
-			}
 		}
 	}
 
-	return sqrSoundDist <= visionRange * visionRange;
+	if (blocked)
+		return false;
+
+	return monsterPlayerDist <= visionRange;
+}
+
+bool Monster::IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player)
+{
+	if (p_player->HasComponent<BoxColliderComponent>() == false)
+		return false;
+
+	BoxColliderComponent& bc = p_player->GetComponent<BoxColliderComponent>();
+	DirectX::BoundingOrientedBox box = bc.m_box;
+
+	XMVECTOR monsterPos = XMLoadFloat3(&m);
+	XMVECTOR playerPos = XMLoadFloat3(&p);
+
+	XMVECTOR dir = XMVector3Normalize(playerPos - monsterPos);
+
+	XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
+	XMVECTOR forwardV = XMLoadFloat3(&forward);
+
+	//Notes :
+	//dot = 1 -> cos(0) = colinear
+	//dot = 0 -> cos(90) = orthogonal
+	//dot = -1 -> cos(180) = oppose
+
+	float dot = XMVectorGetX(XMVector3Dot(forwardV, dir));
+	float minDot = cosf(m_fov * 0.5f);
+
+	return dot >= minDot;
 }

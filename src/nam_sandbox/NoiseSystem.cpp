@@ -29,43 +29,6 @@ void NoiseSystem::Update(Ecs& ecs)
 
 	XMFLOAT3 monsterPos = p_monster->mp_transform->GetWorldPosition();
 
-	auto IsMonsterOnlyInSoundRange = [&](XMFLOAT3 monsterPos, XMFLOAT3 soundPos, float soundRange) -> bool
-		{
-			float sqrSoundDist = Maths::GetSquareDistance(monsterPos, soundPos);
-
-			Vector<GameObject*> objs = p_scene->GetAllGameObjectsWithTag({ (int)TagObject::_WallIsolate });
-
-			for (GameObject* obj : objs)
-			{
-				if (obj->HasComponent<BoxColliderComponent>() == false)
-					continue;
-
-				BoxColliderComponent& bc = obj->GetComponent<BoxColliderComponent>();
-				DirectX::BoundingOrientedBox box = bc.m_box;
-
-				bool allRaysBlocked = true;
-				float hitDist = 0;
-
-				XMFLOAT3 dir = Maths::GetDirection(monsterPos, soundPos);
-
-				if (box.Intersects(XMLoadFloat3(&soundPos), XMLoadFloat3(&dir), hitDist) == false)
-				{
-					allRaysBlocked = false;
-					break;
-				}
-
-				if (allRaysBlocked)
-				{
-					if (hitDist * hitDist < sqrSoundDist)
-					{
-						return false;
-					}
-				}
-			}
-
-			return sqrSoundDist <= soundRange * soundRange;
-		};
-
 	ecs.ForEach<NoiseComponent, TransformComponent>([&](u32& entity, NoiseComponent& nc, TransformComponent& transform)
 		{
 			transform.UpdateWorldData();
@@ -76,14 +39,44 @@ void NoiseSystem::Update(Ecs& ecs)
 			nc.m_activated = false;
 
 			XMFLOAT3 soundPos = transform.GetWorldPosition();
-
 			AudioManager::PlaySound(nc.m_soundName, nc.m_soundScale, soundPos, true);
 
-			if (IsMonsterOnlyInSoundRange(monsterPos, soundPos, nc.m_soundRange))
+			if (IsMonsterHearingSound(p_scene, monsterPos, soundPos, nc.m_soundRange))
 			{
 				Monster* p_monsterCast = (Monster*)p_monster;
-
 				p_monsterCast->SetSeek(true);
 			}
 		});
+}
+
+bool NoiseSystem::IsMonsterHearingSound(Scene* p_scene, XMFLOAT3 monsterPos, XMFLOAT3 soundPos, float soundRange)
+{
+	float sqrSoundDist = Maths::GetSquareDistance(monsterPos, soundPos);
+
+	Vector<GameObject*> objs = p_scene->GetAllGameObjectsWithTag({ (int)TagObject::_WallIsolate }, true);
+
+	bool blocked = false;
+	for (GameObject* obj : objs)
+	{
+		if (obj->HasComponent<BoxColliderComponent>() == false)
+			continue;
+
+		BoxColliderComponent& bc = obj->GetComponent<BoxColliderComponent>();
+		DirectX::BoundingOrientedBox box = bc.m_box;
+
+		float hitDist = 0;
+
+		XMFLOAT3 dir = Maths::GetDirection(soundPos, monsterPos);
+
+		if (box.Intersects(XMLoadFloat3(&soundPos), XMLoadFloat3(&dir), hitDist) && hitDist * hitDist < sqrSoundDist)
+		{
+			blocked = true;
+			break;
+		}
+	}
+
+	if (blocked)
+		return false;
+
+	return sqrSoundDist <= soundRange * soundRange;
 }

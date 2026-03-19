@@ -22,12 +22,7 @@ namespace nam
 
 	bool PathFindingComponent::IsArrived(TransformComponent* transform)
 	{
-		if (transform->GetWorldPosition().x <= m_CheckPoint->m_Pos.x - 0.5f || transform->GetWorldPosition().x >= m_CheckPoint->m_Pos.x + 0.5f)
-			return false;
-		if (transform->GetWorldPosition().z <= m_CheckPoint->m_Pos.x - 0.5f || transform->GetWorldPosition().x >= m_CheckPoint->m_Pos.x + 0.5f)
-			return false;
-
-		return true;
+		return Maths::XMFLOAT3IsEqual(transform->GetWorldPosition(),m_CheckPoint->m_Pos);
 	}
 
 	void PathFindingComponent::Move(TransformComponent* transform)
@@ -42,8 +37,7 @@ namespace nam
 
 	void PathFindingComponent::LookToCheckPoint(TransformComponent* transform)
 	{
-		//XMVECTOR dir = XMLoadFloat3(&transform->GetWorldPosition());
-		//dir
+		transform->LookToWorld(Maths::GetDirection(transform->GetWorldPosition(), m_CheckPoint->m_Pos));
 	}
 
 	Node* PathFindingComponent::GetCheckPoint()

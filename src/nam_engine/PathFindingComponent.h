@@ -8,7 +8,11 @@ namespace nam
 	struct PathFindingComponent
 	{
 		Grid* m_Grid;
+		char data;
+
+		Vector<Node*> m_Path;
 		Node* m_CheckPoint;
+
 		PathFinding m_Pathfinder;
 		bool m_IsInPatrol;
 

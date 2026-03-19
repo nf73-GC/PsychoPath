@@ -38,6 +38,21 @@ namespace nam
             return nullptr;
     }
 
+    Node* Grid::GetNodesFromChar(char c)
+    {
+        for (Floor& f : m_Grid)
+        {
+            for (Vector<Node*>& v : f.m_FloorGrid)
+            {
+                for (Node* n : v)
+                {
+                    if (n->m_Data == c)
+                        return n;
+                }
+            }
+        }
+    }
+
     void Grid::InitFloor(Vector<Vector<Node*>> gridFloor)
     {
         if (gridFloor.empty())
@@ -87,6 +102,21 @@ namespace nam
             return true;
     }
 
+    void Grid::UpdateGrid()
+    {
+        for (Floor& f : m_Grid)
+        {
+            for (Vector<Node*>& v : f.m_FloorGrid)
+            {
+                for (Node* n : v)
+                {
+                    if (n->m_Data =!" ")
+                        n->m_IsVisited = true;
+                }
+            }
+        }
+    }
+
     void Grid::ResetNodesData()
     {
         for (Floor& f : m_Grid)
@@ -99,6 +129,19 @@ namespace nam
                 }
             }
         }
+    }
+
+    bool Grid::UpdateNodePosition(char c, Node* start, Node* end)
+    {
+        if (end->m_Data = !' ')
+            return false;
+
+        start->m_Data = ' ';
+        start->m_IsVisited = false;
+
+        end->m_Data = c;
+        end->m_IsVisited = true;
+        return true;
     }
 
 
@@ -172,7 +215,7 @@ namespace nam
         m_PriorityQueue.push(start);
     }
 
-    bool PathFinding::FindPath(Grid grid, Node* start)
+    bool PathFinding::FindPath( Node* start)
     {
         ClearPriorityQueue();
         ClearPath();
@@ -209,7 +252,7 @@ namespace nam
         }
     }
 
-    Vector<Node*> PathFinding::GetPathNodes()
+    Vector<Node*>& PathFinding::GetPathNodes()
     {
         return m_Path;
     }

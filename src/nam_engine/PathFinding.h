@@ -46,11 +46,17 @@ namespace nam
         static size_t StairIndex(size_t row, size_t col, size_t height, size_t colCount);
 
         Node* GetNode(size_t row, size_t col, size_t floor);
+        Node* GetNodesFromChar(char c);
+
         void InitFloor(Vector<Vector<Node*>> gridFloor);
         void InitNeighbor(Floor& floor);
         bool VerifyNode(size_t floor, size_t row, size_t col);
 
+        void UpdateGrid();
+
         void ResetNodesData();
+        bool UpdateNodePosition(char c, Node* start, Node* end);
+
     };
     class PathFinding
     {
@@ -73,8 +79,8 @@ namespace nam
 
         void InitEndNode(Node* end);
         void InitStartNode(Node* start);
-        bool FindPath(Grid grid ,Node* start);
+        bool FindPath(Node* start);
         void BuildPathNodes(Node* startNode);
-         Vector<Node*> GetPathNodes();
+         Vector<Node*>& GetPathNodes();
     };
 }

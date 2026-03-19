@@ -7,15 +7,15 @@ namespace nam
 
 	struct PathFindingComponent
 	{
-		Grid* m_Grid;
-		int m_ID = -1;
+		Grid* mp_grid;
+		int m_id = -1;
 
-		Vector<Node*> m_Path;
-		Node* m_Position;
-		Node* m_PosToGo;
+		Vector<Node*> m_path;
+		Node* mp_position;
+		Node* mp_posToGo;
 
-		PathFinding m_Pathfinder;
-		bool m_IsInPatrol;
+		PathFinding m_pathfinder;
+		bool m_isInPatrol;
 
 		void InitPathfinding(Grid* grid,int id);
 		void setPatrol(bool choice);

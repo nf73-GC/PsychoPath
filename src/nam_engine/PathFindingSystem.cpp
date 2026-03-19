@@ -20,9 +20,9 @@ namespace nam
 				else
 				{
 					if (!c.SetNewPosition())
-						c.m_Pathfinder.FindPath(c.m_Position);
+						c.m_pathfinder.FindPath(c.mp_position);
 
-					if (c.m_Path.empty())
+					if (c.m_path.empty())
 					{
 						c.StartNewCheckpoint();
 					}
@@ -33,7 +33,7 @@ namespace nam
 					
 				}
 				
-				c.m_Grid->ResetGrid();
+				c.mp_grid->ResetGrid();
 			}
 		);
 	}

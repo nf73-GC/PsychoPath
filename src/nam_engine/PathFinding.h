@@ -8,21 +8,21 @@ namespace nam
 
     struct Node
     {
-        XMFLOAT3 m_Pos;
+        XMFLOAT3 m_pos;
 
-        char m_Data;
-        int m_ID = -1;
-        bool m_IsWalkable = false;
-        bool m_IsVisited = false;
-        bool m_IsACheckPoint = false;
+        char m_data;
+        int m_id = -1;
+        bool m_isWalkable = false;
+        bool m_isVisited = false;
+        bool m_isACheckPoint = false;
 
-        int m_DistToStart = 0;
-        int m_DistToTarget = 0;
+        int m_distToStart = 0;
+        int m_distToTarget = 0;
 
-        int m_TotalCost = 0;
+        int m_totalCost = 0;
 
-        std::vector<Node*> m_Neighbors;
-        Node* m_CameFrom;
+        std::vector<Node*> m_neighbors;
+        Node* mp_cameFrom;
 
         void CalculateTotalCost();
         void ResetData();
@@ -30,19 +30,19 @@ namespace nam
 
     struct CompareCostCells {
         bool operator()(const Node* a, const Node* b) const {
-            return a->m_TotalCost > b->m_TotalCost;
+            return a->m_totalCost > b->m_totalCost;
         }
     };
 
     struct Floor
     {
-        Vector<Vector<Node*>> m_FloorGrid;
+        Vector<Vector<Node*>> m_floorGrid;
     };
 
     struct Grid
     {
 
-        Vector<Floor> m_Grid;
+        Vector<Floor> m_grid;
 
         static size_t GridIndex(size_t row, size_t col, size_t height, size_t colCount, size_t heightCount);
         static size_t StairIndex(size_t row, size_t col, size_t height, size_t colCount);
@@ -66,8 +66,8 @@ namespace nam
     {
     private:
 
-        PrioQueue<Node*,Vector<Node*>, CompareCostCells> m_PriorityQueue;
-        Vector<Node*> m_Path;
+        PrioQueue<Node*,Vector<Node*>, CompareCostCells> m_priorityQueue;
+        Vector<Node*> m_path;
         Node* m_End;
 
         void CalCulateDistanceManatthan(Node* start);

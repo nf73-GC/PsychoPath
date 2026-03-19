@@ -6,57 +6,57 @@ namespace nam
 {
 	void PathFindingComponent::InitPathfinding(Grid* grid, int id)
 	{
-		m_Grid = grid;
-		m_ID = id;
+		mp_grid = grid;
+		m_id = id;
 
 	}
 
 	void PathFindingComponent::setPatrol(bool choice)
 	{
-		m_IsInPatrol = choice;
+		m_isInPatrol = choice;
 	}
 
 	void PathFindingComponent::StartNewCheckpoint()
 	{
 
-		m_PosToGo = m_Grid->GetCheckpoint();
-			m_Pathfinder.InitEndNode(m_PosToGo);
+		mp_posToGo = mp_grid->GetCheckpoint();
+			m_pathfinder.InitEndNode(mp_posToGo);
 
-		m_Pathfinder.FindPath(m_Position);
-		m_Path = m_Pathfinder.GetPathNodes();
+		m_pathfinder.FindPath(mp_position);
+		m_path = m_pathfinder.GetPathNodes();
 
-		if (!m_Path.empty())
+		if (!m_path.empty())
 			GoToNextPath();
 	}
 
 	void PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
 	{
-		Node * n = m_Grid->GetNode(floor, col, row);
-		n->m_ID = m_ID;
-		m_Position = n;
+		Node * n = mp_grid->GetNode(floor, col, row);
+		n->m_id = m_id;
+		mp_position = n;
 		StartNewCheckpoint();
 		GoToNextPath();
 	}
 
 	void PathFindingComponent::SetPosition(size_t floor, size_t col, size_t row)
 	{
-		m_Position = m_Grid->GetNode(floor, col, row);
+		mp_position = mp_grid->GetNode(floor, col, row);
 
 	}
 
 	void PathFindingComponent::GoToNextPath()
 	{
-		m_PosToGo = m_Path.back();
-		m_Path.pop_back();
+		mp_posToGo = m_path.back();
+		m_path.pop_back();
 	}
 
 	bool PathFindingComponent::SetNewPosition()
 	{
-		if (!m_Grid->UpdateNodePosition(m_Position->m_Data, m_Position, m_PosToGo))
+		if (!mp_grid->UpdateNodePosition(mp_position->m_data, mp_position, mp_posToGo))
 			return false;
 		else
 		{
-			m_Position = m_PosToGo;
+			mp_position = mp_posToGo;
 			return true;
 		}
 	}
@@ -65,12 +65,12 @@ namespace nam
 	{
 		XMFLOAT3 pos = transform.GetWorldPosition();
 		pos.y = 0;
-		return Maths::XMFLOAT3IsEqual(pos,m_PosToGo->m_Pos,0.50f);
+		return Maths::XMFLOAT3IsEqual(pos,mp_posToGo->m_pos,0.50f);
 	}
 
 	void PathFindingComponent::LookToCheckPoint(TransformComponent& transform)
 	{
-		XMFLOAT3 dir = Maths::GetDirection(transform.GetWorldPosition(), m_PosToGo->m_Pos);
+		XMFLOAT3 dir = Maths::GetDirection(transform.GetWorldPosition(), mp_posToGo->m_pos);
 		dir.y = 0;
 		XMStoreFloat3(&dir, XMVector3Normalize(XMLoadFloat3(&dir)));
 

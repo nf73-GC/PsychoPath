@@ -4,6 +4,8 @@
 class NoiseObject;
 class Monster;
 
+class Door;
+
 class TestScene : public Scene
 {
 	const int m_rows = 4;
@@ -16,6 +18,7 @@ class TestScene : public Scene
 
 	NoiseObject* mp_vase = nullptr;
 
+	Door* mp_door = nullptr;
 public:
 	void Init() override;
 

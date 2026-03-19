@@ -20,7 +20,7 @@ void Player::OnInit()
 	MeshRendererComponent meshComp;
 
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
-	p_mesh->BuildCube(1.f, { 0, 0, 1, 1 });
+	p_mesh->BuildBox({ 0.75f, 1.5f, 0.75f }, { 0, 0, 1, 1 });
 	AddComponent(meshComp);
 
 	InitLights();
@@ -28,7 +28,6 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	mp_transform->SetWorldPosition({ -1, 5, 0 });
 }
 
 void Player::OnUpdate()
@@ -123,7 +122,7 @@ void Player::InitLights()
 		LightComponent lc;
 		Light* pl = lc.CreateLightInstance();
 
-		pl->SetToSpotLight(1.f, { 0.f, 1.f, 0.f }, 15.f, { 0, 0, 0 }, cosf(12.f * DEGREE_TO_RADIAN), cosf(50.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
+		pl->SetToSpotLight(0.f, { 0.f, 1.f, 0.f }, 15.f, { 0, 0, 0 }, cosf(12.f * DEGREE_TO_RADIAN), cosf(50.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
 		mp_flashLight->AddComponent(lc);
 	}
 	mp_transform->AddChild(mp_flashLight->mp_transform);
@@ -133,7 +132,7 @@ void Player::InitLights()
 		LightComponent lc;
 		Light* pl = lc.CreateLightInstance();
 
-		pl->SetToPointLight(0.25f, { 0, 0, 0 }, 12.f, { 0.9f, 0.9f, 1.f });
+		pl->SetToPointLight(1.f, { 0, 0, 0 }, 12.f * 100.f, { 0.9f, 0.9f, 1.f });
 		mp_ambientLight->AddComponent(lc);
 	}
 }

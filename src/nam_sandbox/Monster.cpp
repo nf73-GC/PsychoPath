@@ -5,21 +5,23 @@ void Monster::OnInit()
 {
 	SetBehavior();
 
-	MeshRendererComponent meshComp;
-	Mesh* p_mesh = meshComp.CreateMeshInstance();
-
 	float height = 2.5f;
 
-	p_mesh->BuildCapsule(0.25f, 10, 10, height, { 0, 0, 1, 1 });
-	p_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
+	mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	mp_mesh->BuildCapsule(0.25f, 10, 10, height, { 0, 0, 1, 1 });
+	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
+	mp_mesh->SetToDynamic(1'000'000, 3'000'000);
 
 	float eyeHeight = height * 0.5f - 0.25f;
 
 	for (int x = -1; x < 2; x += 2)
 	{
-		p_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, { (float)x * 0.15f, eyeHeight, 0.25f });
-		p_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, eyeHeight, 0.3f });
+		mp_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, { (float)x * 0.15f, eyeHeight, 0.25f });
+		mp_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, eyeHeight, 0.3f });
 	}
+
+	MeshRendererComponent meshComp;
+	meshComp.SetMeshInstance(mp_mesh);
 
 	AddComponent(meshComp);
 
@@ -73,6 +75,7 @@ void Monster::OnUpdate()
 		else
 			m_afkTimer.Update(dt);
 	}
+
 }
 
 void Monster::OnEnd()

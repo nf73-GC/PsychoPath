@@ -21,6 +21,8 @@ enum class TagTexture : size
 {
 	_Wall,
 	_Floor,
+	_Mogwai,
+	_Wood,
 };
 
 enum class TagCollision : size 

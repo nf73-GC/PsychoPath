@@ -5,6 +5,7 @@
 
 #include "NoiseObject.h"
 #include "Monster.h"
+#include "Door.h"
 
 #include <BlenderSceneParser.h>
 
@@ -27,32 +28,50 @@ void TestScene::Init()
 void TestScene::Start()
 {
 	mp_player = CreateGameObject<Player>();
+	mp_player->mp_transform->SetWorldPosition({ 0, -1, 0 });
 
 	mp_cam = CreateGameObject<Camera>();
 	{
 		mp_cam->SetTarget(mp_player);
 	}
 
-	BlenderSceneParser::Load(L"../../res/BlenderScenes/scene_base.json", (size)TagScene::_Main);
+	//BlenderSceneParser::Load(L"../../res/BlenderScenes/scene_v2.json", (size)TagScene::_Main);
 
-	//mp_vase = CreateGameObject<NoiseObject>();
-	//{
-	//	MeshRendererComponent meshComp;
-	//	Mesh* p_mesh = meshComp.CreateMeshInstance();
+	/*GameObject* p_go = CreateGameObject<GameObject>();
+	{
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
 
-	//	p_mesh->BuildCube(0.5f, { 1.f, 0.5f, 0.5f, 1 });
-	//	p_mesh->SetMaterialTag((int)TagMaterial::_METAL);
+		p_mesh->LoadObj(L"../../res/Assets/Harpy/harpy.obj");
+		p_mesh->SetTexture((int)TagTexture::_Mogwai);
+		p_mesh->MakeNoise(1, 1, 1);
+		p_go->AddComponent(meshComp);
 
-	//	mp_vase->AddComponent(meshComp);
+		XMFLOAT3 pos = { 0, 0, 2 };
+		p_go->mp_transform->SetWorldPosition(pos);
 
-	//	XMFLOAT3 pos = { 0, -1.25f, 2 };
-	//	mp_vase->mp_transform->SetWorldPosition(pos);
+		p_go->AddBoxCollider();
+		p_go->AddComponent(PhysicComponent());
+	}*/
 
-	//	mp_vase->SetTag((int)TagObject::_NoiseEmitter);
+	mp_vase = CreateGameObject<NoiseObject>();
+	{
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
 
-	//	mp_vase->AddBoxCollider((int)TagCollision::_Decor);
-	//	mp_vase->SetNoiseComponent("Oof", 1.f, 1000.f);
-	//}
+		p_mesh->BuildCube(0.5f, { 1.f, 0.5f, 0.5f, 1 });
+		p_mesh->SetMaterialTag((int)TagMaterial::_METAL);
+
+		mp_vase->AddComponent(meshComp);
+
+		XMFLOAT3 pos = { 0, -1.25f, 2 };
+		mp_vase->mp_transform->SetWorldPosition(pos);
+
+		mp_vase->SetTag((int)TagObject::_NoiseEmitter);
+
+		mp_vase->AddBoxCollider((int)TagCollision::_Decor);
+		mp_vase->SetNoiseComponent("Oof", 1.f, 1000.f);
+	}
 
 	//GameObject* p_wallTest = CreateGameObject<GameObject>();
 	//{
@@ -81,12 +100,13 @@ void TestScene::Start()
 	//}
 
 	//mp_monster = CreateGameObject<Monster>();
-	//{
-	//}
 
-	//CreateFloors();
-	//CreateEdges();
-	////CreateWalls();
+	mp_door = CreateGameObject<Door>();
+	mp_door->mp_transform->SetWorldPosition({ 0, -0.5f, 0 });
+
+	CreateFloors();
+	CreateEdges();
+	//CreateWalls();
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -109,6 +129,8 @@ void TestScene::LoadTextures()
 {
 	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
+	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+	APP->LoadTexture(L"../../res/Assets/Harpy/harpy.dds", (int)TagTexture::_Mogwai, false);
 }
 
 void TestScene::CreateFloors()

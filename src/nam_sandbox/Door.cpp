@@ -1,0 +1,130 @@
+#include "pch.h"
+#include "Door.h"
+
+void Door::OnInit()
+{
+	SetBehavior();
+
+	Mesh* mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	mp_mesh->BuildBox(m_dimensions, { 1, 1, 1, 1 });
+	mp_mesh->SetTexture((int)TagTexture::_Wood);
+
+	MeshRendererComponent meshComp;
+	meshComp.SetMeshInstance(mp_mesh);
+	AddComponent(meshComp);
+
+	SetTag((int)TagObject::_WallIsolate);
+
+	AddBoxCollider((int)TagCollision::_Decor);
+
+	PhysicComponent pc;
+	pc.m_mass = 50;
+	pc.m_bounciness = 0.f;
+	pc.m_isKinematic = true;
+	pc.m_useGravity = false;
+	AddComponent(pc);
+
+	m_animTimer.Init(0.5f);
+}
+
+void Door::OnStart()
+{
+	int pivotSens = m_rightPivot ? 1 : -1;
+
+	m_pivotPoint = mp_transform->GetWorldPosition();
+	m_pivotPoint.x += pivotSens * m_dimensions.x * 0.5f;
+}
+
+void Door::OnUpdate()
+{
+	float dt = CHRONO.GetScaledDeltaTime();
+
+	XMFLOAT3 pos = mp_transform->GetWorldPosition();
+
+	if (m_isOnAnimation)
+	{
+		HandleAnimation();
+	}
+	else
+	{
+		m_animTimer.ResetProgress();
+	}
+}
+
+void Door::OnEnd()
+{
+}
+
+void Door::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
+{
+	GameObject* gameObject = GetScene()->GetGameObject(other);
+	int tagOther = gameObject->GetTag();
+
+	if (tagOther == (int)TagObject::_Player)
+	{
+		XMFLOAT3 n = collisionInfo.m_normal;
+		
+		XMFLOAT3 playerF = gameObject->mp_transform->GetLocalAxis(_Forward);
+		XMVECTOR playerFV = XMLoadFloat3(&playerF);
+
+		XMFLOAT3 doorF = mp_transform->GetLocalAxis(_Forward);
+		XMVECTOR doorFV = XMLoadFloat3(&doorF);
+
+		float dot = XMVectorGetX(XMVector3Dot(playerFV, doorFV));
+
+		if (Input::IsKeyDown('E'))
+		{
+			if (m_isOnAnimation)
+				return;
+
+			m_isOnAnimation = true;
+
+			if (m_isClosed == false)
+				return;
+
+			if (dot > 0)
+				m_inner = true;
+			else
+				m_inner = false;
+		}
+	}
+}
+
+void Door::OnDestroy()
+{
+}
+
+void Door::SetProperties(bool rightPivot, bool inner, float maxAngle, float animDuration)
+{
+	m_rightPivot = rightPivot;
+	m_inner = inner;
+	m_maxAngle = maxAngle;
+	
+	if (animDuration > 0)
+		m_animTimer.SetTargetTime(animDuration);
+
+	OnStart();
+}
+
+void Door::HandleAnimation()
+{
+	float dt = CHRONO.GetScaledDeltaTime();
+
+	int sens = m_isClosed ? -1 : 1;
+	int pivotSens = m_rightPivot ? -1 : 1;
+
+	int inner = m_inner ? 1 : -1;
+
+	float dtheta = (m_maxAngle * dt) / m_animTimer.GetTargetTime();
+
+	mp_transform->RotateAroundWorld(m_pivotPoint, { 0, 1, 0 }, sens * pivotSens * inner * dtheta);
+	m_animTimer.Update(CHRONO.GetScaledDeltaTime());
+
+	if (m_animTimer.IsTargetReached())
+	{
+		m_isOnAnimation = false;
+		m_isClosed = !m_isClosed;
+		m_animTimer.ResetProgress();
+		return;
+	}
+}

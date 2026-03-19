@@ -10,7 +10,7 @@ namespace nam
 	public:
 		TransformComponent* mp_transform = nullptr;
 
-	private:
+	protected:
 		Entity m_entity = {};
 		Scene* mp_scene = nullptr;
 		int m_tag = -1;

@@ -3,6 +3,7 @@
 
 class Monster : public nam::GameObject
 {
+	Mesh* mp_mesh = nullptr;
 	bool m_seek = false;
 	float m_fov = XM_PIDIV4;
 	Timer m_afkTimer;

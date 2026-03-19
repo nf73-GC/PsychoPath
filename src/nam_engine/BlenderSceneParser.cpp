@@ -53,7 +53,6 @@ namespace nam
         p_mesh->UpdateMinMaxBounds();
         p_mesh->UpdateCenterExtend();
         p_mesh->ComputeNormals();
-        p_mesh->MakeRainbowVertices();
     }
 
     std::vector<GameObject*> BlenderSceneParser::Load(std::wstring jsonPath, size tagScene)
@@ -151,15 +150,16 @@ namespace nam
             if (!baseColorTex.empty())
             {
                 size index = baseColorTex.size();
-                baseColorTex.substr(0, index - 3);
+                baseColorTex = baseColorTex.substr(0, index - 3);
                 baseColorTex += std::string("dds");
 
                 std::wstring pathColor(baseColorTex.begin(), baseColorTex.end());
 
-              /*  int textureOffset = (MAX_TEXTURES - 3) - TexturesLoaded;
+                int textureOffset = (MAX_TEXTURES - 3) - TexturesLoaded;
+                TexturesLoaded++;
 
                 p_app->LoadTexture(pathColor, textureOffset, true);
-                p_mesh->SetTexture(textureOffset);*/
+                p_mesh->SetTexture(textureOffset);
             }
 
                 p_currentGO->AddBoxCollider(0);

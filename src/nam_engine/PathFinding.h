@@ -67,7 +67,7 @@ namespace nam
     private:
 
         PrioQueue<Node*,Vector<Node*>, CompareCostCells> m_PriorityQueue;
-        std::deque<Node*> m_Path;
+        Vector<Node*> m_Path;
         Node* m_End;
 
         void CalCulateDistanceManatthan(Node* start);
@@ -85,6 +85,6 @@ namespace nam
         void InitStartNode(Node* start);
         bool FindPath(Node* start);
         void BuildPathNodes(Node* startNode);
-        std::deque<Node*>& GetPathNodes();
+        Vector<Node*>& GetPathNodes();
     };
 }

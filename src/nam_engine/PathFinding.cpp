@@ -65,7 +65,7 @@ namespace nam
                 {
                     if (!n->m_IsACheckPoint)
                         continue;
-                    else if (!n->m_IsVisited)
+                    else if (n->m_IsVisited)
                         continue;
                     else
                         Checkpoints.push_back(n);
@@ -99,7 +99,7 @@ namespace nam
                 else if (pair.first == '*')
                     n->m_IsWalkable = false;
                 else if (pair.first =! ' ')
-                    n->m_IsWalkable = false;
+                    n->m_IsVisited = false;
 
                 n->m_Pos = pair.second;
                 row.push_back(n);
@@ -144,14 +144,12 @@ namespace nam
 
     bool Grid::VerifyNode(size_t floor, size_t row, size_t col)
     {
-        if (row < 0 || row > m_Grid[floor].m_FloorGrid.size())
+        if (row < 0 || row > m_Grid[floor].m_FloorGrid.size() -1)
         {
-            _ASSERT(false && "error row out of index ");
             return false;
         }
-        else if (col < 0 || col > m_Grid[floor].m_FloorGrid[row].size())
+        else if (col < 0 || col > m_Grid[floor].m_FloorGrid[row].size()-1)
         {
-            _ASSERT(false && "error col out of index ");
             return false;
         }
         else
@@ -190,16 +188,18 @@ namespace nam
     bool Grid::UpdateNodePosition(char c, Node* start, Node* end)
     {
         if (end->m_Data = !' ')
-            return false;
-
+        {
+            if (end->m_Data = !'|')
+                return false;
+        }
         start->m_Data = ' ';
         start->m_IsVisited = false;
 
         end->m_Data = c;
         end->m_IsVisited = true;
 
-        end->m_ID = start->m_Data;
-        start->m_Data = -1;;
+        end->m_ID = -1;
+        end->m_Data = start->m_Data;
         return true;
     }
 
@@ -226,7 +226,7 @@ namespace nam
 
     void PathFinding::ClearPath()
     {
-        std::deque<Node*> empty;
+        Vector<Node*> empty;
         std::swap(m_Path, empty);
     }
 
@@ -244,7 +244,6 @@ namespace nam
                 n->m_DistToStart = currentNode->m_DistToStart + 1;
                 CalCulateDistanceManatthan(n);
                 n->CalculateTotalCost();
-                n->m_IsVisited = true;
                 m_PriorityQueue.push(n);
                 
             }
@@ -271,6 +270,7 @@ namespace nam
         CalCulateDistanceManatthan(start);
         CalculateTotalCost(start);
 
+        CheckNeighbors(start);
         m_PriorityQueue.push(start);
     }
 
@@ -311,7 +311,7 @@ namespace nam
         }
     }
 
-    std::deque<Node*>& PathFinding::GetPathNodes()
+    Vector<Node*>& PathFinding::GetPathNodes()
     {
         return m_Path;
     }

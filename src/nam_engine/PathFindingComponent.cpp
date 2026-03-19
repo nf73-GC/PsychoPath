@@ -8,6 +8,7 @@ namespace nam
 	{
 		m_Grid = grid;
 		m_ID = id;
+
 	}
 
 	void PathFindingComponent::setPatrol(bool choice)
@@ -15,31 +16,46 @@ namespace nam
 		m_IsInPatrol = choice;
 	}
 
+	void PathFindingComponent::StartNewCheckpoint()
+	{
+
+		m_PosToGo = m_Grid->GetCheckpoint();
+			m_Pathfinder.InitEndNode(m_PosToGo);
+
+		m_Pathfinder.FindPath(m_Position);
+		m_Path = m_Pathfinder.GetPathNodes();
+	}
+
 	void PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
 	{
 		Node * n = m_Grid->GetNode(floor, col, row);
 		n->m_ID = m_ID;
+		m_Position = n;
+		StartNewCheckpoint();
 	}
 
-	void PathFindingComponent::SetCheckPoint(size_t floor, size_t col, size_t row)
+	void PathFindingComponent::SetPosition(size_t floor, size_t col, size_t row)
 	{
-		m_CheckPoint = m_Grid->GetNode(floor, col, row);
+		m_Position = m_Grid->GetNode(floor, col, row);
 
 	}
 
 	bool PathFindingComponent::IsArrived(TransformComponent& transform)
 	{
-		return Maths::XMFLOAT3IsEqual(transform.GetWorldPosition(),m_CheckPoint->m_Pos);
+		XMFLOAT3 pos = transform.GetWorldPosition();
+		pos.y = 0;
+		return Maths::XMFLOAT3IsEqual(pos,m_PosToGo->m_Pos,0.50f);
 	}
 
 	void PathFindingComponent::LookToCheckPoint(TransformComponent& transform)
 	{
-		transform.LookToWorld(Maths::GetDirection(transform.GetWorldPosition(), m_CheckPoint->m_Pos));
+		XMFLOAT3 dir = Maths::GetDirection(transform.GetWorldPosition(), m_PosToGo->m_Pos);
+		dir.y = 0;
+		XMStoreFloat3(&dir, XMVector3Normalize(XMLoadFloat3(&dir)));
+
+		transform.LookToWorld(dir);
 	}
 
-	Node* PathFindingComponent::GetCheckPoint()
-	{
-		return m_CheckPoint;
-	}
+	
 
 }

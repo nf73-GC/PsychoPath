@@ -27,7 +27,7 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	mp_transform->SetWorldPosition({ -1, 1, 0 });
+	mp_transform->SetWorldPosition({ 1, 1, 0 });
 }
 
 void Player::OnUpdate()
@@ -132,7 +132,7 @@ void Player::InitLights()
 		LightComponent lc;
 		Light* pl = lc.CreateLightInstance();
 
-		pl->SetToPointLight(0.25f, { 0, 0, 0 }, 12.f, { 0.9f, 0.9f, 1.f });
+		pl->SetToPointLight(1.f, { 0, 0, 0 }, 1200.f, { 0.9f, 0.9f, 1.f });
 		mp_ambientLight->AddComponent(lc);
 	}
 }

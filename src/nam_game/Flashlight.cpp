@@ -3,10 +3,24 @@
 
 void Flashlight::OnInit()
 {
-	m_duration.Init(MAX_BATTERY, false, true);
+
+	mp_batteryLevelText = GetScene()->CreateGameObject<GameObject>();
+	{
+		TextRendererComponent textComp;
+		Text* t = textComp.CreateTextInstance();
+		t->SetDatas({ 32.f,32.f }, 0.65f, { 1,1,1,1 });
+		std::string txt = "Battery Level : ";
+		t->SetText(txt);
+		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		mp_batteryLevelText->AddComponent(textComp);
+		mp_batteryLevelText->mp_transform->SetWorldPosition({ 10, 70, 0 });
+	}
+
+	m_batteryLevel.Init(MAX_BATTERY, true, true);
 	m_strokingTimer.Init(PAUSE_BATTERY_STROKING, false, true);
 	m_desactivateTimer.Init(0.1f, false, true);
 	m_activateTimer.Init(0.1f, false, true);
+	m_replaceTimer.Init(3.f, false, true);
 
 	m_maxIntensity = MAX_INTENSITY;
 	m_isActive = false;
@@ -30,30 +44,91 @@ void Flashlight::OnUpdate()
 
 	LightComponent lc = GetComponent<LightComponent>();
 
-	if (Input::IsKeyDown('F'))
+	m_batteryLevel.Update(dt);
+	m_replaceTimer.Update(dt);
+	
+	StrokingLight(dt);
+	TurnOnLight(lc);
+	TurnOffLight(lc);
+	ReplaceBattery();
+
+	//Debug Text
 	{
-		int val = m_isActive ? m_maxIntensity : 0.f;
-		lc.mp_light->m_intensity = val;
-		m_isActive = !m_isActive;
-		if (m_isActive == true)
-			m_duration.Resume();
-		else
-			m_duration.Pause();
+		Text* t = mp_batteryLevelText->GetComponent<TextRendererComponent>().mp_text;
+		std::string tlevel = std::to_string(m_batteryLevel.GetProgress());
+		std::string txt = "Battery Level : " + tlevel;
+		t->SetText(txt);
 	}
-		
-	m_duration.Update(dt);
-	if (m_duration.IsTargetReached() == true)
+}
+
+void Flashlight::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
+{
+}
+
+void Flashlight::ReplaceBattery()
+{
+	
+	if (m_replaceTimer.IsTargetReached() == true)
 	{
-		m_duration.ResetProgress();
-		m_duration.Pause();
-		m_maxIntensity = 0.f;
+		m_replaceTimer.ResetProgress();
+		m_replaceTimer.Pause();
+		m_batteryLevel.ResetProgress();
+		m_batteryLevel.Resume();
+		m_isActive = true;
+	}
+}
+
+void Flashlight::StartReplaceTimer()
+{
+	m_replaceTimer.Resume();
+	m_batteryLevel.Pause();
+	m_isActive = false;
+}
+
+void Flashlight::TurnOnLight(LightComponent lc)
+{
+	if (m_isActive == true)
+	{
+		if (m_maxIntensity <= 0.f)
+			m_isActive = false;
+		lc.mp_light->m_intensity = m_maxIntensity;
 	}
 
-	float timeRemaining = (m_duration.GetProgress() / m_duration.GetTargetTime()) * 100.f;
+}
 
-	if (timeRemaining >= 75.f)
+void Flashlight::TurnOffLight(LightComponent lc)
+{
+	if (m_batteryLevel.IsTargetReached() == true)
 	{
-		
+		m_batteryLevel.ResetProgress();
+		m_batteryLevel.Pause();
+		m_isActive = false;
+	}
+	if (m_isActive == false)
+	{
+		lc.mp_light->m_intensity = 0.f;
+	}
+}
+
+void Flashlight::SwitchLight()
+{
+	LightComponent lc = GetComponent<LightComponent>();
+	int val = m_isActive ? m_maxIntensity : 0.f;
+	lc.mp_light->m_intensity = val;
+	m_isActive = !m_isActive;
+	if (m_isActive == true)
+		m_batteryLevel.Resume();
+	else
+		m_batteryLevel.Pause();
+}
+
+void Flashlight::StrokingLight(float dt)
+{
+
+	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime()) * 100.f;
+
+	if (timeRemaining <= 75.f)
+	{
 		m_strokingTimer.Resume();
 		m_strokingTimer.Update(dt);
 		m_activateTimer.Update(dt);
@@ -92,22 +167,8 @@ void Flashlight::OnUpdate()
 			m_desactivateTimer.ResetProgress();
 			m_desactivateTimer.Pause();
 			m_activateTimer.Pause();
-			
+
 		}
 	}
-
-	if (m_isActive == true)
-	{
-		if (m_maxIntensity <= 0.f)
-			m_isActive = false;
-		lc.mp_light->m_intensity = m_maxIntensity;
-	}
-	if (m_isActive == false)
-	{
-		lc.mp_light->m_intensity = 0.f;
-	}
 }
 
-void Flashlight::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
-{
-}

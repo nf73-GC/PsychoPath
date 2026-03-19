@@ -4,10 +4,12 @@ class Flashlight : public GameObject
 {
 private :
 
-	Timer m_duration;
+	GameObject* mp_batteryLevelText;
+	Timer m_batteryLevel;
 	Timer m_strokingTimer;
 	Timer m_activateTimer;
 	Timer m_desactivateTimer;
+	Timer m_replaceTimer;
 	int m_countStroking;
 
 	float m_maxIntensity;
@@ -17,5 +19,12 @@ public :
 	void OnStart() override;
 	void OnUpdate() override;
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
+
+	void ReplaceBattery();
+	void StartReplaceTimer();
+	void TurnOnLight(LightComponent lc);
+	void TurnOffLight(LightComponent lc);
+	void SwitchLight();
+	void StrokingLight(float dt);
 };
 

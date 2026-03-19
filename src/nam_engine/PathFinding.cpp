@@ -10,6 +10,8 @@ namespace nam
 
     void Node::ResetData()
     {
+        if (m_Data =! ' ')
+            return;
         m_CameFrom = nullptr;
         m_DistToStart = 0;
         m_DistToTarget = 0;
@@ -164,14 +166,17 @@ namespace nam
             {
                 for (Node* n : v)
                 {
-                    if (n->m_Data =!" ")
-                        n->m_IsVisited = true;
+                    if (n->m_Data == ' ')
+
+                        n->m_IsVisited = false;
+
+                    n->m_CameFrom = nullptr;
                 }
             }
         }
     }
 
-    void Grid::ResetNodesData()
+    void Grid::ResetGrid()
     {
         for (Floor& f : m_Grid)
         {
@@ -187,11 +192,13 @@ namespace nam
 
     bool Grid::UpdateNodePosition(char c, Node* start, Node* end)
     {
+
+        std::cout << "Old position : " << start->m_Pos.x << "  " << start->m_Pos.z << std::endl;
+        std::cout << "New position : " << end->m_Pos.x << "  " << end->m_Pos.z << std::endl;
+
         if (end->m_Data = !' ')
-        {
-            if (end->m_Data = !'|')
                 return false;
-        }
+        
         start->m_Data = ' ';
         start->m_IsVisited = false;
 
@@ -259,6 +266,7 @@ namespace nam
 
     void PathFinding::InitEndNode(Node* end)
     {
+        
         m_End = end;
     }
 
@@ -293,6 +301,7 @@ namespace nam
 
             if (cur == m_End) {
                 BuildPathNodes(start);
+
                 return true;
             }
 

@@ -14,11 +14,12 @@ namespace nam
 					return;*/
 				if (!c.IsArrived(t))
 				{
+					c.LookToCheckPoint(t);
 					t.MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
 				}
 				else
 				{
-					if (!c.m_Grid->UpdateNodePosition(c.m_Position->m_Data, c.m_Position, c.m_PosToGo))
+					if (!c.SetNewPosition())
 						c.m_Pathfinder.FindPath(c.m_Position);
 
 					if (c.m_Path.empty())
@@ -27,13 +28,12 @@ namespace nam
 					}
 					else
 					{
-						c.m_PosToGo = c.m_Path.back();
-						c.m_Path.pop_back();
+						c.GoToNextPath();
 					}
 					
 				}
-				c.LookToCheckPoint(t);
-				c.m_Grid->UpdateGrid();
+				
+				c.m_Grid->ResetGrid();
 			}
 		);
 	}

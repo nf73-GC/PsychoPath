@@ -58,7 +58,7 @@ namespace nam
 
         void UpdateGrid();
 
-        void ResetNodesData();
+        void ResetGrid();
         bool UpdateNodePosition(char c, Node* start, Node* end);
 
     };

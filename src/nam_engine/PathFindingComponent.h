@@ -23,7 +23,8 @@ namespace nam
 		void StartNewCheckpoint();
 		void SetStartPosition(size_t floor, size_t col, size_t row);
 		void SetPosition(size_t floor , size_t col ,size_t row);
-
+		void GoToNextPath();
+		bool SetNewPosition();
 		bool IsArrived(TransformComponent& transform);
 		void LookToCheckPoint(TransformComponent& transform);
 	};

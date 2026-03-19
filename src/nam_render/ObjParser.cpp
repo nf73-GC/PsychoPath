@@ -4,6 +4,11 @@
 
 #include "Mesh.h"
 
+#include <fstream>
+#include <regex>
+
+#include <json.hpp>
+
 using namespace DirectX;
 
 namespace nam
@@ -118,4 +123,3 @@ namespace nam
         return true;
 	}
 }
-

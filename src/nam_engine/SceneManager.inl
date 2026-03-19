@@ -16,10 +16,10 @@ namespace nam
 
 		T* t = new T();
 		t->m_tag = sceneTag;
+		m_scenes[sceneTag] = t;
+
 		t->Init();
 		t->Start();
-
-		m_scenes[sceneTag] = t;
 
 		return t;
 	}

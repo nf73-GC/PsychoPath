@@ -11,6 +11,7 @@ void Player::OnInit()
 
 	PhysicComponent pc;
 	pc.m_bounciness = 0.f; 
+	pc.m_useGravity = false;
 	AddComponent(pc);
 
 	SetTag((int)TagObject::_Player);
@@ -27,7 +28,7 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	mp_transform->SetWorldPosition({ -1, 1, 0 });
+	mp_transform->SetWorldPosition({ -1, 5, 0 });
 }
 
 void Player::OnUpdate()

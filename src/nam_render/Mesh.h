@@ -61,10 +61,10 @@ namespace nam
         //Can be risky to use 
         void CopyDataFrom(Mesh* p_source);
 
-        void SetManualBounds(const DirectX::XMFLOAT3 center, const DirectX::XMFLOAT3 size);
-    private:
         void UpdateMinMaxBounds();
         void UpdateCenterExtend();
+    private:
+    
         DirectX::XMVECTOR ComputeNormal(DirectX::FXMVECTOR p0, DirectX::FXMVECTOR p1, DirectX::FXMVECTOR p2);
     };
 }

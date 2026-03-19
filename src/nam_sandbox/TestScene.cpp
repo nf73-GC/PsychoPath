@@ -6,6 +6,8 @@
 #include "NoiseObject.h"
 #include "Monster.h"
 
+#include <BlenderSceneParser.h>
+
 void TestScene::Init()
 {
 	LoadTextures();
@@ -26,63 +28,65 @@ void TestScene::Start()
 {
 	mp_player = CreateGameObject<Player>();
 
-	mp_vase = CreateGameObject<NoiseObject>();
-	{
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-
-		p_mesh->BuildCube(0.5f, { 1.f, 0.5f, 0.5f, 1 });
-		p_mesh->SetMaterialTag((int)TagMaterial::_METAL);
-
-		mp_vase->AddComponent(meshComp);
-
-		XMFLOAT3 pos = { 0, -1.25f, 2 };
-		mp_vase->mp_transform->SetWorldPosition(pos);
-
-		mp_vase->SetTag((int)TagObject::_NoiseEmitter);
-
-		mp_vase->AddBoxCollider((int)TagCollision::_Decor);
-		mp_vase->SetNoiseComponent("Oof", 1.f, 1000.f);
-	}
-
-	GameObject* p_wallTest = CreateGameObject<GameObject>();
-	{
-		Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-		p_mesh->BuildBox({ 2.f, m_size, 0.1f }, { 1, 1, 1, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Wall);
-
-		MeshRendererComponent meshComp;
-		meshComp.SetMeshInstance(p_mesh);
-		p_wallTest->AddComponent(meshComp);
-		p_wallTest->SetTag((int)TagObject::_WallIsolate);
-
-		BoxColliderComponent bc;
-		bc.m_collisionTag = (int)TagCollision::_Decor;
-
-		p_wallTest->AddComponent(bc);
-
-		PhysicComponent pc;
-		pc.m_useGravity = false;
-		pc.m_isKinematic = false;
-
-		p_wallTest->AddComponent(pc);
-		
-		XMFLOAT3 pos = { -1.f, 0, -1 };
-		p_wallTest->mp_transform->SetWorldPosition(pos);
-	}
-
-	mp_monster = CreateGameObject<Monster>();
-	{
-	}
-
 	mp_cam = CreateGameObject<Camera>();
 	{
 		mp_cam->SetTarget(mp_player);
 	}
 
-	CreateFloors();
-	CreateEdges();
-	//CreateWalls();
+	BlenderSceneParser::Load(L"../../res/BlenderScenes/scene_base.json", (size)TagScene::_Main);
+
+	//mp_vase = CreateGameObject<NoiseObject>();
+	//{
+	//	MeshRendererComponent meshComp;
+	//	Mesh* p_mesh = meshComp.CreateMeshInstance();
+
+	//	p_mesh->BuildCube(0.5f, { 1.f, 0.5f, 0.5f, 1 });
+	//	p_mesh->SetMaterialTag((int)TagMaterial::_METAL);
+
+	//	mp_vase->AddComponent(meshComp);
+
+	//	XMFLOAT3 pos = { 0, -1.25f, 2 };
+	//	mp_vase->mp_transform->SetWorldPosition(pos);
+
+	//	mp_vase->SetTag((int)TagObject::_NoiseEmitter);
+
+	//	mp_vase->AddBoxCollider((int)TagCollision::_Decor);
+	//	mp_vase->SetNoiseComponent("Oof", 1.f, 1000.f);
+	//}
+
+	//GameObject* p_wallTest = CreateGameObject<GameObject>();
+	//{
+	//	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	//	p_mesh->BuildBox({ 2.f, m_size, 0.1f }, { 1, 1, 1, 1 });
+	//	p_mesh->SetTexture((int)TagTexture::_Wall);
+
+	//	MeshRendererComponent meshComp;
+	//	meshComp.SetMeshInstance(p_mesh);
+	//	p_wallTest->AddComponent(meshComp);
+	//	p_wallTest->SetTag((int)TagObject::_WallIsolate);
+
+	//	BoxColliderComponent bc;
+	//	bc.m_collisionTag = (int)TagCollision::_Decor;
+
+	//	p_wallTest->AddComponent(bc);
+
+	//	PhysicComponent pc;
+	//	pc.m_useGravity = false;
+	//	pc.m_isKinematic = false;
+
+	//	p_wallTest->AddComponent(pc);
+	//	
+	//	XMFLOAT3 pos = { -1.f, 0, -1 };
+	//	p_wallTest->mp_transform->SetWorldPosition(pos);
+	//}
+
+	//mp_monster = CreateGameObject<Monster>();
+	//{
+	//}
+
+	//CreateFloors();
+	//CreateEdges();
+	////CreateWalls();
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);

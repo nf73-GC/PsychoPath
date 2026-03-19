@@ -9,8 +9,9 @@ namespace nam
     struct Node
     {
         XMFLOAT3 m_Pos;
-        char m_Data;
 
+        char m_Data;
+        int m_ID = -1;
         bool m_IsWalkable = false;
         bool m_IsVisited = false;
         bool m_IsACheckPoint = false;
@@ -47,7 +48,7 @@ namespace nam
         static size_t StairIndex(size_t row, size_t col, size_t height, size_t colCount);
 
         Node* GetNode(size_t row, size_t col, size_t floor);
-        Node* GetNodesFromChar(char c);
+        Node* GetNodesFromID(int id);
         Node* GetCheckpoint();
 
         void InitGrid(Vector<Vector<std::pair<char, XMFLOAT3>>>& FloorGrid);

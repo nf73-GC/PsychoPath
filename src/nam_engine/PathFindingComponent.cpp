@@ -4,14 +4,21 @@
 
 namespace nam
 {
-	void PathFindingComponent::SetGrid(Grid* grid)
+	void PathFindingComponent::InitPathfinding(Grid* grid, int id)
 	{
 		m_Grid = grid;
+		m_ID = id;
 	}
 
 	void PathFindingComponent::setPatrol(bool choice)
 	{
 		m_IsInPatrol = choice;
+	}
+
+	void PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
+	{
+		Node * n = m_Grid->GetNode(floor, col, row);
+		n->m_ID = m_ID;
 	}
 
 	void PathFindingComponent::SetCheckPoint(size_t floor, size_t col, size_t row)

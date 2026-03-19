@@ -38,7 +38,7 @@ namespace nam
             return nullptr;
     }
 
-    Node* Grid::GetNodesFromChar(char c)
+    Node* Grid::GetNodesFromID(int id)
     {
         for (Floor& f : m_Grid)
         {
@@ -46,7 +46,7 @@ namespace nam
             {
                 for (Node* n : v)
                 {
-                    if (n->m_Data == c)
+                    if (n->m_ID == id)
                         return n;
                 }
             }
@@ -197,6 +197,9 @@ namespace nam
 
         end->m_Data = c;
         end->m_IsVisited = true;
+
+        end->m_ID = start->m_Data;
+        start->m_Data = -1;;
         return true;
     }
 

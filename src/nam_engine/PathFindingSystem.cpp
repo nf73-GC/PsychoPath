@@ -13,7 +13,7 @@ namespace nam
 				if (!c.IsArrived(t))
 					t.MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
 
-				Node* n = c.m_Grid->GetNodesFromChar(c.data);
+				Node* n = c.m_Grid->GetNodesFromID(c);
 
 				if (!c.m_Grid->UpdateNodePosition(c.data, n, c.m_CheckPoint))
 						c.m_Pathfinder.FindPath(n);

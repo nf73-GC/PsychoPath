@@ -53,7 +53,63 @@ namespace nam
         }
     }
 
-    void Grid::InitFloor(Vector<Vector<Node*>> gridFloor)
+    Node* Grid::GetCheckpoint()
+    {
+        Vector<Node*> Checkpoints;
+
+        for (Floor& f : m_Grid)
+        {
+            for (Vector<Node*>& v : f.m_FloorGrid)
+            {
+                for (Node* n : v)
+                {
+                    if (!n->m_IsACheckPoint)
+                        continue;
+                    else if (!n->m_IsVisited)
+                        continue;
+                    else
+                        Checkpoints.push_back(n);
+                   
+                }
+            }
+        }
+
+        std::random_device rd;
+        std::mt19937 gen(rd());
+
+        std::uniform_int_distribution<> dist(0, Checkpoints.size() - 1);
+
+        return Checkpoints[dist(gen)];
+    }
+
+    void Grid::InitGrid(Vector<Vector<std::pair<char, XMFLOAT3>>>& FloorGrid)
+    {
+        Vector<Vector<Node*>> floor;
+
+        for (Vector<std::pair<char, XMFLOAT3>> v : FloorGrid)
+        {
+            Vector<Node*> row;
+            for (auto pair : v)
+            {
+                Node* n = new Node;
+                n->m_IsWalkable = true;
+                n->m_Data = ' ';
+                if (pair.first == '|')
+                    n->m_IsACheckPoint = true;
+                else if (pair.first == '*')
+                    n->m_IsWalkable = false;
+                else if (pair.first =! ' ')
+                    n->m_IsWalkable = false;
+
+                n->m_Pos = pair.second;
+                row.push_back(n);
+            }
+            floor.push_back(row);
+        }
+        InitFloor(floor);
+    }
+
+    void Grid::InitFloor(Vector<Vector<Node*>>& gridFloor)
     {
         if (gridFloor.empty())
             return;
@@ -167,7 +223,7 @@ namespace nam
 
     void PathFinding::ClearPath()
     {
-        Vector<Node*> empty;
+        std::deque<Node*> empty;
         std::swap(m_Path, empty);
     }
 
@@ -252,7 +308,7 @@ namespace nam
         }
     }
 
-    Vector<Node*>& PathFinding::GetPathNodes()
+    std::deque<Node*>& PathFinding::GetPathNodes()
     {
         return m_Path;
     }

@@ -13,6 +13,7 @@ namespace nam
 
         bool m_IsWalkable = false;
         bool m_IsVisited = false;
+        bool m_IsACheckPoint = false;
 
         int m_DistToStart = 0;
         int m_DistToTarget = 0;
@@ -40,15 +41,17 @@ namespace nam
     struct Grid
     {
 
-        std::vector<Floor> m_Grid;
+        Vector<Floor> m_Grid;
 
         static size_t GridIndex(size_t row, size_t col, size_t height, size_t colCount, size_t heightCount);
         static size_t StairIndex(size_t row, size_t col, size_t height, size_t colCount);
 
         Node* GetNode(size_t row, size_t col, size_t floor);
         Node* GetNodesFromChar(char c);
+        Node* GetCheckpoint();
 
-        void InitFloor(Vector<Vector<Node*>> gridFloor);
+        void InitGrid(Vector<Vector<std::pair<char, XMFLOAT3>>>& FloorGrid);
+        void InitFloor(Vector<Vector<Node*>>& gridFloor);
         void InitNeighbor(Floor& floor);
         bool VerifyNode(size_t floor, size_t row, size_t col);
 
@@ -63,7 +66,7 @@ namespace nam
     private:
 
         PrioQueue<Node*,Vector<Node*>, CompareCostCells> m_PriorityQueue;
-        Vector<Node*> m_Path;
+        std::deque<Node*> m_Path;
         Node* m_End;
 
         void CalCulateDistanceManatthan(Node* start);
@@ -81,6 +84,6 @@ namespace nam
         void InitStartNode(Node* start);
         bool FindPath(Node* start);
         void BuildPathNodes(Node* startNode);
-         Vector<Node*>& GetPathNodes();
+        std::deque<Node*>& GetPathNodes();
     };
 }

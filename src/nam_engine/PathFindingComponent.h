@@ -10,7 +10,7 @@ namespace nam
 		Grid* m_Grid;
 		char data;
 
-		Vector<Node*> m_Path;
+		std::deque<Node*> m_Path;
 		Node* m_CheckPoint;
 
 		PathFinding m_Pathfinder;
@@ -20,9 +20,8 @@ namespace nam
 		void setPatrol(bool choice);
 		void SetCheckPoint(size_t floor , size_t col ,size_t row);
 
-		bool IsArrived(TransformComponent* transform);
-		void Move(TransformComponent* transform);
-		void LookToCheckPoint(TransformComponent* transform);
+		bool IsArrived(TransformComponent& transform);
+		void LookToCheckPoint(TransformComponent& transform);
 		Node* GetCheckPoint();
 	};
 }

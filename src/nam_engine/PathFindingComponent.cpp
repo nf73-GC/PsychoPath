@@ -20,24 +20,14 @@ namespace nam
 
 	}
 
-	bool PathFindingComponent::IsArrived(TransformComponent* transform)
+	bool PathFindingComponent::IsArrived(TransformComponent& transform)
 	{
-		return Maths::XMFLOAT3IsEqual(transform->GetWorldPosition(),m_CheckPoint->m_Pos);
+		return Maths::XMFLOAT3IsEqual(transform.GetWorldPosition(),m_CheckPoint->m_Pos);
 	}
 
-	void PathFindingComponent::Move(TransformComponent* transform)
+	void PathFindingComponent::LookToCheckPoint(TransformComponent& transform)
 	{
-		//float dt = CHRONO.GetScaledDeltaTime();
-
-		//if (transform->GetWorldPosition().x <= m_CheckPoint->m_Pos.x - 0.5f )
-		//	transform->MoveWorld()
-		//else if (transform->GetWorldPosition().x >= m_CheckPoint->m_Pos.x + 0.5f)
-			
-	}
-
-	void PathFindingComponent::LookToCheckPoint(TransformComponent* transform)
-	{
-		transform->LookToWorld(Maths::GetDirection(transform->GetWorldPosition(), m_CheckPoint->m_Pos));
+		transform.LookToWorld(Maths::GetDirection(transform.GetWorldPosition(), m_CheckPoint->m_Pos));
 	}
 
 	Node* PathFindingComponent::GetCheckPoint()

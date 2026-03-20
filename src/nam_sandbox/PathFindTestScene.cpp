@@ -7,6 +7,7 @@ void PathFindingTestScene::Init()
 	AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
 	AudioManager::LoadSound("Oof", "../../res/Sfx/Oof.mp3", 1.f);
 
+	AudioManager::LoadMusic("SkyHigh", "../../res/Musics/Skyhigh.mp3");
 	AudioManager::LoadMusic("Windfall", "../../res/Musics/Windfall.mp3");
 	//AudioManager::PlayMusic("Windfall", 0.2f, true, true);
 
@@ -38,6 +39,10 @@ void PathFindingTestScene::Start()
 
 void PathFindingTestScene::Update()
 {
+	if (Input::IsKeyDown('R'))
+	{
+		mp_monster->SetSeek(false);
+	}
 }
 
 void PathFindingTestScene::End()
@@ -100,7 +105,6 @@ void PathFindingTestScene::CreateGround(XMFLOAT3 pos, Mesh* mesh)
 	meshComp.SetMeshInstance(mesh);
 
 	p_floor->AddComponent(meshComp);
-
 	p_floor->AddBoxCollider((int)TagCollision::_Decor);
 
 	PhysicComponent pc;
@@ -109,7 +113,7 @@ void PathFindingTestScene::CreateGround(XMFLOAT3 pos, Mesh* mesh)
 
 	p_floor->AddComponent(pc);
 
-	XMFLOAT3 floorPos = { pos.x * 0.5f ,pos.y,pos.z * 0.5f };
+	XMFLOAT3 floorPos = { pos.x * 0.5f ,pos.y ,pos.z * 0.5f };
 	p_floor->mp_transform->SetWorldPosition(floorPos);
 	p_floor->mp_transform->SetWorldScale({ pos.x, 1, pos.z});
 }

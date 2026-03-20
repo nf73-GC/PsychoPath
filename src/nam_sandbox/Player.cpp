@@ -43,7 +43,7 @@ void Player::OnUpdate()
 
 	if (Input::IsKey('A'))
 	{
-		chrono.SetTimeWarp(4.f);
+		chrono.SetTimeWarp(10.f);
 	}
 
 	for (TransformComponent* child : mp_transform->GetChildren())

@@ -5,14 +5,12 @@ void Monster::OnInit()
 {
 	SetBehavior();
 
-	float height = 2.5f;
-
 	mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	mp_mesh->BuildCapsule(0.25f, 10, 10, height, { 0, 0, 1, 1 });
+	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 1, 1 });
 	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
 	mp_mesh->SetToDynamic(1'000'000, 3'000'000);
 
-	float eyeHeight = height * 0.5f - 0.25f;
+	float eyeHeight = m_height * 0.5f - 0.25f;
 
 	for (int x = -1; x < 2; x += 2)
 	{
@@ -29,10 +27,10 @@ void Monster::OnInit()
 
 	AddBoxCollider();
 
-	PhysicComponent pc;
-	pc.m_mass = 50;
-	pc.m_bounciness = 0.f;
-	AddComponent(pc);
+	//PhysicComponent pc;
+	//pc.m_mass = 50;
+	//pc.m_bounciness = 0.f;
+	//AddComponent(pc);
 
 	m_afkTimer.Init(2.f);
 
@@ -54,30 +52,31 @@ void Monster::OnUpdate()
 		return;
 
 	XMFLOAT3 m = mp_transform->GetWorldPosition();
-	m.y = 0.f;
-
 	XMFLOAT3 p = p_player->mp_transform->GetWorldPosition();
-	p.y = 0.f;
 
 	XMFLOAT3 dir = Maths::GetDirection(m, p);
 	XMVECTOR dirV = XMLoadFloat3(&dir);
 
 	float dt = CHRONO.GetScaledDeltaTime();
-	if (m_seek)
-	{
-		mp_transform->LookToWorld(dir);
-		mp_transform->MoveWorld(dt * 2.f, _Forward, { 1, 0, 1 });
-	}
-	else
-	{
-		if (m_afkTimer.IsTargetReached())
-		{
-			if (IsSeeingPlayer(m, p, p_player, 10.f))
-				SetSeek(true);
-		}
-		else
-			m_afkTimer.Update(dt);
-	}
+
+	if (IsSeeingPlayer(m, p, p_player, 10.f))
+		SetSeek(true);
+
+	//if (m_seek)
+	//{
+	///*	mp_transform->LookToWorld(dir);
+	//	mp_transform->MoveWorld(dt * 2.f, _Forward, { 1, 0, 1 });*/
+	//}
+	//else
+	//{
+	//	if (m_afkTimer.IsTargetReached())
+	//	{
+	//		if ()
+	//			SetSeek(true);
+	//	}
+	//	else
+	//		m_afkTimer.Update(dt);
+	//}
 
 }
 
@@ -160,7 +159,7 @@ bool Monster::IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player)
 	XMVECTOR monsterPos = XMLoadFloat3(&m);
 	XMVECTOR playerPos = XMLoadFloat3(&p);
 
-	XMVECTOR dir = XMVector3Normalize(playerPos - monsterPos);
+	XMVECTOR dirV = XMVector3Normalize(playerPos - monsterPos);
 
 	XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
 	XMVECTOR forwardV = XMLoadFloat3(&forward);
@@ -170,8 +169,10 @@ bool Monster::IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player)
 	//dot = 0 -> cos(90) = orthogonal
 	//dot = -1 -> cos(180) = oppose
 
-	float dot = XMVectorGetX(XMVector3Dot(forwardV, dir));
+	float dot = XMVectorGetX(XMVector3Dot(forwardV, dirV));
 	float minDot = cosf(m_fov * 0.5f);
 
-	return dot >= minDot;
+	bool result = (dot >= minDot);
+
+	return result;
 }

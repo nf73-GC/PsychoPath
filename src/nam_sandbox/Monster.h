@@ -7,6 +7,9 @@ class Monster : public nam::GameObject
 	bool m_seek = false;
 	float m_fov = XM_PIDIV4;
 	Timer m_afkTimer;
+
+	float m_height = 2.5f;
+
 public:
 	void OnInit() override;
 	void OnStart() override;

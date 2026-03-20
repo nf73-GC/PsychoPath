@@ -16,6 +16,7 @@ namespace nam
 
 		PathFinding m_pathfinder;
 		bool m_isInPatrol;
+		bool m_isPathFind;
 
 		void InitPathfinding(Grid* grid,int id);
 		void setPatrol(bool choice);

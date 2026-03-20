@@ -192,10 +192,6 @@ namespace nam
 
     bool Grid::UpdateNodePosition(char c, Node* start, Node* end)
     {
-
-        std::cout << "Old position : " << start->m_pos.x << "  " << start->m_pos.z << std::endl;
-        std::cout << "New position : " << end->m_pos.x << "  " << end->m_pos.z << std::endl;
-
         if (end->m_data = !' ')
                 return false;
         

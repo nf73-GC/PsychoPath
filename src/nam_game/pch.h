@@ -55,5 +55,7 @@ enum class TagScene : size
 
 //FLASHLIGHT
 #define MAX_INTENSITY 1.f
+#define MAX_BATTERY 120.f
+#define PAUSE_BATTERY_STROKING 5.f
 
 #endif  

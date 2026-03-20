@@ -5,6 +5,7 @@
 
 #pragma comment(lib, "../../ide/nam_engine/x64/Debug/nam_engine.lib")
 #include <FrameworkEngine.h>
+#include <CollisionInfo.h>
 
 using namespace nam;
 using namespace DirectX;
@@ -12,12 +13,15 @@ using namespace DirectX;
 enum class TagMaterial : size
 {
 	_METAL,
+	_MONSTER,
 };
 
 enum class TagTexture : size
 {
 	_Wall,
 	_Floor,
+	_Mogwai,
+	_Wood,
 };
 
 enum class TagCollision : size
@@ -30,16 +34,19 @@ enum class TagObject : size
 	_Player,
 	_Camera,
 	_Floor,
+	_WallPaper,
+	_WallIsolate,
+
+	_NoiseEmitter,
+	_Monster,
+
+	_Box,
 };
 
 enum class TagScene : size
 {
 	_Main
 };
-
-#include "Camera.h"
-#include "Player.h"
-#include "Flashlight.h"
 
 //PlayerConditions
 
@@ -55,5 +62,9 @@ enum class TagScene : size
 
 //FLASHLIGHT
 #define MAX_INTENSITY 1.f
+#define MAX_BATTERY 120.f
+#define PAUSE_BATTERY_STROKING 5.f
+
+#include "FrameworkGame.h"
 
 #endif  

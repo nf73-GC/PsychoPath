@@ -22,7 +22,6 @@ void PathFindingTestScene::Init()
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
 
 	mp_player = CreateGameObject<Player>();
-	mp_player->mp_transform->SetWorldPosition({ 1,1,0 });
 	mp_cam = CreateGameObject<Camera>();
 	{
 		mp_cam->SetTarget(mp_player);
@@ -110,6 +109,7 @@ void PathFindingTestScene::InitMap()
 void PathFindingTestScene::CreateGround(XMFLOAT3 pos, Mesh* mesh)
 {
 	GameObject* p_floor = CreateGameObject<GameObject>();
+	p_floor->SetTag((int)TagObject::_Floor);
 
 	MeshRendererComponent meshComp;
 	meshComp.SetMeshInstance(mesh);
@@ -126,28 +126,6 @@ void PathFindingTestScene::CreateGround(XMFLOAT3 pos, Mesh* mesh)
 	XMFLOAT3 floorPos = { pos.x * 0.5f ,pos.y ,pos.z * 0.5f };
 	p_floor->mp_transform->SetWorldPosition(floorPos);
 	p_floor->mp_transform->SetWorldScale({ pos.x, 1, pos.z});
-}
-
-void PathFindingTestScene::CreateFloor(XMFLOAT3 pos, Mesh* mesh)
-{
-	GameObject* p_floor = CreateGameObject<GameObject>();
-
-	MeshRendererComponent meshComp;
-	meshComp.SetMeshInstance(mesh);
-
-	p_floor->AddComponent(meshComp);
-
-	p_floor->AddBoxCollider((int)TagCollision::_Decor);
-
-	PhysicComponent pc;
-	pc.m_useGravity = false;
-	pc.m_isKinematic = true;
-
-	p_floor->AddComponent(pc);
-
-	XMFLOAT3 floorPos =  pos ;
-	pos.y = +2;
-	p_floor->mp_transform->SetWorldPosition(floorPos);
 }
 
 void PathFindingTestScene::CreateWall(XMFLOAT3 pos, Mesh* mesh)

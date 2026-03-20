@@ -20,6 +20,5 @@ public:
 private:
 	void InitMap();
 	void CreateGround(XMFLOAT3 pos, Mesh* mesh);
-	void CreateFloor(XMFLOAT3 pos, Mesh* mesh);
 	void CreateWall(XMFLOAT3 pos, Mesh* mesh);
 };

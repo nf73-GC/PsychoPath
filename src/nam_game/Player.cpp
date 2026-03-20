@@ -15,15 +15,29 @@ void Player::OnInit()
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
 	m_size = { 1.f, 1.f, 1.f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
-
 	AddComponent(meshComp);
 	
+	AddBoxCollider();
+
+	PhysicComponent pc;
+	pc.m_bounciness = 0.f;
+
+	AddComponent(pc);
+
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_DEATH });
 	m_stateManager.SetExclusiveActiveState(States::_IDLE);
 
 	mp_flashlight = GetScene()->CreateGameObject<Flashlight>();
-	mp_flashlight->OnInit();
 	mp_transform->AddChild(mp_flashlight->mp_transform);
+
+	mp_ambientLight = GetScene()->CreateGameObject<GameObject>();
+	{
+		LightComponent lc;
+		Light* pl = lc.CreateLightInstance();
+
+		pl->SetToPointLight(0.75f, { 0, 0, 0 }, 1200.f, { 0.9f, 0.9f, 1.f });
+		mp_ambientLight->AddComponent(lc);
+	}
 
 	m_isGrounded = true;
 	m_doSlide = false;
@@ -32,7 +46,6 @@ void Player::OnInit()
 	m_sprintLimit = PLAYER_SPRINT_LIMIT;
 	m_slideTimer.Init(PLAYER_SLIDE_DURATION, false, true);
 	m_timeBeforeSlide.Init(PLAYER_DURATION_BEFORE_SLIDE, false, true);
-
 
 	//Text Debug
 	mp_textSprintLimit = GetScene()->CreateGameObject<GameObject>();
@@ -74,12 +87,18 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	mp_transform->SetWorldPosition({ 0, 0, 0 });
+	mp_transform->SetWorldPosition({ 0, 5, 0 });
 }
 
 void Player::OnUpdate()
 {
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
+
+	if (mp_ambientLight)
+	{
+		XMFLOAT3 pos = mp_transform->GetWorldPosition();
+		mp_ambientLight->mp_transform->SetWorldPosition(pos);
+	}
 
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
@@ -104,8 +123,6 @@ void Player::OnUpdate()
 		child->SetWorldRotation(rot);
 	}
 
-	mp_flashlight->OnUpdate();
-
 	//SceneManager& sm = App::Get()->GetSceneManager();
 	if(m_stateManager.IsActiveState(States::_IDLE) == true)
 	{ 
@@ -113,8 +130,7 @@ void Player::OnUpdate()
 	}
 	if (m_stateManager.IsActiveState(States::_WALK) == true)
 	{
-		m_speed = PLAYER_SPEED * dt;
-		
+		m_speed = PLAYER_SPEED * dt;		
 	}
 	if (m_stateManager.IsActiveState(States::_RUN) == true)
 	{
@@ -193,7 +209,7 @@ void Player::OnUpdate()
 
 	{
 		Text* t = mp_textCanSlide->GetComponent<TextRendererComponent>().mp_text;
-		std::string state = !m_doSlide && m_isGrounded ? std::string("Yes") : std::string("No");
+		std::string state = !m_doSlide && m_isGrounded && m_stateManager.IsActiveState(States::_RUN) ? std::string("Yes") : std::string("No");
 		std::string txt = "Can Slide : " + state;
 		t->SetText(txt);
 	}
@@ -219,53 +235,35 @@ void Player::HandleInputs()
 	{
 		if (Input::IsKey('Z'))
 		{
-			//std::cout << "PLAYER : WALK" << std::endl;
-			m_stateManager.DesactivateState(States::_IDLE);
-			m_stateManager.ActivateState(States::_WALK);
 			m_currentKey = 'Z';
 			Move(m_speed, m_currentKey);
 		}
 		if (Input::IsKey('S'))
 		{
-			//std::cout << "PLAYER : WALK" << std::endl;
-			m_stateManager.DesactivateState(States::_IDLE);
-			m_stateManager.ActivateState(States::_WALK);
 			m_currentKey = 'S';
 			Move(m_speed, m_currentKey);
 		}
 	}
 	if (Input::IsKey('D'))
 	{
-		//std::cout << "PLAYER : WALK" << std::endl;
-		m_stateManager.DesactivateState(States::_IDLE);
-		m_stateManager.ActivateState(States::_WALK);
 		m_currentKey = 'D';
 		Move(m_speed, m_currentKey);
 	}
 	if (Input::IsKey('Q'))
 	{
-		//std::cout << "PLAYER : WALK" << std::endl;
-		m_stateManager.DesactivateState(States::_IDLE);
-		m_stateManager.ActivateState(States::_WALK);
 		m_currentKey = 'Q';
 		Move(m_speed, m_currentKey);
 	}
-
 	//-----IDLE-----//
 	if (!Input::IsKey(m_currentKey))
 	{
-		//std::cout << "IDLE" << std::endl;
 		m_stateManager.SetExclusiveActiveState(States::_IDLE);
 	}
-
 	//-----JUMP-----//
 	if (Input::IsKeyDown(VK_SPACE) && m_isGrounded == true)
 	{
-		m_stateManager.ActivateState(States::_JUMP);
 		Jump(5.f);
-		m_isGrounded = false;
 	}
-
 	//-----RUN-----//
 	if (Input::IsKeyDown(VK_LSHIFT))
 	{
@@ -274,31 +272,22 @@ void Player::HandleInputs()
 		if (m_sprintLimit <= 0.f)
 			m_stateManager.DesactivateState(States::_RUN);
 	}
-
 	//-----CROUCH-----//
 	if (Input::IsKeyDown(VK_LCONTROL))
 	{
-		//std::cout << "PLAYER : CROUCH" << std::endl;
-			
-			
-		if (m_stateManager.IsActiveState(States::_RUN) == true && m_doSlide == false && m_isGrounded == true)
-		{
-			m_stateManager.ActivateState(States::_SLIDE);
-		}
-		else
-		{
-			m_stateManager.ActivateState(States::_CROUCH);
-		}
 		Crouch();
 	}
 	else if (Input::IsKeyUp(VK_LCONTROL))
 	{
-		//std::cout << "PLAYER : WALK" << std::endl;
-		if(m_stateManager.IsActiveState(States::_SLIDE) == true)
-			m_stateManager.DesactivateState(States::_SLIDE);
-		if (m_stateManager.IsActiveState(States::_CROUCH) == true)
-			m_stateManager.DesactivateState(States::_CROUCH);
 		StandUp();
+	}
+	if (Input::IsKeyDown('F'))
+	{
+		mp_flashlight->SwitchLight();
+	}
+	if (Input::IsKeyDown('R'))
+	{
+		mp_flashlight->StartReplaceTimer();
 	}
 }
 
@@ -309,6 +298,8 @@ void Player::OnDestroy()
 
 void Player::Move(float speed, char _currentKey)
 {
+	m_stateManager.DesactivateState(States::_IDLE);
+	m_stateManager.ActivateState(States::_WALK);
 	if (_currentKey == 'Z')
 	{
 		mp_transform->MoveWorld(speed, LocalAxis::_Forward, { 1, 0, 1 });
@@ -329,13 +320,22 @@ void Player::Move(float speed, char _currentKey)
 
 void Player::Jump(float _impulse)
 {
+	m_stateManager.ActivateState(States::_JUMP);
 	PhysicComponent& physicComp = GetComponent<PhysicComponent>();
 	physicComp.AddImpulse({ 0, _impulse, 0 });
+	m_isGrounded = false;
 }
 
 void Player::Crouch()
 {
-
+	if (m_stateManager.IsActiveState(States::_RUN) == true && m_doSlide == false && m_isGrounded == true)
+	{
+		m_stateManager.ActivateState(States::_SLIDE);
+	}
+	else
+	{
+		m_stateManager.ActivateState(States::_CROUCH);
+	}
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	pos.y -= m_size.y * 0.25f;
 	mp_transform->SetWorldPosition(pos);
@@ -347,6 +347,10 @@ void Player::Crouch()
 
 void Player::StandUp()
 {
+	if (m_stateManager.IsActiveState(States::_SLIDE) == true)
+		m_stateManager.DesactivateState(States::_SLIDE);
+	if (m_stateManager.IsActiveState(States::_CROUCH) == true)
+		m_stateManager.DesactivateState(States::_CROUCH);
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	pos.y += m_size.y * 0.25f;
 	mp_transform->SetWorldPosition(pos);

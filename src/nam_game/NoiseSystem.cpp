@@ -22,7 +22,7 @@ void NoiseSystem::Update(Ecs& ecs)
 	if (p_scene->IsActive() == false)
 		return;
 
-	GameObject* p_monster = p_scene->GetFirstGameObjectWithTag((int)TagObject::_Monster);
+	GameObject* p_monster = p_scene->GetFirstGameObjectWithTag(m_monsterTag);
 
 	if (p_monster == nullptr)
 		return;

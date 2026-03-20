@@ -15,6 +15,7 @@ public :
 		_CROUCH,
 		_SLIDE,
 		_CLIMB,
+		_HIDE,
 		_DEATH
 	};
 
@@ -47,6 +48,7 @@ public:
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 	void HandleInputs();
 	void OnDestroy() override;
+	void CheckState(float dt);
 
 	//Move
 	void Move(float speed, char _currentKey);

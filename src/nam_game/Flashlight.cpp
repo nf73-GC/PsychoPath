@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Flashlight.h"
+#include "constants.h"
 
 void Flashlight::OnInit()
 {
@@ -18,7 +19,7 @@ void Flashlight::OnInit()
 	}
 
 	m_batteryLevel.Init(MAX_BATTERY, true, true);
-	m_strokingTimer.Init(PAUSE_BATTERY_STROKING, false, true);
+	m_strokingTimer.Init(BATTERY_PAUSE_BETWEEN_STROKING, false, true);
 	m_desactivateTimer.Init(0.1f, false, true);
 	m_activateTimer.Init(0.1f, false, true);
 	m_replaceTimer.Init(3.f, false, true);

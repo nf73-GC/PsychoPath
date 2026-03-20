@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Player.h"
-
+#include "constants.h"
 using namespace DirectX;
 
 #include "MeshRendererComponent.h"
@@ -24,7 +24,7 @@ void Player::OnInit()
 
 	AddComponent(pc);
 
-	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_DEATH });
+	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_HIDE,States::_DEATH });
 	m_stateManager.SetExclusiveActiveState(States::_IDLE);
 
 	mp_flashlight = GetScene()->CreateGameObject<Flashlight>();
@@ -43,9 +43,9 @@ void Player::OnInit()
 	m_doSlide = false;
 	
 	m_speed = PLAYER_SPEED;
-	m_sprintLimit = PLAYER_SPRINT_LIMIT;
+	m_sprintLimit = PLAYER_RUN_LIMIT;
 	m_slideTimer.Init(PLAYER_SLIDE_DURATION, false, true);
-	m_timeBeforeSlide.Init(PLAYER_DURATION_BEFORE_SLIDE, false, true);
+	m_timeBeforeSlide.Init(PLAYER_PAUSE_BETWEEN_SLIDE, false, true);
 
 	//Text Debug
 	mp_textSprintLimit = GetScene()->CreateGameObject<GameObject>();
@@ -93,17 +93,10 @@ void Player::OnStart()
 void Player::OnUpdate()
 {
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
-
-	if (mp_ambientLight)
-	{
-		XMFLOAT3 pos = mp_transform->GetWorldPosition();
-		mp_ambientLight->mp_transform->SetWorldPosition(pos);
-	}
-
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
-
 	chrono.SetTimeWarp(1.f);
+	
 	HandleInputs();
 	for (TransformComponent* child : mp_transform->GetChildren())
 	{
@@ -124,17 +117,149 @@ void Player::OnUpdate()
 	}
 
 	//SceneManager& sm = App::Get()->GetSceneManager();
-	if(m_stateManager.IsActiveState(States::_IDLE) == true)
-	{ 
-		m_speed = PLAYER_SPEED * dt;
+	
+	CheckState(dt);
+
+	//Time Before Slide Again
+	if (m_doSlide == true)
+	{
+		m_timeBeforeSlide.Resume();
+		m_timeBeforeSlide.Update(dt);
+		if (m_timeBeforeSlide.IsTargetReached() == true)
+		{
+			m_timeBeforeSlide.ResetProgress();
+			m_timeBeforeSlide.Pause();
+
+			m_doSlide = false;
+		}
+	}
+
+	//Light
+	if (mp_ambientLight)
+	{
+		XMFLOAT3 pos = mp_transform->GetWorldPosition();
+		mp_ambientLight->mp_transform->SetWorldPosition(pos);
+	}
+
+	//Text Debug
+	{
+		Text* t = mp_textSprintLimit->GetComponent<TextRendererComponent>().mp_text;
+		std::string tlimit = "Sprint Limit : " + std::to_string(m_sprintLimit);
+		t->SetText(tlimit);
+	}
+	{
+		Text* t = mp_textCanJump->GetComponent<TextRendererComponent>().mp_text;
+		std::string state = m_isGrounded ? std::string("Yes") : std::string("No");
+		std::string txt = "Can Jump : " + state;
+		t->SetText(txt);
+	}
+	{
+		Text* t = mp_textCanSlide->GetComponent<TextRendererComponent>().mp_text;
+		std::string state = !m_doSlide && m_isGrounded && m_stateManager.IsActiveState(States::_RUN) ? std::string("Yes") : std::string("No");
+		std::string txt = "Can Slide : " + state;
+		t->SetText(txt);
+	}
+
+	m_isGrounded = false;
+}
+
+void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
+{
+	GameObject* gameObject = GetScene()->GetGameObject(other);
+	int tagOther = gameObject->GetTag();
+
+	if (tagOther == (int)TagObject::_Floor)
+	{
+		m_isGrounded = true;
+	}
+}
+
+void Player::HandleInputs()
+{
+	if (m_stateManager.IsActiveState(States::_HIDE) == false)
+	{
+		//-----IDLE-----//
+		if (!Input::IsKey(m_currentKey))
+		{
+			m_stateManager.SetExclusiveActiveState(States::_IDLE);
+		}
+
+		//-----WALK-----//
+		if (m_stateManager.IsActiveState(States::_CLIMB) == false)
+		{
+			if (Input::IsKey('Z'))
+			{
+				m_currentKey = 'Z';
+				Move(m_speed, m_currentKey);
+			}
+			if (Input::IsKey('S'))
+			{
+				m_currentKey = 'S';
+				Move(m_speed, m_currentKey);
+			}
+		}
+		if (Input::IsKey('D'))
+		{
+			m_currentKey = 'D';
+			Move(m_speed, m_currentKey);
+		}
+		if (Input::IsKey('Q'))
+		{
+			m_currentKey = 'Q';
+			Move(m_speed, m_currentKey);
+		}
+
+		//-----JUMP-----//
+		if (Input::IsKeyDown(VK_SPACE) && m_isGrounded == true)
+		{
+			Jump(5.f);
+		}
+		//-----RUN-----//
+		if (Input::IsKeyDown(VK_LSHIFT))
+		{
+			//std::cout << "PLAYER : RUN" << std::endl;
+			m_stateManager.ToggleState(States::_RUN);
+			if (m_sprintLimit <= 0.f)
+				m_stateManager.DesactivateState(States::_RUN);
+		}
+		//-----CROUCH-----//
+		if (Input::IsKeyDown(VK_LCONTROL))
+		{
+			Crouch();
+		}
+		else if (Input::IsKeyUp(VK_LCONTROL))
+		{
+			StandUp();
+		}
+
+		if (Input::IsKeyDown('F'))
+		{
+			mp_flashlight->SwitchLight();
+		}
+	}
+	if (Input::IsKeyDown('R'))
+	{
+		mp_flashlight->StartReplaceTimer();
+	}
+}
+
+void Player::OnDestroy()
+{
+	GetComponent<MeshRendererComponent>().DeleteMeshInstance();
+}
+
+void Player::CheckState(float dt)
+{
+	if (m_stateManager.IsActiveState(States::_IDLE) == true)
+	{
 	}
 	if (m_stateManager.IsActiveState(States::_WALK) == true)
 	{
-		m_speed = PLAYER_SPEED * dt;		
+		m_speed = PLAYER_SPEED * dt;
 	}
 	if (m_stateManager.IsActiveState(States::_RUN) == true)
 	{
-		m_speed = PLAYER_SPRINT_SPEED * dt;
+		m_speed = PLAYER_RUN_SPEED * dt;
 		m_sprintLimit -= dt;
 		if (m_sprintLimit <= 0.f)
 		{
@@ -144,8 +269,8 @@ void Player::OnUpdate()
 	if (m_stateManager.IsActiveState(States::_RUN) == false)
 	{
 		m_sprintLimit += dt;
-		if (m_sprintLimit >= PLAYER_SPRINT_LIMIT)
-			m_sprintLimit = PLAYER_SPRINT_LIMIT;
+		if (m_sprintLimit >= PLAYER_RUN_LIMIT)
+			m_sprintLimit = PLAYER_RUN_LIMIT;
 	}
 	if (m_stateManager.IsActiveState(States::_JUMP) == true)
 	{
@@ -178,122 +303,6 @@ void Player::OnUpdate()
 	{
 
 	}
-
-	//Time Before Slide Again
-	if (m_doSlide == true)
-	{
-		m_timeBeforeSlide.Resume();
-		m_timeBeforeSlide.Update(dt);
-		if (m_timeBeforeSlide.IsTargetReached() == true)
-		{
-			m_timeBeforeSlide.ResetProgress();
-			m_timeBeforeSlide.Pause();
-
-			m_doSlide = false;
-		}
-	}
-
-	//Text Debug
-	{
-		Text* t = mp_textSprintLimit->GetComponent<TextRendererComponent>().mp_text;
-		std::string tlimit = "Sprint Limit : " + std::to_string(m_sprintLimit);
-		t->SetText(tlimit);
-	}
-
-	{
-		Text* t = mp_textCanJump->GetComponent<TextRendererComponent>().mp_text;
-		std::string state = m_isGrounded ? std::string("Yes") : std::string("No");
-		std::string txt = "Can Jump : " + state;
-		t->SetText(txt);
-	}
-
-	{
-		Text* t = mp_textCanSlide->GetComponent<TextRendererComponent>().mp_text;
-		std::string state = !m_doSlide && m_isGrounded && m_stateManager.IsActiveState(States::_RUN) ? std::string("Yes") : std::string("No");
-		std::string txt = "Can Slide : " + state;
-		t->SetText(txt);
-	}
-
-	m_isGrounded = false;
-}
-
-void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
-{
-	GameObject* gameObject = GetScene()->GetGameObject(other);
-	int tagOther = gameObject->GetTag();
-
-	if (tagOther == (int)TagObject::_Floor)
-	{
-		m_isGrounded = true;
-	}
-}
-
-void Player::HandleInputs()
-{
-	//-----WALK-----//
-	if (m_stateManager.IsActiveState(States::_CLIMB) == false)
-	{
-		if (Input::IsKey('Z'))
-		{
-			m_currentKey = 'Z';
-			Move(m_speed, m_currentKey);
-		}
-		if (Input::IsKey('S'))
-		{
-			m_currentKey = 'S';
-			Move(m_speed, m_currentKey);
-		}
-	}
-	if (Input::IsKey('D'))
-	{
-		m_currentKey = 'D';
-		Move(m_speed, m_currentKey);
-	}
-	if (Input::IsKey('Q'))
-	{
-		m_currentKey = 'Q';
-		Move(m_speed, m_currentKey);
-	}
-	//-----IDLE-----//
-	if (!Input::IsKey(m_currentKey))
-	{
-		m_stateManager.SetExclusiveActiveState(States::_IDLE);
-	}
-	//-----JUMP-----//
-	if (Input::IsKeyDown(VK_SPACE) && m_isGrounded == true)
-	{
-		Jump(5.f);
-	}
-	//-----RUN-----//
-	if (Input::IsKeyDown(VK_LSHIFT))
-	{
-		//std::cout << "PLAYER : RUN" << std::endl;
-		m_stateManager.ToggleState(States::_RUN);
-		if (m_sprintLimit <= 0.f)
-			m_stateManager.DesactivateState(States::_RUN);
-	}
-	//-----CROUCH-----//
-	if (Input::IsKeyDown(VK_LCONTROL))
-	{
-		Crouch();
-	}
-	else if (Input::IsKeyUp(VK_LCONTROL))
-	{
-		StandUp();
-	}
-	if (Input::IsKeyDown('F'))
-	{
-		mp_flashlight->SwitchLight();
-	}
-	if (Input::IsKeyDown('R'))
-	{
-		mp_flashlight->StartReplaceTimer();
-	}
-}
-
-void Player::OnDestroy()
-{
-	GetComponent<MeshRendererComponent>().DeleteMeshInstance();
 }
 
 void Player::Move(float speed, char _currentKey)

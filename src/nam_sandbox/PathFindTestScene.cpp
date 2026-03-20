@@ -2,8 +2,15 @@
 #include "PathFindTestScene.h"
 #include "Monster.h"
 
+#include "Door.h"
+
 void PathFindingTestScene::Init()
 {
+	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
+	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
+	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+	APP->LoadTexture(L"../../res/Assets/Harpy/harpy.dds", (int)TagTexture::_Mogwai, false);
+
 	AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
 	AudioManager::LoadSound("Oof", "../../res/Sfx/Oof.mp3", 1.f);
 
@@ -29,6 +36,9 @@ void PathFindingTestScene::Init()
 	pfc.InitPathfinding(mp_Grid, 1);
 	pfc.SetStartPosition(0, 1, 3);
 	mp_monster->AddComponent(pfc);
+
+	Door* m_door = CreateGameObject<Door>();
+	m_door->mp_transform->SetWorldPosition({ 1, 1, 0 });
 }
 
 void PathFindingTestScene::Start()

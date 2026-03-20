@@ -1,17 +1,24 @@
 #pragma once
 #include <Scene.h>
 
+class NoiseObject;
+class Monster;
+
+class Door;
+
 class TestScene : public Scene
 {
-	const int m_rows = 3;
-	const int m_cols = 3;
-	const float m_size = 4.f;
+	const int m_rows = 4;
+	const int m_cols = 4;
+	const float m_size = 10.f;
 
 	Player* mp_player = nullptr;
+	Monster* mp_monster = nullptr;
 	Camera* mp_cam = nullptr;
 
-	GameObject* mp_ambientLight = nullptr;
-	GameObject* mp_ball = nullptr;
+	NoiseObject* mp_vase = nullptr;
+
+	Door* mp_door = nullptr;
 public:
 	void Init() override;
 
@@ -24,5 +31,6 @@ private:
 	void CreateFloors();
 	void CreateEdges();
 	void CreateWalls();
+
 };
 

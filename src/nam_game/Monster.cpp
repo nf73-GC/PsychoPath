@@ -8,7 +8,6 @@ void Monster::OnInit()
 	mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 1, 1 });
 	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
-	mp_mesh->SetToDynamic(1'000'000, 3'000'000);
 
 	float eyeHeight = m_height * 0.5f - 0.25f;
 
@@ -27,20 +26,17 @@ void Monster::OnInit()
 
 	AddBoxCollider();
 
-	//PhysicComponent pc;
-	//pc.m_mass = 50;
-	//pc.m_bounciness = 0.f;
-	//AddComponent(pc);
+	PhysicComponent pc;
+	pc.m_mass = 50;
+	pc.m_bounciness = 0.f;
+	pc.m_isKinematic = true;
+	AddComponent(pc);
 
 	m_afkTimer.Init(2.f);
-
-
 }
 
 void Monster::OnStart()
 {
-	//XMFLOAT3 pos = { -0.1f, -1.f, -8.f };
-	//mp_transform->SetWorldPosition(pos);
 }
 
 void Monster::OnUpdate()
@@ -54,30 +50,31 @@ void Monster::OnUpdate()
 	XMFLOAT3 m = mp_transform->GetWorldPosition();
 	XMFLOAT3 p = p_player->mp_transform->GetWorldPosition();
 
-	XMFLOAT3 dir = Maths::GetDirection(m, p);
-	XMVECTOR dirV = XMLoadFloat3(&dir);
+	XMFLOAT3 lookDir = Maths::GetDirection(m, p);
+	lookDir.y = 0.f;
+
+	XMStoreFloat3(&lookDir, XMVector3Normalize(XMLoadFloat3(&lookDir)));
 
 	float dt = CHRONO.GetScaledDeltaTime();
 
 	if (IsSeeingPlayer(m, p, p_player, 10.f))
 		SetSeek(true);
 
-	//if (m_seek)
-	//{
-	///*	mp_transform->LookToWorld(dir);
-	//	mp_transform->MoveWorld(dt * 2.f, _Forward, { 1, 0, 1 });*/
-	//}
-	//else
-	//{
-	//	if (m_afkTimer.IsTargetReached())
-	//	{
-	//		if ()
-	//			SetSeek(true);
-	//	}
-	//	else
-	//		m_afkTimer.Update(dt);
-	//}
-
+	/*if (m_seek)
+	{
+		mp_transform->LookToWorld(lookDir);
+		mp_transform->MoveWorld(dt * 2.f, _Forward, { 1, 0, 1 });
+	}
+	else
+	{
+		if (m_afkTimer.IsTargetReached())
+		{
+			if (IsSeeingPlayer(m, p, p_player, 10.f))
+				SetSeek(true);
+		}
+		else
+			m_afkTimer.Update(dt);
+	}*/
 }
 
 void Monster::OnEnd()
@@ -98,7 +95,7 @@ void Monster::SetSeek(bool state)
 
 	if (m_seek)
 	{
-		Print("Monster heard you ! You're in the merde");
+		Print("Monster seeks you ! You're in the merde");
 		AudioManager::PlayMusic("SkyHigh", 1.f, true, true);
 		AudioManager::PlaySound("Vine", 1.f);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
@@ -152,9 +149,6 @@ bool Monster::IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player)
 {
 	if (p_player->HasComponent<BoxColliderComponent>() == false)
 		return false;
-
-	BoxColliderComponent& bc = p_player->GetComponent<BoxColliderComponent>();
-	DirectX::BoundingOrientedBox box = bc.m_box;
 
 	XMVECTOR monsterPos = XMLoadFloat3(&m);
 	XMVECTOR playerPos = XMLoadFloat3(&p);

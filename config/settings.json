@@ -98,6 +98,7 @@
             "config-debug": {
                 "additionalDependencies": [],
               "additionalIncludeDirectories": [
+                "$(SolutionDir)../src/nam_game/",
                 "$(SolutionDir)../src/nam_render/",
                 "$(SolutionDir)../src/nam_core/",
                 "$(SolutionDir)../src/nam_engine/"
@@ -108,6 +109,7 @@
             "config-release": {
                 "additionalDependencies": [],
               "additionalIncludeDirectories": [
+                "$(SolutionDir)../src/nam_game/",
                 "$(SolutionDir)../src/nam_render/",
                 "$(SolutionDir)../src/nam_core/",
                 "$(SolutionDir)../src/nam_engine/"
@@ -155,72 +157,6 @@
             ],
             "dependents": [],
             "name": "nam_game",
-            "property-lib": false,
-            "property-pch": true,
-            "property-vcpkg": false,
-            "property-window": true
-        },
-        "48CC61A6-683E-4232-0791-287272C14D2D": {
-            "config-debug": {
-                "additionalDependencies": [],
-              "additionalIncludeDirectories": [
-                "$(SolutionDir)../src/nam_render/",
-                "$(SolutionDir)../src/nam_core/",
-                "$(SolutionDir)../src/nam_engine/"
-              ],
-                "additionalLibraryDirectories": [],
-                "preprocessorDefinitions": []
-            },
-            "config-release": {
-                "additionalDependencies": [],
-              "additionalIncludeDirectories": [
-                "$(SolutionDir)../src/nam_render/",
-                "$(SolutionDir)../src/nam_core/",
-                "$(SolutionDir)../src/nam_engine/"
-              ],
-                "additionalLibraryDirectories": [],
-                "preprocessorDefinitions": []
-            },
-            "dependencies": [
-                "39DF1C19-2DC7-791A-59BB-64FE1CF10453",
-                "3A3E5DB1-1574-1F06-6A2E-21D17D8638B8",
-                "3A240DCE-6733-2F0B-27D9-271B1C421433"
-            ],
-            "dependents": [],
-            "name": "nam_sandbox_render",
-            "property-lib": false,
-            "property-pch": true,
-            "property-vcpkg": false,
-            "property-window": true
-        },
-        "48DF5D90-0AEF-762E-7950-047B3BB40892": {
-            "config-debug": {
-                "additionalDependencies": [],
-              "additionalIncludeDirectories": [
-                "$(SolutionDir)../src/nam_render/",
-                "$(SolutionDir)../src/nam_core/",
-                "$(SolutionDir)../src/nam_engine/"
-              ],
-                "additionalLibraryDirectories": [],
-                "preprocessorDefinitions": []
-            },
-            "config-release": {
-                "additionalDependencies": [],
-              "additionalIncludeDirectories": [
-                "$(SolutionDir)../src/nam_render/",
-                "$(SolutionDir)../src/nam_core/",
-                "$(SolutionDir)../src/nam_engine/"
-              ],
-                "additionalLibraryDirectories": [],
-                "preprocessorDefinitions": []
-            },
-            "dependencies": [
-                "39DF1C19-2DC7-791A-59BB-64FE1CF10453",
-                "3A3E5DB1-1574-1F06-6A2E-21D17D8638B8",
-                "3A240DCE-6733-2F0B-27D9-271B1C421433"
-            ],
-            "dependents": [],
-            "name": "nam_sandbox_engine",
             "property-lib": false,
             "property-pch": true,
             "property-vcpkg": false,

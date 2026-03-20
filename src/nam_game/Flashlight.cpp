@@ -3,6 +3,7 @@
 
 void Flashlight::OnInit()
 {
+	SetBehavior();
 
 	mp_batteryLevelText = GetScene()->CreateGameObject<GameObject>();
 	{

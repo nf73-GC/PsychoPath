@@ -23,6 +23,7 @@ private :
 	StatesManager m_stateManager;
 
 	Flashlight* mp_flashlight = nullptr;
+	GameObject* mp_ambientLight = nullptr;
 
 	char m_currentKey;
 

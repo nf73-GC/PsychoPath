@@ -15,15 +15,29 @@ void Player::OnInit()
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
 	m_size = { 1.f, 1.f, 1.f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
-
 	AddComponent(meshComp);
 	
+	AddBoxCollider();
+
+	PhysicComponent pc;
+	pc.m_bounciness = 0.f;
+
+	AddComponent(pc);
+
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_DEATH });
 	m_stateManager.SetExclusiveActiveState(States::_IDLE);
 
 	mp_flashlight = GetScene()->CreateGameObject<Flashlight>();
-	mp_flashlight->OnInit();
 	mp_transform->AddChild(mp_flashlight->mp_transform);
+
+	mp_ambientLight = GetScene()->CreateGameObject<GameObject>();
+	{
+		LightComponent lc;
+		Light* pl = lc.CreateLightInstance();
+
+		pl->SetToPointLight(0.75f, { 0, 0, 0 }, 1200.f, { 0.9f, 0.9f, 1.f });
+		mp_ambientLight->AddComponent(lc);
+	}
 
 	m_isGrounded = true;
 	m_doSlide = false;
@@ -32,7 +46,6 @@ void Player::OnInit()
 	m_sprintLimit = PLAYER_SPRINT_LIMIT;
 	m_slideTimer.Init(PLAYER_SLIDE_DURATION, false, true);
 	m_timeBeforeSlide.Init(PLAYER_DURATION_BEFORE_SLIDE, false, true);
-
 
 	//Text Debug
 	mp_textSprintLimit = GetScene()->CreateGameObject<GameObject>();
@@ -74,12 +87,18 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	mp_transform->SetWorldPosition({ 0, 0, 0 });
+	mp_transform->SetWorldPosition({ 0, 5, 0 });
 }
 
 void Player::OnUpdate()
 {
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
+
+	if (mp_ambientLight)
+	{
+		XMFLOAT3 pos = mp_transform->GetWorldPosition();
+		mp_ambientLight->mp_transform->SetWorldPosition(pos);
+	}
 
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
@@ -104,8 +123,6 @@ void Player::OnUpdate()
 		child->SetWorldRotation(rot);
 	}
 
-	mp_flashlight->OnUpdate();
-
 	//SceneManager& sm = App::Get()->GetSceneManager();
 	if(m_stateManager.IsActiveState(States::_IDLE) == true)
 	{ 
@@ -113,8 +130,7 @@ void Player::OnUpdate()
 	}
 	if (m_stateManager.IsActiveState(States::_WALK) == true)
 	{
-		m_speed = PLAYER_SPEED * dt;
-		
+		m_speed = PLAYER_SPEED * dt;		
 	}
 	if (m_stateManager.IsActiveState(States::_RUN) == true)
 	{

@@ -87,7 +87,7 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	mp_transform->SetWorldPosition({ 0, 5, 0 });
+
 }
 
 void Player::OnUpdate()

@@ -7,18 +7,25 @@ namespace nam
 
 	struct PathFindingComponent
 	{
-		Grid* m_Grid;
-		Node* m_CheckPoint;
-		PathFinding m_Pathfinder;
-		bool m_IsInPatrol;
+		Grid* mp_grid;
+		int m_id = -1;
 
-		void SetGrid(Grid* grid);
+		Vector<Node*> m_path;
+		Node* mp_position;
+		Node* mp_posToGo;
+
+		PathFinding m_pathfinder;
+		bool m_isInPatrol;
+
+		void InitPathfinding(Grid* grid,int id);
 		void setPatrol(bool choice);
-		void SetCheckPoint(size_t floor , size_t col ,size_t row);
 
-		bool IsArrived(TransformComponent* transform);
-		void Move(TransformComponent* transform);
-		void LookToCheckPoint(TransformComponent* transform);
-		Node* GetCheckPoint();
+		void StartNewCheckpoint();
+		void SetStartPosition(size_t floor, size_t col, size_t row);
+		void SetPosition(size_t floor , size_t col ,size_t row);
+		void GoToNextPath();
+		bool SetNewPosition();
+		bool IsArrived(TransformComponent& transform);
+		void LookToCheckPoint(TransformComponent& transform);
 	};
 }

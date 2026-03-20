@@ -29,22 +29,25 @@ void Monster::OnInit()
 
 	AddBoxCollider();
 
-	PhysicComponent pc;
-	pc.m_mass = 50;
-	pc.m_bounciness = 0.f;
-	AddComponent(pc);
+	//PhysicComponent pc;
+	//pc.m_mass = 50;
+	//pc.m_bounciness = 0.f;
+	//AddComponent(pc);
 
 	m_afkTimer.Init(2.f);
+
+
 }
 
 void Monster::OnStart()
 {
-	XMFLOAT3 pos = { -0.1f, -1.f, -8.f };
-	mp_transform->SetWorldPosition(pos);
+	//XMFLOAT3 pos = { -0.1f, -1.f, -8.f };
+	//mp_transform->SetWorldPosition(pos);
 }
 
 void Monster::OnUpdate()
 {
+	return;
 	GameObject* p_player = GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Player);
 
 	if (p_player == nullptr)

@@ -4,8 +4,10 @@
 #include <Systems.h>
 
 #include "TestScene.h"
+#include "PathFindTestScene.h"
 
 #include "NoiseSystem.h"
+#include "PathFindingSystem.h"
 
 using namespace nam;
 
@@ -22,7 +24,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
 	ns->SetMonsterTag((int)TagObject::_Monster);
 
-	SCENE_MANAGER.CreateScene<TestScene>((int)TagScene::_Main);
+	ECS.AddSystem<PathFindingSystem>();
+
+	SCENE_MANAGER.CreateScene<PathFindingTestScene>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true);
 	app->Run();
 

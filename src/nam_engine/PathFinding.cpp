@@ -5,16 +5,18 @@ namespace nam
 
     void Node::CalculateTotalCost()
     {
-        m_TotalCost = m_DistToStart + m_DistToTarget;
+        m_totalCost = m_distToStart + m_distToTarget;
     }
 
     void Node::ResetData()
     {
-        m_CameFrom = nullptr;
-        m_DistToStart = 0;
-        m_DistToTarget = 0;
-        m_TotalCost = 0;
-        m_IsVisited = false;
+        if (m_data =! ' ')
+            return;
+        mp_cameFrom = nullptr;
+        m_distToStart = 0;
+        m_distToTarget = 0;
+        m_totalCost = 0;
+        m_isVisited = false;
     }
 
     size_t Grid::GridIndex(size_t row, size_t col, size_t Height, size_t colCount, size_t HeightCount)
@@ -33,39 +35,110 @@ namespace nam
     Node* Grid::GetNode(size_t floor,size_t row, size_t col)
     {
         if (VerifyNode(floor, row, col))
-            return m_Grid[floor].m_FloorGrid[row][col];
+            return m_grid[floor].m_floorGrid[row][col];
         else
             return nullptr;
     }
 
-    void Grid::InitFloor(Vector<Vector<Node*>> gridFloor)
+    Node* Grid::GetNodesFromID(int id)
+    {
+        for (Floor& f : m_grid)
+        {
+            for (Vector<Node*>& v : f.m_floorGrid)
+            {
+                for (Node* n : v)
+                {
+                    if (n->m_id == id)
+                        return n;
+                }
+            }
+        }
+    }
+
+    Node* Grid::GetCheckpoint()
+    {
+        Vector<Node*> Checkpoints;
+
+        for (Floor& f : m_grid)
+        {
+            for (Vector<Node*>& v : f.m_floorGrid)
+            {
+                for (Node* n : v)
+                {
+                    if (!n->m_isACheckPoint)
+                        continue;
+                    else if (n->m_isVisited)
+                        continue;
+                    else
+                        Checkpoints.push_back(n);
+                   
+                }
+            }
+        }
+
+        std::random_device rd;
+        std::mt19937 gen(rd());
+
+        std::uniform_int_distribution<> dist(0, Checkpoints.size() - 1);
+
+        return Checkpoints[dist(gen)];
+    }
+
+    void Grid::InitGrid(Vector<Vector<std::pair<char, XMFLOAT3>>>& FloorGrid)
+    {
+        Vector<Vector<Node*>> floor;
+
+        for (Vector<std::pair<char, XMFLOAT3>> v : FloorGrid)
+        {
+            Vector<Node*> row;
+            for (auto pair : v)
+            {
+                Node* n = new Node;
+                n->m_isWalkable = true;
+                n->m_data = ' ';
+                if (pair.first == '|')
+                    n->m_isACheckPoint = true;
+                else if (pair.first == '*')
+                    n->m_isWalkable = false;
+                else if (pair.first =! ' ')
+                    n->m_isVisited = false;
+
+                n->m_pos = pair.second;
+                row.push_back(n);
+            }
+            floor.push_back(row);
+        }
+        InitFloor(floor);
+    }
+
+    void Grid::InitFloor(Vector<Vector<Node*>>& gridFloor)
     {
         if (gridFloor.empty())
             return;
 
-        m_Grid.push_back(Floor());
+        m_grid.push_back(Floor());
 
-        Floor& floor = m_Grid.back();
-        floor.m_FloorGrid = gridFloor;
+        Floor& floor = m_grid.back();
+        floor.m_floorGrid = gridFloor;
 
         InitNeighbor(floor);
     }
 
     void Grid::InitNeighbor(Floor& floor)
     {
-        for (size_t i = 0; i < floor.m_FloorGrid.size(); i++)
+        for (size_t i = 0; i < floor.m_floorGrid.size(); i++)
         {
-            for (size_t j = 0; j < floor.m_FloorGrid[i].size(); j++)
+            for (size_t j = 0; j < floor.m_floorGrid[i].size(); j++)
             {
-                size_t floorNumber = m_Grid.size() - 1;
+                size_t floorNumber = m_grid.size() - 1;
                 if (VerifyNode(floorNumber, i - 1, j))
-                    floor.m_FloorGrid[i][j]->m_Neighbors.push_back(floor.m_FloorGrid[i - 1][j]);
+                    floor.m_floorGrid[i][j]->m_neighbors.push_back(floor.m_floorGrid[i - 1][j]);
                 if (VerifyNode(floorNumber, i + 1, j))
-                    floor.m_FloorGrid[i][j]->m_Neighbors.push_back(floor.m_FloorGrid[i + 1][j]);
+                    floor.m_floorGrid[i][j]->m_neighbors.push_back(floor.m_floorGrid[i + 1][j]);
                 if (VerifyNode(floorNumber, i, j - 1))
-                    floor.m_FloorGrid[i][j]->m_Neighbors.push_back(floor.m_FloorGrid[i][j - 1]);
+                    floor.m_floorGrid[i][j]->m_neighbors.push_back(floor.m_floorGrid[i][j - 1]);
                 if (VerifyNode(floorNumber, i, j + 1))
-                    floor.m_FloorGrid[i][j]->m_Neighbors.push_back(floor.m_FloorGrid[i][j + 1]);
+                    floor.m_floorGrid[i][j]->m_neighbors.push_back(floor.m_floorGrid[i][j + 1]);
 
             }
         }
@@ -73,25 +146,41 @@ namespace nam
 
     bool Grid::VerifyNode(size_t floor, size_t row, size_t col)
     {
-        if (row < 0 || row > m_Grid[floor].m_FloorGrid.size())
+        if (row < 0 || row > m_grid[floor].m_floorGrid.size() -1)
         {
-            _ASSERT(false && "error row out of index ");
             return false;
         }
-        else if (col < 0 || col > m_Grid[floor].m_FloorGrid[row].size())
+        else if (col < 0 || col > m_grid[floor].m_floorGrid[row].size()-1)
         {
-            _ASSERT(false && "error col out of index ");
             return false;
         }
         else
             return true;
     }
 
-    void Grid::ResetNodesData()
+    void Grid::UpdateGrid()
     {
-        for (Floor& f : m_Grid)
+        for (Floor& f : m_grid)
         {
-            for (Vector<Node*>& v : f.m_FloorGrid)
+            for (Vector<Node*>& v : f.m_floorGrid)
+            {
+                for (Node* n : v)
+                {
+                    if (n->m_data == ' ')
+
+                        n->m_isVisited = false;
+
+                    n->mp_cameFrom = nullptr;
+                }
+            }
+        }
+    }
+
+    void Grid::ResetGrid()
+    {
+        for (Floor& f : m_grid)
+        {
+            for (Vector<Node*>& v : f.m_floorGrid)
             {
                 for (Node* n : v)
                 {
@@ -101,49 +190,68 @@ namespace nam
         }
     }
 
+    bool Grid::UpdateNodePosition(char c, Node* start, Node* end)
+    {
+
+        std::cout << "Old position : " << start->m_pos.x << "  " << start->m_pos.z << std::endl;
+        std::cout << "New position : " << end->m_pos.x << "  " << end->m_pos.z << std::endl;
+
+        if (end->m_data = !' ')
+                return false;
+        
+        start->m_data = ' ';
+        start->m_isVisited = false;
+
+        end->m_data = c;
+        end->m_isVisited = true;
+
+        end->m_id = -1;
+        end->m_data = start->m_data;
+        return true;
+    }
+
 
     void PathFinding::CalCulateDistanceManatthan(Node* start)
     {
 
-        start->m_DistToTarget = std::abs(start->m_Pos.x - m_End->m_Pos.x)
-            + std::abs(start->m_Pos.z - m_End->m_Pos.z)
-            + std::abs(start->m_Pos.y - m_End->m_Pos.y);
+        start->m_distToTarget = std::abs(start->m_pos.x - m_End->m_pos.x)
+            + std::abs(start->m_pos.z - m_End->m_pos.z)
+            + std::abs(start->m_pos.y - m_End->m_pos.y);
     }
 
 
     void PathFinding::CalculateTotalCost(Node* node)
     {
-        node->m_TotalCost = node->m_DistToStart + node->m_DistToTarget;
+        node->m_totalCost = node->m_distToStart + node->m_distToTarget;
     }
 
     void PathFinding::ClearPriorityQueue()
     {
         PrioQueue<Node*, Vector<Node*>, CompareCostCells> empty;
-        std::swap(m_PriorityQueue, empty);
+        std::swap(m_priorityQueue, empty);
     }
 
     void PathFinding::ClearPath()
     {
         Vector<Node*> empty;
-        std::swap(m_Path, empty);
+        std::swap(m_path, empty);
     }
 
     void PathFinding::CheckNeighbors(Node* currentNode)
     {
-        for (Node* n : currentNode->m_Neighbors)
+        for (Node* n : currentNode->m_neighbors)
         {
-            if (!n->m_IsWalkable)
+            if (!n->m_isWalkable)
                 continue;
-            else if (n->m_IsVisited)
+            else if (n->m_isVisited)
                 continue;
             else
             {
-                n->m_CameFrom = currentNode;
-                n->m_DistToStart = currentNode->m_DistToStart + 1;
+                n->mp_cameFrom = currentNode;
+                n->m_distToStart = currentNode->m_distToStart + 1;
                 CalCulateDistanceManatthan(n);
                 n->CalculateTotalCost();
-                n->m_IsVisited = true;
-                m_PriorityQueue.push(n);
+                m_priorityQueue.push(n);
                 
             }
         }
@@ -158,39 +266,42 @@ namespace nam
 
     void PathFinding::InitEndNode(Node* end)
     {
+        
         m_End = end;
     }
 
     void PathFinding::InitStartNode(Node* start)
     {
-        start->m_CameFrom = nullptr;
-        start->m_DistToStart = 0;
+        start->mp_cameFrom = nullptr;
+        start->m_distToStart = 0;
 
         CalCulateDistanceManatthan(start);
         CalculateTotalCost(start);
 
-        m_PriorityQueue.push(start);
+        CheckNeighbors(start);
+        m_priorityQueue.push(start);
     }
 
-    bool PathFinding::FindPath(Grid grid, Node* start)
+    bool PathFinding::FindPath( Node* start)
     {
         ClearPriorityQueue();
         ClearPath();
 
         InitStartNode(start);
 
-        while (!m_PriorityQueue.empty()) {
+        while (!m_priorityQueue.empty()) {
 
-            Node* cur = m_PriorityQueue.top(); 
-            m_PriorityQueue.pop();
+            Node* cur = m_priorityQueue.top(); 
+            m_priorityQueue.pop();
 
-            if (cur->m_IsVisited) 
+            if (cur->m_isVisited) 
                 continue;
 
-            cur->m_IsVisited = true;
+            cur->m_isVisited = true;
 
             if (cur == m_End) {
                 BuildPathNodes(start);
+
                 return true;
             }
 
@@ -204,14 +315,14 @@ namespace nam
         Node* cur = m_End;
         while ( cur != startNode)
         {
-            m_Path.push_back(cur);
-            cur = cur->m_CameFrom;
+            m_path.push_back(cur);
+            cur = cur->mp_cameFrom;
         }
     }
 
-    Vector<Node*> PathFinding::GetPathNodes()
+    Vector<Node*>& PathFinding::GetPathNodes()
     {
-        return m_Path;
+        return m_path;
     }
 
 

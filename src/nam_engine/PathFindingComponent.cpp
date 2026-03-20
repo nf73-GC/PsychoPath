@@ -22,11 +22,14 @@ namespace nam
 		mp_posToGo = mp_grid->GetCheckpoint();
 			m_pathfinder.InitEndNode(mp_posToGo);
 
-		m_pathfinder.FindPath(mp_position);
-		m_path = m_pathfinder.GetPathNodes();
+			m_isPathFind = m_pathfinder.FindPath(mp_position);
+		
 
-		if (!m_path.empty())
+		if (m_isPathFind)
+		{
+			m_path = m_pathfinder.GetPathNodes();
 			GoToNextPath();
+		}
 	}
 
 	void PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
@@ -35,7 +38,6 @@ namespace nam
 		n->m_id = m_id;
 		mp_position = n;
 		StartNewCheckpoint();
-		GoToNextPath();
 	}
 
 	void PathFindingComponent::SetPosition(size_t floor, size_t col, size_t row)
@@ -65,7 +67,7 @@ namespace nam
 	{
 		XMFLOAT3 pos = transform.GetWorldPosition();
 		pos.y = 0;
-		return Maths::XMFLOAT3IsEqual(pos,mp_posToGo->m_pos,0.50f);
+		return Maths::XMFLOAT3IsEqual(pos,mp_posToGo->m_pos,0.10f);
 	}
 
 	void PathFindingComponent::LookToCheckPoint(TransformComponent& transform)

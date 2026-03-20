@@ -14,8 +14,11 @@ namespace nam
 					return;*/
 				if (!c.IsArrived(t))
 				{
-					c.LookToCheckPoint(t);
-					t.MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
+					if (c.m_isPathFind)
+					{
+						c.LookToCheckPoint(t);
+						t.MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
+					}
 				}
 				else
 				{

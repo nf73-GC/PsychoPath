@@ -35,12 +35,12 @@ void TestSceneNF::Init()
 
 void TestSceneNF::Start()
 {
-	mp_player = CreateGameObject<Player>();
-	mp_player->mp_transform->SetWorldPosition({ 0, 3, 0 });
+	//mp_player = CreateGameObject<Player>();
+	//mp_player->mp_transform->SetWorldPosition({ -3, 3, -3 });
 
 	mp_cam = CreateGameObject<Camera>();
 	{
-		mp_cam->SetTarget(mp_player);
+		//mp_cam->SetTarget(mp_player);
 	}
 
 	CreateTestChunks();
@@ -117,8 +117,8 @@ void TestSceneNF::Start()
 	/*mp_door = CreateGameObject<Door>();
 	mp_door->mp_transform->SetWorldPosition({ 0, -0.5f, 0 });*/
 
-	//CreateFloors();
-	//CreateEdges();
+	CreateFloors();
+	CreateEdges();
 	//CreateWalls();
 
 	StartGameObjects();
@@ -191,7 +191,7 @@ void TestSceneNF::CreateFloors()
 
 					p_floor->AddComponent(pc);
 
-					XMFLOAT3 pos = { row * m_size, height * 2.f, col * m_size };
+					XMFLOAT3 pos = { row * m_size, height * m_size * 2.f, col * m_size };
 					p_floor->mp_transform->SetWorldPosition(pos);
 				}
 
@@ -207,7 +207,7 @@ void TestSceneNF::CreateEdges()
 	const int halfC = m_cols / 2;
 
 	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	p_mesh->BuildBox({ m_size, m_size, 0.1f }, { 1, 1, 1, 1 });
+	p_mesh->BuildBox({ m_size, m_size * m_cols, 0.25f }, { 1, 1, 1, 1 });
 	p_mesh->SetTexture((int)TagTexture::_Wall);
 
 	// Front / Behind
@@ -348,12 +348,38 @@ void TestSceneNF::CreateWalls()
 
 void TestSceneNF::CreateTestChunks()
 {
-	float roomSize = 5.f;
+	float roomSize = 10.f;
 
 	Chunk* c1 = new Chunk(this);
 	m_chunks[0] = c1;
 
 	int count = 0;
+
+	for (int i = 0; i < 25; i++)
+	{
+		GameObject* p_ball = CreateGameObject<GameObject>();
+		{
+			p_ball->SetTag((int)TagObject::_Box);
+
+			MeshRendererComponent meshComp;
+			Mesh* p_mesh = meshComp.CreateMeshInstance();
+			p_mesh->BuildUvSphere(0.5f, 15, 15, { Rng::Float(0, 1), Rng::Float(0, 1), Rng::Float(0, 1), 1.f });
+			p_mesh->SetMaterialTag((int)TagMaterial::_METAL);
+			p_ball->AddComponent(meshComp);
+
+			p_ball->AddSphereCollider();
+
+			float power = 5.f;
+
+			PhysicComponent pc;
+			pc.m_bounciness = 1.f;
+			pc.AddImpulse({ Rng::Float(0, 1) * power, Rng::Float(0, 1) * power, Rng::Float(0, 1) * power });
+
+			p_ball->AddComponent(pc);
+			p_ball->mp_transform->SetWorldPosition({ 0, 3.f, 0 });
+		}
+	}
+
 
 	for (int i = -1; i < 2; i++)
 	{
@@ -361,24 +387,7 @@ void TestSceneNF::CreateTestChunks()
 		{
 			Room* room = new Room(this);
 			{
-				GameObject* p_ball = CreateGameObject<GameObject>();
-				{
-					p_ball->SetTag((int)TagObject::_Box);
-
-					MeshRendererComponent meshComp;
-					Mesh* p_mesh = meshComp.CreateMeshInstance();
-					p_mesh->BuildUvSphere(0.5f, 15, 15, { (float)abs(i), 1, (float)abs(i + j), 1 });
-					p_mesh->SetMaterialTag((int)TagMaterial::_METAL);
-					p_ball->AddComponent(meshComp);
-
-					p_ball->AddBoxCollider();
-
-					PhysicComponent pc;
-					p_ball->AddComponent(pc);
-					p_ball->mp_transform->SetWorldPosition({ i * roomSize, 1.f,  j * roomSize });
-				}
-
-				GameObject* p_floor = CreateGameObject<GameObject>();
+			/*	GameObject* p_floor = CreateGameObject<GameObject>();
 				{
 					p_floor->SetTag((int)TagObject::_Floor);
 
@@ -394,12 +403,13 @@ void TestSceneNF::CreateTestChunks()
 					PhysicComponent pc;
 					pc.m_useGravity = false;
 					pc.m_isKinematic = true;
+					pc.m_bounciness = 1.f;
 
 					p_floor->AddComponent(pc); 
 					p_floor->mp_transform->SetWorldPosition({ i * roomSize, 0,  j * roomSize });
 				}
 
-				room->AddGameObject(p_floor);
+				room->AddGameObject(p_floor);*/
 
 				c1->AddRoom(count, room);
 				c1->ActivateRoom(count);

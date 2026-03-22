@@ -13,7 +13,7 @@ class TestSceneNF : public Scene
 {
 	const int m_rows = 4;
 	const int m_cols = 4;
-	const float m_size = 10.f;
+	const float m_size = 5.f;
 
 	Player* mp_player = nullptr;
 	Monster* mp_monster = nullptr;

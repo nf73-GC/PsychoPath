@@ -56,7 +56,7 @@ namespace nam
 		}
 
 		m_realDeltaTime = static_cast<float>(m_currentTime.QuadPart - m_prevTime.QuadPart) / static_cast<float>(m_frequency.QuadPart);
-		m_realDeltaTime = min(m_realDeltaTime, 0.1f); //To prevent from Lag Spikes and Loadings
+		m_realDeltaTime = min(m_realDeltaTime, 0.05f); //To prevent from Lag Spikes and Loadings
 
 		m_prevTime = m_currentTime;
 

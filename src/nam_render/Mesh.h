@@ -13,6 +13,7 @@ namespace nam
         DirectX::XMFLOAT3 m_center = {};
         DirectX::XMFLOAT3 m_extend = {};
 
+        float m_radius = -1;
     private:
         int m_materialTag = MAX_MATERIALS - 1; //Default Material white albedo, with 1 roughness, 0 metalness
 

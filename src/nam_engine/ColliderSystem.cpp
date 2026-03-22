@@ -42,7 +42,7 @@ namespace nam
             [&](u32 e1, BoxColliderComponent& b1, TransformComponent& t1, MeshRendererComponent& m) {
                 Vector<u32> nearby;
                 m_spatialHash.GetNearby(e1, b1.m_box, nearby);
-  
+
                 for (u32 e2 : nearby)
                 {
                     if (e1 >= e2) continue; 
@@ -63,7 +63,7 @@ namespace nam
                             continue;
 
                         TransformComponent& t2 = ecs.GetComponent<TransformComponent>(e2);
-                        CheckCollision(t1, t2, b1, s2, e1, e2, collisions); // pass box then sphere 
+                        CheckCollision(t1, t2, b1, s2, e1, e2, collisions);
                     }
                 }
             }
@@ -85,7 +85,7 @@ namespace nam
                             continue;
 
                         TransformComponent& t2 = ecs.GetComponent<TransformComponent>(e2);
-                        CheckCollision(t1, t2, b2, s1, e1, e2, collisions);  // pass box then sphere 
+                        CheckCollision(t1, t2, s1, b2, e1, e2, collisions);
                     }
                     else if (ecs.HasComponent<SphereColliderComponent>(e2)) {
                         SphereColliderComponent& s2 = ecs.GetComponent<SphereColliderComponent>(e2);
@@ -242,6 +242,60 @@ namespace nam
             XMStoreFloat3(&info.m_contactPoint, contact);
         }
         else {
+            info.m_contactPoint = sphere.Center;
+        }
+
+        return info;
+    }
+
+    CollisionInfo ColliderSystem::CalculateCollisionInfo(const DirectX::BoundingSphere& sphere, const DirectX::BoundingOrientedBox& box)
+    {
+        CollisionInfo info;
+
+        XMVECTOR sphereCenter = XMLoadFloat3(&sphere.Center);
+        XMVECTOR boxCenter = XMLoadFloat3(&box.Center);
+
+        XMVECTOR delta = XMVectorSubtract(sphereCenter, boxCenter);
+
+        XMMATRIX boxRot = XMMatrixRotationQuaternion(XMLoadFloat4(&box.Orientation));
+
+        XMVECTOR localDelta = XMVector3TransformNormal(delta, XMMatrixInverse(nullptr, boxRot));
+
+        XMVECTOR boxExtents = XMLoadFloat3(&box.Extents);
+
+        XMVECTOR localClosest = XMVectorClamp(localDelta,
+            XMVectorNegate(boxExtents),
+            boxExtents);
+
+        XMVECTOR worldClosest = XMVectorAdd(boxCenter,
+            XMVector3TransformNormal(localClosest, boxRot));
+
+        XMVECTOR sphereToClosest = XMVectorSubtract(worldClosest, sphereCenter);
+        float distance = XMVectorGetX(XMVector3Length(sphereToClosest));
+
+        if (distance > 0)
+        {
+            XMVECTOR normal = XMVector3Normalize(sphereToClosest);
+            XMStoreFloat3(&info.m_normal, normal);
+        }
+        else
+        {
+            XMStoreFloat3(&info.m_normal, XMVectorSet(0, 1, 0, 0));
+        }
+
+        info.penetrationDepth = sphere.Radius - distance;
+
+        if (distance > 0)
+        {
+            XMVECTOR contact = XMVectorSubtract(
+                sphereCenter,
+                XMVectorMultiply(XMLoadFloat3(&info.m_normal), XMVectorReplicate(sphere.Radius))
+            );
+
+            XMStoreFloat3(&info.m_contactPoint, contact);
+        }
+        else
+        {
             info.m_contactPoint = sphere.Center;
         }
 

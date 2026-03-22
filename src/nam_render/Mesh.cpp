@@ -383,6 +383,7 @@ namespace nam
 		if (slices < 3)
 			return;
 
+		m_radius = radius;
 		m_color = color;
 
 		Vector<Vertex> vertices;
@@ -440,6 +441,8 @@ namespace nam
 
 	void Mesh::BuildIcoSphere(float radius, int subdivision, DirectX::XMFLOAT4 color, DirectX::XMFLOAT3 offset)
 	{
+		m_radius = radius;
+
 		auto GetMidPoint = [&](u32 i0, u32 i1, Vector<Vertex>& vertices, UnMap<uint64_t, u32>& cache)
 			{
 				u32 minI = min(i0, i1);
@@ -1043,6 +1046,9 @@ namespace nam
 
 	float Mesh::GetBoundingSphereRadius()
 	{
+		if (m_radius != -1)
+			return m_radius;
+
 		XMVECTOR vMin = XMLoadFloat3(&m_minBounds);
 		XMVECTOR vMax = XMLoadFloat3(&m_maxBounds);
 		XMVECTOR vCenter = XMLoadFloat3(&m_center);

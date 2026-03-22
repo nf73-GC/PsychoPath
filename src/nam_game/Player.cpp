@@ -19,10 +19,10 @@ void Player::OnInit()
 	
 	AddBoxCollider();
 
-	PhysicComponent pc;
+	/*PhysicComponent pc;
 	pc.m_bounciness = 0.f;
 
-	AddComponent(pc);
+	AddComponent(pc);*/
 
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_DEATH });
 	m_stateManager.SetExclusiveActiveState(States::_IDLE);
@@ -35,7 +35,7 @@ void Player::OnInit()
 		LightComponent lc;
 		Light* pl = lc.CreateLightInstance();
 
-		pl->SetToPointLight(0.75f, { 0, 0, 0 }, 1200.f, { 0.9f, 0.9f, 1.f });
+		pl->SetToPointLight(0.25f, { 0, 0, 0 }, 8.f, { 0.9f, 0.9f, 1.f });
 		mp_ambientLight->AddComponent(lc);
 	}
 

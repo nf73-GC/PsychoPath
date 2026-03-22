@@ -63,6 +63,9 @@ namespace nam
 
         void UpdateMinMaxBounds();
         void UpdateCenterExtend();
+
+        //Get the radius of the smallest Sphere which contains your mesh
+        float GetBoundingSphereRadius();
     private:
     
         DirectX::XMVECTOR ComputeNormal(DirectX::FXMVECTOR p0, DirectX::FXMVECTOR p1, DirectX::FXMVECTOR p2);

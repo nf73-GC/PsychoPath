@@ -17,11 +17,16 @@ protected:
 	void UnLoad();
 
 public:
+	bool m_isActive = false;
+
 	Room(Scene* p_owner);
 	~Room();
 
-	virtual void Load() = 0;
-	virtual void Update() = 0;
+	virtual void Load() {};
+	virtual void Update() {};
+
+	void AddGameObject(GameObject* p_go);
+	void AddGameObjects(Vector<GameObject*> p_GOs);
 
 	void Activate();
 	void Desactivate();

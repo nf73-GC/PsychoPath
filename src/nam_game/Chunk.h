@@ -21,10 +21,13 @@ public:
 	Chunk(Scene* p_owner);
 	~Chunk();
 
-	virtual void Load() = 0;
+	virtual void Load() {};
 
+	void AddRoom(size tag, Room* p_room);
 
 	void ActivateRoom(size roomTag);
 	void DesactivateRoom(size roomTag);
+
+	void ToggleRoom(size roomTag);
 };
 

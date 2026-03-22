@@ -33,7 +33,7 @@ namespace nam
 		CBufferLights lights;
 		lightManager.FillBufferLight(lights.m_lights);
 		lights.lightsCount = lightManager.GetLightsCount();
-		lights.m_ambientColor = DirectX::XMFLOAT3(1.f, 1.f, 1.f);
+		lights.m_ambientColor = APP->GetAmbientLightColor();
 
 		RENDER_MANAGER->GetConstantBuffersDatas()->mp_lightCB->CopyData(0, lights);
 	}

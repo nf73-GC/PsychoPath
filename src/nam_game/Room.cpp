@@ -21,12 +21,27 @@ void Room::UnLoad()
 	m_roomObjects.clear();
 }
 
+void Room::AddGameObject(GameObject* p_go)
+{
+	m_roomObjects.push_back(p_go);
+}
+
+void Room::AddGameObjects(Vector<GameObject*> p_GOs)
+{
+	for (GameObject* p_go : p_GOs)
+	{
+		m_roomObjects.push_back(p_go);
+	}
+}
+
 void Room::Activate()
 {
 	for (GameObject* p_go : m_roomObjects)
 	{
 		p_go->SetActive(true);
 	}
+
+	m_isActive = true;
 }
 
 void Room::Desactivate()
@@ -35,4 +50,6 @@ void Room::Desactivate()
 	{
 		p_go->SetActive(false);
 	}
+
+	m_isActive = false;
 }

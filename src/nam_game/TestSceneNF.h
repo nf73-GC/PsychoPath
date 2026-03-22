@@ -36,5 +36,6 @@ private:
 	void CreateEdges();
 	void CreateWalls();
 
+	void CreateTestChunks();
 };
 

@@ -35,12 +35,12 @@ void TestSceneNF::Init()
 
 void TestSceneNF::Start()
 {
-	//mp_player = CreateGameObject<Player>();
-	//mp_player->mp_transform->SetWorldPosition({ -3, 3, -3 });
+	mp_player = CreateGameObject<Player>();
+	mp_player->mp_transform->SetWorldPosition({ -3, 3, -3 });
 
 	mp_cam = CreateGameObject<Camera>();
 	{
-		//mp_cam->SetTarget(mp_player);
+		mp_cam->SetTarget(mp_player);
 	}
 
 	CreateTestChunks();

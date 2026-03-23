@@ -20,10 +20,11 @@ namespace nam
 		ecs.ForEach<InteractComponent, TransformComponent>(
 			[&](u32 e, InteractComponent& c, TransformComponent& t)
 			{
-				if (m_objectDetected == true)
+				if (m_objectDetected)
 					return;
 
 					m_objectDetected = (IsInTheDetectionCone(e, t));
+					if (m_objectDetected)
 
 
 			}

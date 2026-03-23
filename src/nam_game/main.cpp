@@ -20,8 +20,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	ColliderSystem* cs = ECS.AddSystem<ColliderSystem>();
 	cs->AddRestriction((int)TagCollision::_Decor, (int)TagCollision::_Decor);
 
-	NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
-	ns->SetMonsterTag((int)TagObject::_Monster);
+	/*NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
+	ns->SetMonsterTag((int)TagObject::_Monster);*/
 
 	ECS.AddSystem<PathFindingSystem>();
 

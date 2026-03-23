@@ -40,6 +40,8 @@ private :
 	GameObject* mp_textSprintLimit = nullptr;
 	GameObject* mp_textCanJump = nullptr;
 	GameObject* mp_textCanSlide = nullptr;
+	GameObject* mp_sprintBarRect = nullptr;
+	GameObject* mp_sprintBar = nullptr;
 
 public:
 	void OnInit() override;

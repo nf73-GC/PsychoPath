@@ -248,57 +248,12 @@ namespace nam
         return info;
     }
 
-    CollisionInfo ColliderSystem::CalculateCollisionInfo(const DirectX::BoundingSphere& sphere, const DirectX::BoundingOrientedBox& box)
+    CollisionInfo ColliderSystem::CalculateCollisionInfo(const BoundingSphere& sphere, const BoundingOrientedBox& box)
     {
-        CollisionInfo info;
-
-        XMVECTOR sphereCenter = XMLoadFloat3(&sphere.Center);
-        XMVECTOR boxCenter = XMLoadFloat3(&box.Center);
-
-        XMVECTOR delta = XMVectorSubtract(sphereCenter, boxCenter);
-
-        XMMATRIX boxRot = XMMatrixRotationQuaternion(XMLoadFloat4(&box.Orientation));
-
-        XMVECTOR localDelta = XMVector3TransformNormal(delta, XMMatrixInverse(nullptr, boxRot));
-
-        XMVECTOR boxExtents = XMLoadFloat3(&box.Extents);
-
-        XMVECTOR localClosest = XMVectorClamp(localDelta,
-            XMVectorNegate(boxExtents),
-            boxExtents);
-
-        XMVECTOR worldClosest = XMVectorAdd(boxCenter,
-            XMVector3TransformNormal(localClosest, boxRot));
-
-        XMVECTOR sphereToClosest = XMVectorSubtract(worldClosest, sphereCenter);
-        float distance = XMVectorGetX(XMVector3Length(sphereToClosest));
-
-        if (distance > 0)
-        {
-            XMVECTOR normal = XMVector3Normalize(sphereToClosest);
-            XMStoreFloat3(&info.m_normal, normal);
-        }
-        else
-        {
-            XMStoreFloat3(&info.m_normal, XMVectorSet(0, 1, 0, 0));
-        }
-
-        info.penetrationDepth = sphere.Radius - distance;
-
-        if (distance > 0)
-        {
-            XMVECTOR contact = XMVectorSubtract(
-                sphereCenter,
-                XMVectorMultiply(XMLoadFloat3(&info.m_normal), XMVectorReplicate(sphere.Radius))
-            );
-
-            XMStoreFloat3(&info.m_contactPoint, contact);
-        }
-        else
-        {
-            info.m_contactPoint = sphere.Center;
-        }
-
+        CollisionInfo info = CalculateCollisionInfo(box, sphere);
+        XMVECTOR vNormal = XMLoadFloat3(&info.m_normal);
+        vNormal = XMVectorScale(vNormal, -1.f);
+        XMStoreFloat3(&info.m_normal, vNormal);
         return info;
     }
 

@@ -61,9 +61,13 @@ namespace nam
 			{		
 				transform.UpdateWorldData();
 
-				Mesh* p_mesh = meshRenderer.mp_mesh;
+				Mesh* p_mesh = meshRenderer.mp_mesh; 
 				
-				if (cc->IsVisibleInRadius(transform.GetWorldPosition(), p_mesh->GetBoundingSphereRadius()) == false)
+				XMFLOAT3 sca = transform.GetWorldScale();
+
+				float maxScale = max(max(sca.x, sca.y), sca.z);
+
+				if (cc->IsVisibleInRadius(transform.GetWorldPosition(), p_mesh->GetBoundingSphereRadius() * maxScale) == false)
 					return;
 
 				CBufferObj3D objConstants;

@@ -14,10 +14,10 @@
 
 void TestSceneNF::Init()
 {
-	APP->SetAmbientLightColor({ 0.3, 0.3, 0.3 });
+	//APP->SetAmbientLightColor({ 0.3, 0.3, 0.3 });
 
-	Light* p_sun = LIGHT_MANAGER.CreateLight();
-	p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });
+	//Light* p_sun = LIGHT_MANAGER.CreateLight();
+	//p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });
 
 	LoadTextures();
 
@@ -36,90 +36,16 @@ void TestSceneNF::Init()
 void TestSceneNF::Start()
 {
 	mp_player = CreateGameObject<Player>();
-	mp_player->mp_transform->SetWorldPosition({ -3, 3, -3 });
+	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
 
 	mp_cam = CreateGameObject<Camera>();
 	{
 		mp_cam->SetTarget(mp_player);
 	}
 
-	CreateTestChunks();
+	//CreateTestChunks();
 
-	//BlenderSceneParser::Load(L"../../res/BlenderScenes/scene_v2.json", (size)TagScene::_Main);
-
-	/*GameObject* p_go = CreateGameObject<GameObject>();
-	{
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-
-		p_mesh->LoadObj(L"../../res/Assets/Harpy/harpy.obj");
-		p_mesh->SetTexture((int)TagTexture::_Mogwai);
-		p_mesh->MakeNoise(1, 1, 1);
-		p_go->AddComponent(meshComp);
-
-		XMFLOAT3 pos = { 0, 0, 2 };
-		p_go->mp_transform->SetWorldPosition(pos);
-
-		p_go->AddBoxCollider();
-		p_go->AddComponent(PhysicComponent());
-	}*/
-
-	/*mp_vase = CreateGameObject<NoiseObject>();
-	{
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-
-		p_mesh->BuildCube(0.5f, { 1.f, 0.5f, 0.5f, 1 });
-		p_mesh->SetMaterialTag((int)TagMaterial::_METAL);
-
-		mp_vase->AddComponent(meshComp);
-
-		XMFLOAT3 pos = { 0, -1.25f, 2 };
-		mp_vase->mp_transform->SetWorldPosition(pos);
-
-		mp_vase->SetTag((int)TagObject::_NoiseEmitter);
-
-		mp_vase->AddBoxCollider((int)TagCollision::_Decor);
-		mp_vase->SetNoiseComponent("Oof", 1.f, 1000.f);
-	}
-
-	GameObject* p_wallTest = CreateGameObject<GameObject>();
-	{
-		Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-		p_mesh->BuildBox({ 2.f, m_size, 0.1f }, { 1, 1, 1, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Wall);
-
-		MeshRendererComponent meshComp;
-		meshComp.SetMeshInstance(p_mesh);
-		p_wallTest->AddComponent(meshComp);
-		p_wallTest->SetTag((int)TagObject::_WallIsolate);
-
-		BoxColliderComponent bc;
-		bc.m_collisionTag = (int)TagCollision::_Decor;
-
-		p_wallTest->AddComponent(bc);
-
-		PhysicComponent pc;
-		pc.m_useGravity = false;
-		pc.m_isKinematic = false;
-
-		p_wallTest->AddComponent(pc);
-
-		XMFLOAT3 pos = { -1.f, 0, -1 };
-		p_wallTest->mp_transform->SetWorldPosition(pos);
-	}*/
-
-	//mp_monster = CreateGameObject<Monster>();
-	//mp_monster->GetComponent<PhysicComponent>().m_isKinematic = false;
-
-	//mp_monster->mp_transform->SetWorldPosition({ 1, 0, -1 });
-
-	/*mp_door = CreateGameObject<Door>();
-	mp_door->mp_transform->SetWorldPosition({ 0, -0.5f, 0 });*/
-
-	CreateFloors();
-	CreateEdges();
-	//CreateWalls();
+	BlenderSceneParser::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/");
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -191,7 +117,7 @@ void TestSceneNF::CreateFloors()
 
 					p_floor->AddComponent(pc);
 
-					XMFLOAT3 pos = { row * m_size, height * m_size * 2.f, col * m_size };
+					XMFLOAT3 pos = { row * m_size, height * 4.f, col * m_size };
 					p_floor->mp_transform->SetWorldPosition(pos);
 				}
 
@@ -355,39 +281,13 @@ void TestSceneNF::CreateTestChunks()
 
 	int count = 0;
 
-	for (int i = 0; i < 25; i++)
-	{
-		GameObject* p_ball = CreateGameObject<GameObject>();
-		{
-			p_ball->SetTag((int)TagObject::_Box);
-
-			MeshRendererComponent meshComp;
-			Mesh* p_mesh = meshComp.CreateMeshInstance();
-			p_mesh->BuildUvSphere(0.5f, 15, 15, { Rng::Float(0, 1), Rng::Float(0, 1), Rng::Float(0, 1), 1.f });
-			p_mesh->SetMaterialTag((int)TagMaterial::_METAL);
-			p_ball->AddComponent(meshComp);
-
-			p_ball->AddSphereCollider();
-
-			float power = 5.f;
-
-			PhysicComponent pc;
-			pc.m_bounciness = 1.f;
-			pc.AddImpulse({ Rng::Float(0, 1) * power, Rng::Float(0, 1) * power, Rng::Float(0, 1) * power });
-
-			p_ball->AddComponent(pc);
-			p_ball->mp_transform->SetWorldPosition({ 0, 3.f, 0 });
-		}
-	}
-
-
 	for (int i = -1; i < 2; i++)
 	{
 		for (int j = -1; j < 2; j++)
 		{
 			Room* room = new Room(this);
 			{
-			/*	GameObject* p_floor = CreateGameObject<GameObject>();
+				GameObject* p_floor = CreateGameObject<GameObject>();
 				{
 					p_floor->SetTag((int)TagObject::_Floor);
 
@@ -409,7 +309,7 @@ void TestSceneNF::CreateTestChunks()
 					p_floor->mp_transform->SetWorldPosition({ i * roomSize, 0,  j * roomSize });
 				}
 
-				room->AddGameObject(p_floor);*/
+				room->AddGameObject(p_floor);
 
 				c1->AddRoom(count, room);
 				c1->ActivateRoom(count);

@@ -10,6 +10,9 @@ namespace nam
 	public:
 		TransformComponent* mp_transform = nullptr;
 
+		//Only useful when debugging
+		std::string m_name = "Undefined";
+
 	protected:
 		Entity m_entity = {};
 		Scene* mp_scene = nullptr;

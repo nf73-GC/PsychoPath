@@ -8,7 +8,7 @@ namespace nam
 	class BlenderSceneParser
 	{
 	public:
-		static Vector<GameObject*> Load(std::wstring jsonFile, size tagScene);
+		static Vector<GameObject*> Load(std::wstring jsonFile, size tagScene, std::wstring textureFolder);
 	};
 }
 

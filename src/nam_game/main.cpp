@@ -8,6 +8,8 @@
 
 #include "PathFindTestScene.h"
 
+#include "TestSceneNF.h"
+
 using namespace nam;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, int cmdShow)
@@ -23,9 +25,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
 	ns->SetMonsterTag((int)TagObject::_Monster);
 
-	ECS.AddSystem<PathFindingSystem>();
+	//ECS.AddSystem<PathFindingSystem>();
 
-	SCENE_MANAGER.CreateScene<PathFindingTestScene>((int)TagScene::_Main);
+	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true);
 	app->Run();
 

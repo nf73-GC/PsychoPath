@@ -166,6 +166,16 @@ namespace nam
 		}
 	}
 
+	void App::SetAmbientLightColor(DirectX::XMFLOAT3 color)
+	{
+		m_ambientLightColor = color;
+	}
+
+	const DirectX::XMFLOAT3& App::GetAmbientLightColor() const
+	{
+		return m_ambientLightColor;
+	}
+
 	Window& App::GetWindow()
 	{
 		return m_window;

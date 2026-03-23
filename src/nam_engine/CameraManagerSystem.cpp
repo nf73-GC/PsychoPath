@@ -52,8 +52,11 @@ namespace nam
 		DirectX::XMMATRIX camWorld = XMLoadFloat4x4(&tc->GetWorldMatrix());
 		DirectX::XMMATRIX viewMat = XMMatrixInverse(nullptr, camWorld); // view = inverse of world
 
-		XMStoreFloat4x4(&viewProj.m_view, XMMatrixTranspose(viewMat));
+		XMStoreFloat4x4(&cc->m_view, viewMat);
+		cc->UpdateFrustum();
 
+		XMStoreFloat4x4(&viewProj.m_view, XMMatrixTranspose(viewMat));
+	
 		DirectX::XMStoreFloat4x4(&viewProj.m_proj, DirectX::XMMatrixTranspose(DirectX::XMLoadFloat4x4(&cc->m_proj)));
 		viewProj.time = static_cast<float>(App::Get()->GetChrono().GetScaledTotalTime());
 		viewProj.deltaTime = static_cast<float>(App::Get()->GetChrono().GetScaledDeltaTime());

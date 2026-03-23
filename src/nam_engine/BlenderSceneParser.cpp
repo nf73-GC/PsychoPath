@@ -18,7 +18,7 @@ namespace nam
         Mesh* p_mesh
     )
     {
-        size_t vertexCount = vertices.size() / 5;
+        size_t vertexCount = vertices.size() / 8;
 
         Vector<Vertex>& meshVertices = p_mesh->m_vertices;
         Vector<u32>& meshIndices = p_mesh->m_indices;
@@ -27,7 +27,7 @@ namespace nam
 
         for (size_t i = 0; i < vertexCount; i++)
         {
-            size_t vIndex = i * 5;
+            size_t vIndex = i * 8;
             Vertex v;
             v.m_pos = {
                 vertices[vIndex],
@@ -35,11 +35,15 @@ namespace nam
                 vertices[vIndex + 1]
             };
 
-            v.m_normal = { 0.f, 0.f, 0.f }; // it's not right but it will stay like this for now
-
             v.m_uv = {
                 vertices[vIndex + 3],
                 1.f - vertices[vIndex + 4]
+            };
+
+            v.m_normal = {
+                vertices[vIndex + 5],
+                vertices[vIndex + 7],
+                vertices[vIndex + 6],
             };
 
             meshVertices[i] = v;
@@ -52,10 +56,9 @@ namespace nam
 
         p_mesh->UpdateMinMaxBounds();
         p_mesh->UpdateCenterExtend();
-        p_mesh->ComputeNormals();
     }
 
-    std::vector<GameObject*> BlenderSceneParser::Load(std::wstring jsonPath, size tagScene)
+    std::vector<GameObject*> BlenderSceneParser::Load(std::wstring jsonPath, size tagScene, std::wstring textureFolder)
     {
         App* p_app = APP;
         Scene* p_scene = SCENE_MANAGER.GetScene(tagScene);
@@ -74,8 +77,10 @@ namespace nam
             return {};
         }
 
-        std::regex patternPhysic("^[^_]*P");
-        std::regex patternCollider("^[^_]*C");
+        std::regex patternCollider("P");
+
+        std::smatch matMatch;
+        std::regex patternMat("M([0-9]+)");
 
         Vector<GameObject*> allCreatedObj;
 
@@ -86,8 +91,9 @@ namespace nam
                 continue;
 
             std::string name = obj.value("n", "Unnamed");
-            bool hasPhysic = std::regex_search(name, patternPhysic);
+
             bool hasCollider = std::regex_search(name, patternCollider);
+            bool hasMaterial = std::regex_search(name, matMatch, patternMat);
 
             std::string baseColorTex = "";
 
@@ -102,7 +108,6 @@ namespace nam
                 if (tex.contains("Base Color"))
                     baseColorTex = tex["Base Color"].get<std::string>();
             }
-
             if (obj.contains("p"))
             {
                 position.x = obj["p"][0];
@@ -122,6 +127,7 @@ namespace nam
 
             //TODO Create specific semantics to create derived classes
             GameObject* p_currentGO = p_scene->CreateGameObject<GameObject>();
+            p_currentGO->m_name = name;
 
             p_currentGO->mp_transform->SetWorldPosition(position);
             p_currentGO->mp_transform->SetWorldRotation(rotation);
@@ -147,6 +153,14 @@ namespace nam
             Mesh* p_mesh = meshComp.CreateMeshInstance();
             MakeCustomGeometry(vertices, indices, p_mesh);
 
+            if (hasMaterial)
+            {
+                std::string numberStr = matMatch[1];
+                int number = std::stoi(numberStr);
+
+                p_mesh->SetMaterialTag(number);
+            }
+
             if (!baseColorTex.empty())
             {
                 size index = baseColorTex.size();
@@ -158,20 +172,22 @@ namespace nam
                 int textureOffset = (MAX_TEXTURES - 3) - TexturesLoaded;
                 TexturesLoaded++;
 
-                p_app->LoadTexture(pathColor, textureOffset, true);
+                p_app->LoadTexture(textureFolder + pathColor, textureOffset, false);
                 p_mesh->SetTexture(textureOffset);
             }
 
+            if (hasCollider)
+            {
                 p_currentGO->AddBoxCollider(0);
 
                 PhysicComponent pc;
                 pc.m_bounciness = 0.f;
-                pc.m_useGravity = false;
                 pc.m_isKinematic = true;
-
-                p_currentGO->AddComponent(pc);
-     
+                pc.m_useGravity = false;
     
+                p_currentGO->AddComponent(pc);
+            }
+            
             allCreatedObj.push_back(p_currentGO);
         }
 

@@ -170,7 +170,7 @@ float4 PS(VertexOut pin) : SV_Target
         accumulatedLights += diffuse + specular;
     }
 
-    float3 finalColor = accumulatedLights;
+    float3 finalColor = accumulatedLights + albedo * ambientColor;
 
     return float4(finalColor, 1.0);
 }

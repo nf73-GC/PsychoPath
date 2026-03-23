@@ -24,5 +24,8 @@ public:
 	void OnDestroy() override;
 
 	void SetTarget(GameObject* p_target);
+
+private:
+	void FreeCamInputs(GameObject* p_appCam, float dt);
 };
 

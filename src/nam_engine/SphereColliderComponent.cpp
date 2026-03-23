@@ -29,7 +29,14 @@ namespace nam
 			)
 		);
 
-		float radius = max(max(scaledExtend.x, scaledExtend.y), scaledExtend.z);
+		float radius = meshRenderer.mp_mesh->m_radius;
+
+		if (radius == -1)
+		{
+			XMVECTOR vExtents = XMLoadFloat3(&scaledExtend);
+			radius = XMVectorGetX(XMVector3Length(vExtents));
+		}
+
 		m_box = BoundingSphere(worldCenter, radius);
 		m_updateId = updateId;
 	}

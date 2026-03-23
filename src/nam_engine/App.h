@@ -61,7 +61,8 @@ namespace nam
 		Vector<TextureData> m_texturesDataToLoad;
 
 		LoadingScreen* mp_loadingScreen = nullptr;
-
+	
+		DirectX::XMFLOAT3 m_ambientLightColor = { 0, 0, 0 };
 	public:
 		LRESULT MsgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
@@ -78,6 +79,10 @@ namespace nam
 
 		void ToggleDebugConsole(bool state);
 		
+		//The minimal light color you'll see
+		void SetAmbientLightColor(DirectX::XMFLOAT3 color);
+		const DirectX::XMFLOAT3& GetAmbientLightColor() const;
+
 		Ecs& GetEcs();
 		SceneManager& GetSceneManager();
     

@@ -28,8 +28,13 @@ void Camera::OnUpdate()
 	{
 		posTarget = target->mp_transform->GetWorldPosition();
 		mp_transform->SetWorldPosition(posTarget);
+
+		appCamera->mp_transform->SetWorldPosition(posTarget);
 	}
-	appCamera->mp_transform->SetWorldPosition(posTarget);
+	else
+	{
+		FreeCamInputs(appCamera, dt);
+	}
 
 	if (Input::IsKeyDown(VK_TAB)) { m_active = !m_active; }
 
@@ -60,7 +65,7 @@ void Camera::OnUpdate()
 
 		if (appCamera)
 		{
-			appCamera->mp_transform->SetLocalYPR(m_yawPitchRoll.x, m_yawPitchRoll.y, angleZero);
+			appCamera->mp_transform->SetWorldYPR(m_yawPitchRoll.x, m_yawPitchRoll.y, angleZero);
 		}
 	}
 	else
@@ -80,4 +85,34 @@ void Camera::OnDestroy()
 void Camera::SetTarget(GameObject* p_target)
 {
 	mp_target = p_target;
+}
+
+void Camera::FreeCamInputs(GameObject* p_appCam, float dt)
+{
+	float flySpeed = 10.f * dt;
+
+	if (Input::IsKey('Z'))
+	{
+		p_appCam->mp_transform->MoveWorld(flySpeed, LocalAxis::_Forward, { 1, 0, 1 });
+	}
+	if (Input::IsKey('S'))
+	{
+		p_appCam->mp_transform->MoveWorld(-flySpeed, LocalAxis::_Forward, { 1, 0, 1 });
+	}
+	if (Input::IsKey('Q'))
+	{
+		p_appCam->mp_transform->MoveWorld(-flySpeed, LocalAxis::_Right, { 1, 0, 1 });
+	}
+	if (Input::IsKey('D'))
+	{
+		p_appCam->mp_transform->MoveWorld(flySpeed, LocalAxis::_Right, { 1, 0, 1 });
+	}
+	if (Input::IsKey(VK_SPACE))
+	{
+		p_appCam->mp_transform->MoveWorld(flySpeed, LocalAxis::_Up, { 0, 1, 0 });
+	}
+	if (Input::IsKey(VK_LCONTROL))
+	{
+		p_appCam->mp_transform->MoveWorld(-flySpeed, LocalAxis::_Up, { 0, 1, 0 });
+	}
 }

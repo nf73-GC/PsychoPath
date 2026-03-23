@@ -42,7 +42,7 @@ namespace nam
             [&](u32 e1, BoxColliderComponent& b1, TransformComponent& t1, MeshRendererComponent& m) {
                 Vector<u32> nearby;
                 m_spatialHash.GetNearby(e1, b1.m_box, nearby);
-  
+
                 for (u32 e2 : nearby)
                 {
                     if (e1 >= e2) continue; 
@@ -63,7 +63,7 @@ namespace nam
                             continue;
 
                         TransformComponent& t2 = ecs.GetComponent<TransformComponent>(e2);
-                        CheckCollision(t1, t2, b1, s2, e1, e2, collisions); // pass box then sphere 
+                        CheckCollision(t1, t2, b1, s2, e1, e2, collisions);
                     }
                 }
             }
@@ -85,7 +85,7 @@ namespace nam
                             continue;
 
                         TransformComponent& t2 = ecs.GetComponent<TransformComponent>(e2);
-                        CheckCollision(t1, t2, b2, s1, e1, e2, collisions);  // pass box then sphere 
+                        CheckCollision(t1, t2, s1, b2, e1, e2, collisions);
                     }
                     else if (ecs.HasComponent<SphereColliderComponent>(e2)) {
                         SphereColliderComponent& s2 = ecs.GetComponent<SphereColliderComponent>(e2);
@@ -245,6 +245,15 @@ namespace nam
             info.m_contactPoint = sphere.Center;
         }
 
+        return info;
+    }
+
+    CollisionInfo ColliderSystem::CalculateCollisionInfo(const BoundingSphere& sphere, const BoundingOrientedBox& box)
+    {
+        CollisionInfo info = CalculateCollisionInfo(box, sphere);
+        XMVECTOR vNormal = XMLoadFloat3(&info.m_normal);
+        vNormal = XMVectorScale(vNormal, -1.f);
+        XMStoreFloat3(&info.m_normal, vNormal);
         return info;
     }
 

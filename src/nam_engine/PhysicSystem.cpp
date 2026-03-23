@@ -23,9 +23,6 @@ namespace nam
 
 			if (physic.m_velocity.x != 0 || physic.m_velocity.y != 0 || physic.m_velocity.z != 0)
 			{
-				if (physic.m_isKinematic)
-					return;
-
 				XMFLOAT3 worldPosition = transform.GetWorldPosition();
 				XMVECTOR pos = XMLoadFloat3(&worldPosition);
 				XMVECTOR vel = XMLoadFloat3(&physic.m_velocity);

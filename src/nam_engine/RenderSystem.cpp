@@ -40,16 +40,35 @@ namespace nam
 
 		RenderManager* p_renderManager = RENDER_MANAGER;
 
+		TransformComponent* tc = nullptr;
+		CameraComponent* cc = nullptr;
+
+		ecs.ForEach<CameraComponent, TransformComponent>(
+			[&](u32 e, CameraComponent& c, TransformComponent& t) {
+				if (tc != nullptr || cc != nullptr)
+					return;
+
+				tc = &t;
+				cc = &c;
+			}
+		);
+
 		//3D Render
 
 		if (p_renderManager->IsFirstDraw() == false)
 		{
 			ecs.ForEach<TransformComponent, MeshRendererComponent>([&](uint32_t entity, TransformComponent& transform, MeshRendererComponent& meshRenderer)
-			{
-				
+			{		
 				transform.UpdateWorldData();
 
-				Mesh* p_mesh = meshRenderer.mp_mesh;
+				Mesh* p_mesh = meshRenderer.mp_mesh; 
+				
+				XMFLOAT3 sca = transform.GetWorldScale();
+
+				float maxScale = max(max(sca.x, sca.y), sca.z);
+
+				if (cc->IsVisibleInRadius(transform.GetWorldPosition(), p_mesh->GetBoundingSphereRadius() * maxScale) == false)
+					return;
 
 				CBufferObj3D objConstants;
 

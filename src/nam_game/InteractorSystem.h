@@ -9,7 +9,7 @@ namespace nam
 		GameObject* mp_text;
 		void InitTextInteract();
 
-		void SetPositiontoInteract(TransformComponent& tc)
+		void SetPositiontoInteract(TransformComponent& tc);
 		void Update(Ecs& ecs) override;
 		bool IsInTheDetectionCone(u32 e ,TransformComponent& tc);
 	};

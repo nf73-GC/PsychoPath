@@ -15,8 +15,34 @@ namespace nam
 		mp_text->AddComponent(textComp);
 	}
 
+	void InteractorSystem::SetPositiontoInteract(TransformComponent& tc)
+	{
+		XMVECTOR worldPos = XMLoadFloat3(&tc.GetWorldPosition());
+
+		XMMATRIX world = XMLoadFloat4x4(&tc.GetWorldMatrix());
+		XMMATRIX view = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().);
+		XMMATRIX proj = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().m_proj);
+		// Projection 3D -> 2D
+		XMVECTOR projected = XMVector3Project(worldPos,0.0f, 0.0f,
+			APP->GetWindow().m_clientWidth, APP->GetWindow().m_clientHeight, 
+			0.0f, 1.0f,
+			proj,
+			view,
+			world,
+		);
+
+		XMFLOAT3 screenPos;
+		XMStoreFloat3(&screenPos, projected);
+
+		XMFLOAT2 WorldToScreen = { screenPos.x, screenPos.y };
+
+		mp_text->mp_transform->SetWorldPosition({ screenPos.x , screenPos.y,0 });
+	}
+
 	void InteractorSystem::Update(Ecs& ecs)
 	{
+		m_objectDetected = false;
+
 		ecs.ForEach<InteractComponent, TransformComponent>(
 			[&](u32 e, InteractComponent& c, TransformComponent& t)
 			{
@@ -25,7 +51,7 @@ namespace nam
 
 					m_objectDetected = (IsInTheDetectionCone(e, t));
 					if (m_objectDetected)
-
+						SetPositiontoInteract(t);
 
 			}
 		);

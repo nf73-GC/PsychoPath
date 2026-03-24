@@ -131,7 +131,7 @@ void TestScene::LoadTextures()
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
 	APP->LoadTexture(L"../../res/Assets/Harpy/harpy.dds", (int)TagTexture::_Mogwai, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery04.dds", (int)TagTexture::_SprintBar, false);
+	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
 }
 
 void TestScene::CreateFloors()

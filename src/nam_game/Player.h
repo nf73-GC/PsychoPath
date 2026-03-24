@@ -2,6 +2,7 @@
 #include "GameObject.h"
 
 class Flashlight;
+class UISprintBar;
 
 class Player : public GameObject
 {
@@ -24,6 +25,7 @@ private :
 	StatesManager m_stateManager;
 
 	Flashlight* mp_flashlight = nullptr;
+	UISprintBar* mp_sprintBar = nullptr;
 	GameObject* mp_ambientLight = nullptr;
 
 	char m_currentKey;
@@ -37,11 +39,8 @@ private :
 	Timer m_slideTimer;
 	Timer m_timeBeforeSlide;
 
-	GameObject* mp_textSprintLimit = nullptr;
 	GameObject* mp_textCanJump = nullptr;
 	GameObject* mp_textCanSlide = nullptr;
-	GameObject* mp_sprintBarRect = nullptr;
-	GameObject* mp_sprintBar = nullptr;
 
 public:
 	void OnInit() override;

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Player.h"
 #include "constants.h"
+#include "UISprintBar.h"
 using namespace DirectX;
 
 #include "MeshRendererComponent.h"
@@ -11,25 +12,22 @@ void Player::OnInit()
 	SetBehavior();
 
 	MeshRendererComponent meshComp;
-
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
 	m_size = { 1.f, 1.f, 1.f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
 	AddComponent(meshComp);
-	
+
 	AddBoxCollider();
 
 	PhysicComponent pc;
 	pc.m_bounciness = 0.f;
-
 	AddComponent(pc);
-
-	
 
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_HIDE,States::_DEATH });
 	m_stateManager.SetExclusiveActiveState(States::_IDLE);
 
 	mp_flashlight = GetScene()->CreateGameObject<Flashlight>();
+	mp_sprintBar = GetScene()->CreateGameObject<UISprintBar>();
 	mp_transform->AddChild(mp_flashlight->mp_transform);
 
 	mp_ambientLight = GetScene()->CreateGameObject<GameObject>();
@@ -48,46 +46,6 @@ void Player::OnInit()
 	m_sprintLimit = PLAYER_RUN_LIMIT;
 	m_slideTimer.Init(PLAYER_SLIDE_DURATION, false, true);
 	m_timeBeforeSlide.Init(PLAYER_PAUSE_BETWEEN_SLIDE, false, true);
-
-
-	//UI
-
-	mp_sprintBar = GetScene()->CreateGameObject<GameObject>();
-	{
-		SpriteRendererComponent spriteComp;
-		spriteComp.CreateSpriteInstance();
-		spriteComp.mp_sprite->BuildRect({ 100,23}, {1.f,1.f,1.f,1.f});
-		mp_sprintBar->AddComponent(spriteComp);
-		mp_sprintBar->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.15f, WINDOW->m_clientHeight * 0.9f, 0 });
-		mp_sprintBar->mp_transform->SetWorldScale({ WINDOW->m_clientWidth * SPRINT_BAR_RATIO_X, 1.f, 0.f });
-	}
-
-	mp_sprintBarRect = GetScene()->CreateGameObject<GameObject>();
-	{
-		SpriteRendererComponent spriteComp;
-		spriteComp.CreateSpriteInstance();
-		spriteComp.mp_sprite->BuildRect({ 100,50 }, { 0.5f,0.5f,0.5f,1.f});
-		spriteComp.mp_sprite->SetTexture((int)TagTexture::_SprintBar);
-		mp_sprintBarRect->AddComponent(spriteComp);
-		mp_sprintBarRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.15f, WINDOW->m_clientHeight * 0.9f, 0 });
-		mp_sprintBarRect->mp_transform->SetWorldScale({ WINDOW->m_clientWidth * SPRINT_BAR_RECT_RATIO_X, 1.f, 0.f });
-	}
-
-	
-	
-
-	//Text Debug
-	mp_textSprintLimit = GetScene()->CreateGameObject<GameObject>();
-	{
-		TextRendererComponent textComp;
-		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 32.f,32.f }, 0.65f, { 1,1,1,1 });
-		std::string tlimit = "Sprint Limit : " + std::to_string(m_sprintLimit);
-		t->SetText(tlimit);
-		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		mp_textSprintLimit->AddComponent(textComp);
-		mp_textSprintLimit->mp_transform->SetWorldPosition({ 10, 10, 0 });
-	}
 
 	mp_textCanJump = GetScene()->CreateGameObject<GameObject>();
 	{
@@ -117,7 +75,6 @@ void Player::OnInit()
 void Player::OnStart()
 {
 	mp_transform->SetWorldPosition({ 0, 5, 0 });
-	mp_sprintBarRect->mp_transform->SetWorldScale({ WINDOW->m_clientWidth * SPRINT_BAR_RECT_RATIO_X, 1.f, 0.f });
 }
 
 void Player::OnUpdate()
@@ -170,13 +127,6 @@ void Player::OnUpdate()
 		XMFLOAT3 pos = mp_transform->GetWorldPosition();
 		mp_ambientLight->mp_transform->SetWorldPosition(pos);
 	}
-
-	//Text Debug
-	{
-		Text* t = mp_textSprintLimit->GetComponent<TextRendererComponent>().mp_text;
-		std::string tlimit = "Sprint Limit : " + std::to_string(m_sprintLimit);
-		t->SetText(tlimit);
-	}
 	{
 		Text* t = mp_textCanJump->GetComponent<TextRendererComponent>().mp_text;
 		std::string state = m_isGrounded ? std::string("Yes") : std::string("No");
@@ -191,8 +141,6 @@ void Player::OnUpdate()
 	}
 
 	m_isGrounded = false;
-	mp_sprintBarRect->mp_transform->SetWorldPosition({ RENDER_MANAGER->GetWindow()->m_clientWidth * 0.15f, RENDER_MANAGER->GetWindow()->m_clientHeight * 0.92f, 0 });
-	mp_sprintBarRect->mp_transform->SetWorldScale({ WINDOW->m_clientWidth * SPRINT_BAR_RECT_RATIO_X, 1.f, 0.f });
 }
 
 void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
@@ -293,15 +241,7 @@ void Player::CheckState(float dt)
 	{
 		m_speed = PLAYER_RUN_SPEED * dt;
 		m_sprintLimit -= dt;
-		float sprintRatio = m_sprintLimit / PLAYER_RUN_LIMIT;
-		float maxScaleX = WINDOW->m_clientWidth * SPRINT_BAR_RATIO_X;
-		float currentScaleX = maxScaleX * sprintRatio;
-		mp_sprintBar->mp_transform->SetWorldScale({ currentScaleX, 1.f, 0.f });
-		float scaleLost = maxScaleX - currentScaleX;
-		float basePositionX = WINDOW->m_clientWidth * 0.15f;
-		float newPosX = basePositionX - (scaleLost * 100.f / 2.0f);
-		
-		mp_sprintBar->mp_transform->SetWorldPosition({ newPosX, WINDOW->m_clientHeight * 0.92f, 0 });
+		mp_sprintBar->Increase(m_sprintLimit);
 		if (m_sprintLimit <= 0.f)
 		{
 			m_stateManager.DesactivateState(States::_RUN);
@@ -310,15 +250,7 @@ void Player::CheckState(float dt)
 	if (m_stateManager.IsActiveState(States::_RUN) == false)
 	{
 		m_sprintLimit += dt;
-
-		float sprintRatio = m_sprintLimit / PLAYER_RUN_LIMIT;
-		float maxScaleX = WINDOW->m_clientWidth * SPRINT_BAR_RATIO_X;
-		float currentScaleX = maxScaleX * sprintRatio;
-		mp_sprintBar->mp_transform->SetWorldScale({ currentScaleX, 1.f, 0.f });
-		float scaleLost = maxScaleX - currentScaleX;
-		float basePositionX = WINDOW->m_clientWidth * 0.15f;
-		float newPosX = basePositionX - (scaleLost * 100.f / 2.0f);
-		mp_sprintBar->mp_transform->SetWorldPosition({ newPosX, WINDOW->m_clientHeight * 0.92f, 0 });
+		mp_sprintBar->Decrease(m_sprintLimit);
 		if (m_sprintLimit >= PLAYER_RUN_LIMIT)
 			m_sprintLimit = PLAYER_RUN_LIMIT;
 	}

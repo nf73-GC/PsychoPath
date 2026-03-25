@@ -1,10 +1,14 @@
 #pragma once
 #include "GameObject.h"
+
+class UIBatteryCharge;
+
 class Flashlight : public GameObject
 {
 private :
 
 	GameObject* mp_batteryLevelText;
+	UIBatteryCharge* mp_batteryCharge = nullptr;
 	Timer m_batteryLevel;
 	Timer m_strokingTimer;
 	Timer m_activateTimer;

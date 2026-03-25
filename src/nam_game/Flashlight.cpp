@@ -1,11 +1,12 @@
 #include "pch.h"
 #include "Flashlight.h"
 #include "constants.h"
-
+#include "UIBatteryCharge.h"
 void Flashlight::OnInit()
 {
 	SetBehavior();
 
+	
 	mp_batteryLevelText = GetScene()->CreateGameObject<GameObject>();
 	{
 		TextRendererComponent textComp;
@@ -33,6 +34,9 @@ void Flashlight::OnInit()
 	pl->SetToSpotLight(0.f, { 0.f, 1.f, 0.f }, 12.f, { 0, 0, 0 }
 	, cosf(12.f * DEGREE_TO_RADIAN), cosf(40.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
 	AddComponent(lc);
+
+	mp_batteryCharge = GetScene()->CreateGameObject<UIBatteryCharge>();
+
 }
 
 void Flashlight::OnStart()
@@ -53,6 +57,7 @@ void Flashlight::OnUpdate()
 	TurnOnLight(lc);
 	TurnOffLight(lc);
 	ReplaceBattery();
+	mp_batteryCharge->UpdateBatteryCharge(m_batteryLevel.GetProgress(), m_batteryLevel.GetTargetTime());
 
 	//Debug Text
 	{
@@ -77,6 +82,7 @@ void Flashlight::ReplaceBattery()
 		m_batteryLevel.ResetProgress();
 		m_batteryLevel.Resume();
 		m_isActive = true;
+		mp_batteryCharge->ResetUI();
 	}
 }
 
@@ -102,7 +108,6 @@ void Flashlight::TurnOffLight(LightComponent lc)
 {
 	if (m_batteryLevel.IsTargetReached() == true)
 	{
-		m_batteryLevel.ResetProgress();
 		m_batteryLevel.Pause();
 		m_isActive = false;
 	}
@@ -129,7 +134,7 @@ void Flashlight::StrokingLight(float dt)
 
 	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime()) * 100.f;
 
-	if (timeRemaining <= 75.f)
+	if (timeRemaining <= 30.f)
 	{
 		m_strokingTimer.Resume();
 		m_strokingTimer.Update(dt);

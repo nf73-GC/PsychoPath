@@ -23,11 +23,17 @@ public:
 
 	virtual void Load() {};
 
-	void AddRoom(size tag, Room* p_room);
+	Room* AddRoom(size tag, Room* p_room);
+
+	void SetActive(bool state);
 
 	void ActivateRoom(size roomTag);
 	void DesactivateRoom(size roomTag);
 
 	void ToggleRoom(size roomTag);
+
+	Room* GetRoom(size roomTag);
+
+	const size GetRoomsCount() const;
 };
 

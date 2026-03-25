@@ -23,17 +23,27 @@ void Chunk::UnLoad()
 	m_rooms.clear();
 }
 
-void Chunk::AddRoom(size tag, Room* p_room)
+Room* Chunk::AddRoom(size tag, Room* p_room)
 {
 	auto it = m_rooms.find(tag);
 
 	if (it != m_rooms.end())
 	{
 		_ASSERT(false && "A Room has already this tag");
-		return;
+		return nullptr;
 	}
 
 	m_rooms[tag] = p_room;
+
+	return p_room;
+}
+
+void Chunk::SetActive(bool state)
+{
+	for (auto& [key, room] : m_rooms)
+	{
+		state ? room->Activate() : room->Desactivate();
+	}
 }
 
 void Chunk::ActivateRoom(size roomTag)
@@ -78,4 +88,19 @@ void Chunk::ToggleRoom(size roomTag)
 		p_room->Desactivate();
 	else
 		p_room->Activate();
+}
+
+Room* Chunk::GetRoom(size roomTag)
+{
+	auto it = m_rooms.find(roomTag);
+
+	if (it == m_rooms.end())
+		return nullptr;
+
+	return it->second;
+}
+
+const size Chunk::GetRoomsCount() const
+{
+	return m_rooms.size();
 }

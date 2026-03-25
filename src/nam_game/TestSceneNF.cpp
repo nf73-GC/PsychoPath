@@ -7,7 +7,7 @@
 #include "Monster.h"
 #include "Door.h"
 
-#include <BlenderSceneParser.h>
+#include "BlenderSceneCustom.h"
 
 #include "Chunk.h"
 #include "Room.h"
@@ -16,8 +16,8 @@ void TestSceneNF::Init()
 {
 	//APP->SetAmbientLightColor({ 0.3, 0.3, 0.3 });
 
-	//Light* p_sun = LIGHT_MANAGER.CreateLight();
-	//p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });
+	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
+	p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });*/
 
 	LoadTextures();
 
@@ -43,9 +43,7 @@ void TestSceneNF::Start()
 		mp_cam->SetTarget(mp_player);
 	}
 
-	//CreateTestChunks();
-
-	BlenderSceneParser::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/");
+	CreateTestChunks();
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -54,13 +52,9 @@ void TestSceneNF::Start()
 void TestSceneNF::Update()
 {
 	if (Input::IsKey('A'))
-	{
 		CHRONO.SetTimeWarp(4.f);
-	}
 	else
-	{
 		CHRONO.SetTimeWarp(1.f);
-	}
 
 	if (Input::IsKeyDown('R'))
 	{
@@ -70,7 +64,7 @@ void TestSceneNF::Update()
 
 	if (Input::IsKeyDown('T'))
 	{
-		int rdm = Rng::Int(0, 8);
+		int rdm = Rng::Int(0, m_chunks[0]->GetRoomsCount() - 1);
 
 		m_chunks[0]->ToggleRoom(rdm);
 	}
@@ -279,43 +273,5 @@ void TestSceneNF::CreateTestChunks()
 	Chunk* c1 = new Chunk(this);
 	m_chunks[0] = c1;
 
-	int count = 0;
-
-	for (int i = -1; i < 2; i++)
-	{
-		for (int j = -1; j < 2; j++)
-		{
-			Room* room = new Room(this);
-			{
-				GameObject* p_floor = CreateGameObject<GameObject>();
-				{
-					p_floor->SetTag((int)TagObject::_Floor);
-
-					MeshRendererComponent meshComp;
-					Mesh* p_mesh = meshComp.CreateMeshInstance();
-					p_mesh->BuildBox({ roomSize, 1, roomSize }, { 1, (float)abs(i + j), (float)abs(j), 1});
-					p_mesh->SetTexture((int)TagTexture::_Floor);
-
-					p_floor->AddComponent(meshComp);
-
-					p_floor->AddBoxCollider((int)TagCollision::_Decor);
-
-					PhysicComponent pc;
-					pc.m_useGravity = false;
-					pc.m_isKinematic = true;
-					pc.m_bounciness = 1.f;
-
-					p_floor->AddComponent(pc); 
-					p_floor->mp_transform->SetWorldPosition({ i * roomSize, 0,  j * roomSize });
-				}
-
-				room->AddGameObject(p_floor);
-
-				c1->AddRoom(count, room);
-				c1->ActivateRoom(count);
-
-				count++;
-			}
-		}
-	}
+	BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
 }

@@ -17,18 +17,19 @@ namespace nam
 
 	void InteractorSystem::SetPositiontoInteract(TransformComponent& tc)
 	{
-		XMVECTOR worldPos = XMLoadFloat3(&tc.GetWorldPosition());
+		XMFLOAT3 transformPos = tc.GetWorldPosition();
+		XMVECTOR worldPos = XMLoadFloat3(&transformPos);
 
 		XMMATRIX world = XMLoadFloat4x4(&tc.GetWorldMatrix());
-		XMMATRIX view = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().);
+		XMMATRIX view = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().m_view);
 		XMMATRIX proj = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().m_proj);
 		// Projection 3D -> 2D
-		XMVECTOR projected = XMVector3Project(worldPos,0.0f, 0.0f,
-			APP->GetWindow().m_clientWidth, APP->GetWindow().m_clientHeight, 
+		XMVECTOR projected = XMVector3Project(worldPos, 0.0f, 0.0f,
+			APP->GetWindow().m_clientWidth, APP->GetWindow().m_clientHeight,
 			0.0f, 1.0f,
 			proj,
 			view,
-			world,
+			XMMatrixIdentity()
 		);
 
 		XMFLOAT3 screenPos;
@@ -37,11 +38,13 @@ namespace nam
 		XMFLOAT2 WorldToScreen = { screenPos.x, screenPos.y };
 
 		mp_text->mp_transform->SetWorldPosition({ screenPos.x , screenPos.y,0 });
+		mp_text->SetActive(true);
 	}
 
 	void InteractorSystem::Update(Ecs& ecs)
 	{
 		m_objectDetected = false;
+		mp_text->SetActive(false);
 
 		ecs.ForEach<InteractComponent, TransformComponent>(
 			[&](u32 e, InteractComponent& c, TransformComponent& t)
@@ -65,12 +68,13 @@ namespace nam
 		TransformComponent& pt = playerObject->GetComponent<TransformComponent>();
 
 		if (&boxCollider == nullptr)
-			return;
+			return false;
 
 		DirectX::BoundingOrientedBox box = boxCollider.m_box;
-
-		XMVECTOR playerPos = XMLoadFloat3(&tc.GetWorldPosition());
-		XMVECTOR objectPos = XMLoadFloat3(&pt.GetWorldPosition());
+		XMFLOAT3 oPos = tc.GetWorldPosition();
+		XMFLOAT3 pPos = pt.GetWorldPosition();
+		XMVECTOR playerPos = XMLoadFloat3(&pPos);
+		XMVECTOR objectPos = XMLoadFloat3(&oPos);
 
 		XMVECTOR dirV = XMVector3Normalize(objectPos - playerPos);
 
@@ -89,14 +93,15 @@ namespace nam
 		bool result = (dot >= minDot);
 
 		if (result == false)
-			return;
+			return false;
+
 		XMFLOAT3 dir = Maths::GetDirection(pt.GetWorldPosition(), tc.GetWorldPosition());
-		XMVECTOR dirV = XMLoadFloat3(&dir);
+		XMVECTOR VectorDir = XMLoadFloat3(&dir);
 
 		float monsterPlayerDist = sqrtf(Maths::GetSquareDistance(pt.GetWorldPosition(), tc.GetWorldPosition()));
 
 		float hitDist = 0;
-		if (!box.Intersects(XMLoadFloat3(&pt.GetWorldPosition()), dirV, hitDist) && hitDist < monsterPlayerDist)
+		if (!box.Intersects(XMLoadFloat3(&pPos), dirV, hitDist) && hitDist < monsterPlayerDist)
 			return false;
 
 		if ( hitDist <= 1.f)

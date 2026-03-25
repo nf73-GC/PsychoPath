@@ -19,10 +19,10 @@ void Player::OnInit()
 	
 	AddBoxCollider();
 
-	PhysicComponent pc;
-	pc.m_bounciness = 0.f;
+	//PhysicComponent pc;
+	//pc.m_bounciness = 0.f;
 
-	AddComponent(pc);
+	//AddComponent(pc);
 
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_DEATH });
 	m_stateManager.SetExclusiveActiveState(States::_IDLE);

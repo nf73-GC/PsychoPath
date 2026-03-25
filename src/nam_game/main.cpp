@@ -5,10 +5,12 @@
 
 #include "TestScene.h"
 #include <PathFindingSystem.h>
+#include "InteractorSystem.h"
 
 #include "PathFindTestScene.h"
 
 #include "TestSceneNF.h"
+#include "TestSceneTeddy.h"
 
 using namespace nam;
 
@@ -27,8 +29,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 
 	//ECS.AddSystem<PathFindingSystem>();
 
-	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
+	SCENE_MANAGER.CreateScene<TestSceneTeddy>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true);
+
+	InteractorSystem* is = ECS.AddSystem<InteractorSystem>();
+	is->InitTextInteract();
+
 	app->Run();
 
 	return 0;

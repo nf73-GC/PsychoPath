@@ -4,9 +4,10 @@
 class UIBatteryCharge : public GameObject
 {
 private:
+	GameObject* mp_batteryChargeRect = nullptr;
 	GameObject* mp_batteryCharge = nullptr;
-	int m_countBatteryCharge = 11;
-	int m_purcent = 90;
+	float m_percent = 90.f;
+	float m_basePosX = 0.f;
 
 public:
 	void OnInit() override;

@@ -132,17 +132,7 @@ void TestScene::LoadTextures()
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
 	APP->LoadTexture(L"../../res/Assets/Harpy/harpy.dds", (int)TagTexture::_Mogwai, false);
 	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery00.dds", (int)TagTexture::_BatteryCharge00, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery01.dds", (int)TagTexture::_BatteryCharge01, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery02.dds", (int)TagTexture::_BatteryCharge02, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery03.dds", (int)TagTexture::_BatteryCharge03, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery04.dds", (int)TagTexture::_BatteryCharge04, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery05.dds", (int)TagTexture::_BatteryCharge05, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery06.dds", (int)TagTexture::_BatteryCharge06, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery07.dds", (int)TagTexture::_BatteryCharge07, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery08.dds", (int)TagTexture::_BatteryCharge08, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery09.dds", (int)TagTexture::_BatteryCharge09, false);
-	APP->LoadTexture(L"../../res/Sprites/Battery/battery10.dds", (int)TagTexture::_BatteryCharge10, false);
+	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
 }
 
 void TestScene::CreateFloors()

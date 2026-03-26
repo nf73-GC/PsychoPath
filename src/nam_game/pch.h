@@ -18,6 +18,8 @@ enum class TagMaterial : size
 
 enum class TagTexture : size
 {
+	_FontSen,
+	_FontSpooky,
 	_Wall,
 	_Floor,
 	_Mogwai,

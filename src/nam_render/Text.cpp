@@ -93,7 +93,7 @@ namespace nam
 		for (int c = '0'; c <= '9'; c++)
 		{
 			int posX = startIndex % m_datas.charsPerRow;
-			int posY = startIndex / m_datas.charsPerRow;
+			int posY = (startIndex / m_datas.charsPerRow);
 
 			m_offsets[c] = { (float)posX, (float)posY };
 
@@ -101,7 +101,7 @@ namespace nam
 		}
 
 		int posX = startIndex % m_datas.charsPerRow;
-		int posY = startIndex / m_datas.charsPerRow;
+		int posY = (startIndex / m_datas.charsPerRow);
 
 		//Manual because not in order
 		m_offsets['.'] = { (float)posX, (float)posY};
@@ -179,11 +179,18 @@ namespace nam
 		int nextPosX = posX + 1;
 		int nextPosY = posY + 1;
 
+		float ySpace = 0;
+
+		if (c >= 'a' && c <= 'z')
+			ySpace = 20.f;
+		else if ((c >= '0' && c <= '9') || (c < 'A' || c > 'Z'))
+			ySpace = 40.f;
+
 		float u0 = (float)(posX * m_datas.charWidth + m_datas.paddingX) / (float)m_datas.textureWidth;
-		float v0 = (float)(posY * m_datas.charHeight + m_datas.paddingY) / (float)m_datas.textureHeight;
+		float v0 = (ySpace + (float)(posY * m_datas.charHeight + m_datas.paddingY)) / (float)m_datas.textureHeight;
 
 		float u1 = (float)((posX + 1) * m_datas.charWidth - m_datas.paddingX) / (float)m_datas.textureWidth;
-		float v1 = (float)((posY + 1) * m_datas.charHeight - m_datas.paddingY) / (float)m_datas.textureHeight;
+		float v1 = (ySpace + (float)((posY + 1) * m_datas.charHeight - m_datas.paddingY)) / (float)m_datas.textureHeight;
 
 		//Build
 		XMFLOAT2 h = { m_characterSize.x * 0.5f, m_characterSize.y * 0.5f };

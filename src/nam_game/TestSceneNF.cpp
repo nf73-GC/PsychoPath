@@ -45,6 +45,34 @@ void TestSceneNF::Start()
 
 	CreateTestChunks();
 
+	GameObject* p_text = CreateGameObject<GameObject>();
+	{
+		TextRendererComponent textComp;
+		Text* t = textComp.CreateTextInstance();
+		t->SetDatas({ 36, 36 }, 0.6f, { 1, 1, 1, 1 });
+		t->SetText("Oh wow bonobo de Merde\nxD ptdr lol : , ; . 69420");
+		t->SetTexture((int)TagTexture::_FontSen);
+
+		t->MakeRainbowVertices();
+		p_text->AddComponent(textComp);
+
+		p_text->mp_transform->SetWorldPosition({ 500, 500, 0 });
+	}
+
+	GameObject* p_text2 = CreateGameObject<GameObject>();
+	{
+		TextRendererComponent textComp;
+		Text* t = textComp.CreateTextInstance();
+		t->SetDatas({ 36, 36 }, 0.6f, { 1, 1, 1, 1 });
+		t->SetText("Yo la team :3 imagine\nle jeu il fait pas peur 666\nbouuUuUh");
+		t->SetTexture((int)TagTexture::_FontSpooky);
+
+		//t->MakeRainbowVertices();
+		p_text2->AddComponent(textComp);
+
+		p_text2->mp_transform->SetWorldPosition({ 500, 200, 0 });
+	}
+
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 }
@@ -79,6 +107,9 @@ void TestSceneNF::LoadTextures()
 	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+
+	APP->LoadTexture(L"../../res/Font Sheets/sen_white.dds", (int)TagTexture::_FontSen, false);
+	APP->LoadTexture(L"../../res/Font Sheets/spooky_white.dds", (int)TagTexture::_FontSpooky, false);
 }
 
 void TestSceneNF::CreateFloors()

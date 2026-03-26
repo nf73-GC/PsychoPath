@@ -12,13 +12,13 @@ constexpr int MAX_TEXT_INDICES = MAX_CHARS * INDICES_PER_CHAR;
 
 namespace nam
 {
-	//Setted for Pusab.dds
+	//Setted for fonts in fontmeme.com
 	struct TextSheetDatas
 	{
-		int textureWidth = 712, textureHeight = 768; // size of the texture
-		int charWidth = 78, charHeight = 85; // size of the rects per char
+		int textureWidth = 890, textureHeight = 1024; // size of the texture
+		int charWidth = 98, charHeight = 107; // size of the rects per char
 
-		int paddingX = 5, paddingY = 5;
+		int paddingX = 10, paddingY = 10;
 
 		int xOffsetFrom00 = 0, yOffsetFrom00 = 0; // where the first character rect begins
 

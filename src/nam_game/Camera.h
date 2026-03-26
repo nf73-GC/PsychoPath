@@ -12,7 +12,6 @@ class Camera : public GameObject
 {
 	GameObject* mp_appCam = nullptr;
 	GameObject* mp_target = nullptr;
-	DirectX::XMFLOAT3 m_yawPitchRoll = {};
 
 	bool m_active = true;
 

@@ -25,8 +25,6 @@ private :
 	Flashlight* mp_flashlight = nullptr;
 	GameObject* mp_ambientLight = nullptr;
 
-	char m_currentKey;
-
 	bool m_isGrounded;
 	bool m_doSlide;
 
@@ -40,6 +38,11 @@ private :
 	GameObject* mp_textCanJump = nullptr;
 	GameObject* mp_textCanSlide = nullptr;
 
+	XMFLOAT3 m_localMoveDir = { 0, 0, 0 };
+
+	bool m_freeCam = false;
+	DirectX::XMFLOAT3 m_camYPR = {};
+
 public:
 	void OnInit() override;
 	void OnStart() override;
@@ -48,8 +51,10 @@ public:
 	void HandleInputs();
 	void OnDestroy() override;
 
+	void HandleCamera(GamePad* p_0);
+
 	//Move
-	void Move(float speed, char _currentKey);
+	void Move(float speed);
 	void Jump(float _impulse);
 	void Crouch();
 	void StandUp();

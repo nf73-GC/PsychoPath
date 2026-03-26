@@ -49,9 +49,8 @@ void TestSceneNF::Start()
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 36, 36 }, 0.6f, { 1, 1, 1, 1 });
+		t->SetDatas({ 36, 36 }, 0.6f, { 1, 1, 1, 1 }, (int)TagTexture::_FontSen);
 		t->SetText("Oh wow bonobo de Merde\nxD ptdr lol : , ; . 69420");
-		t->SetTexture((int)TagTexture::_FontSen);
 
 		t->MakeRainbowVertices();
 		p_text->AddComponent(textComp);

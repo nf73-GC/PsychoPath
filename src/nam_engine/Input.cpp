@@ -6,14 +6,23 @@ using namespace DirectX;
 
 namespace nam
 {
-	uint8_t Input::ms_keys[INPUT_AMOUNT] = { 0 };
+	u8 Input::ms_keys[INPUT_AMOUNT] = { 0 };
+
 	XMFLOAT2 Input::ms_lastMousePosition = { 0,0 };
 	XMFLOAT2 Input::ms_mouseDelta{ 0,0 };
 	bool Input::m_isMouseVisible = true;
 
-	void Input::Reset()
+	//4 Controllers
+	GamePad* Input::mp_controllers[MAX_CONTROLLERS] = { new GamePad(0), new GamePad(1), new GamePad(2), new GamePad(3)};
+
+	void Input::UnInit()
 	{
 		memset(ms_keys, 0, INPUT_AMOUNT);
+
+		for (size_t i = 0; i < MAX_CONTROLLERS; i++)
+		{
+			delete mp_controllers[i];
+		}
 	}
 
 	bool Input::IsKeyDown(int key)
@@ -31,37 +40,14 @@ namespace nam
 		return ms_keys[key] == UP;
 	}
 
-	void Input::UpdateKeyStates()
+	void Input::Update()
 	{
-		for (int i = 1; i < INPUT_AMOUNT - 1; i++)
+		UpdateKeyStates();
+
+		for (size_t i = 0; i < MAX_CONTROLLERS; i++)
 		{
-			if (GetAsyncKeyState(i) < 0)
-			{
-				switch (ms_keys[i])
-				{
-				case NONE:
-				case UP:
-					ms_keys[i] = DOWN;
-					break;
-				case DOWN:
-					ms_keys[i] = PRESSED;
-					break;
-				}
-			}
-			else
-			{
-				switch (ms_keys[i])
-				{
-				case PRESSED:
-				case DOWN:
-					ms_keys[i] = UP;
-					break;
-				case UP:
-					ms_keys[i] = NONE;
-					break;
-				}
-			}
-		}
+			mp_controllers[i]->Update();
+		}	
 	}
 
 	void Input::UpdateMouseDelta()
@@ -133,5 +119,49 @@ namespace nam
 	const bool Input::IsMouseVisible()
 	{
 		return m_isMouseVisible;
+	}
+
+	GamePad* Input::GetGamePad(int id)
+	{
+		if (id < 0 || id >= MAX_CONTROLLERS)
+		{
+			_ASSERT(false && "GamePad -> GetGamePad() id invalid !");
+			return nullptr;
+		}
+
+		return mp_controllers[id];
+	}
+
+	void Input::UpdateKeyStates()
+	{
+		for (int i = 1; i < INPUT_AMOUNT - 1; i++)
+		{
+			if (GetAsyncKeyState(i) < 0)
+			{
+				switch (ms_keys[i])
+				{
+				case NONE:
+				case UP:
+					ms_keys[i] = DOWN;
+					break;
+				case DOWN:
+					ms_keys[i] = PRESSED;
+					break;
+				}
+			}
+			else
+			{
+				switch (ms_keys[i])
+				{
+				case PRESSED:
+				case DOWN:
+					ms_keys[i] = UP;
+					break;
+				case UP:
+					ms_keys[i] = NONE;
+					break;
+				}
+			}
+		}
 	}
 }

@@ -105,12 +105,13 @@ void Player::OnUpdate()
 
 	chrono.SetTimeWarp(1.f);
 	HandleInputs();
+
 	for (TransformComponent* child : mp_transform->GetChildren())
 	{
 		XMFLOAT3 pos = mp_transform->GetWorldPosition();
 
 		XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
-		float offset = 0.5f;
+		float offset = 0.f;
 
 		pos.x += forward.x * offset;
 		pos.y += forward.y * offset;
@@ -230,42 +231,43 @@ void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo
 
 void Player::HandleInputs()
 {
+	m_localMoveDir = { 0, 0, 0 };
+
+	GamePad* p_0 = Input::GetGamePad(0);
+	HandleCamera(p_0);
+
 	//-----WALK-----//
 	if (m_stateManager.IsActiveState(States::_CLIMB) == false)
 	{
 		if (Input::IsKey('Z'))
-		{
-			m_currentKey = 'Z';
-			Move(m_speed, m_currentKey);
-		}
+			m_localMoveDir.z += 1;
+
 		if (Input::IsKey('S'))
-		{
-			m_currentKey = 'S';
-			Move(m_speed, m_currentKey);
-		}
+			m_localMoveDir.z -= 1;
 	}
+
 	if (Input::IsKey('D'))
-	{
-		m_currentKey = 'D';
-		Move(m_speed, m_currentKey);
-	}
+		m_localMoveDir.x += 1;
 	if (Input::IsKey('Q'))
-	{
-		m_currentKey = 'Q';
-		Move(m_speed, m_currentKey);
-	}
+		m_localMoveDir.x -= 1;
+	
+	if (p_0->IsConnected())
+		m_localMoveDir = { p_0->GetLeftStickX(), 0.f, p_0->GetLeftStickY() };
+
+	Move(m_speed);
+
 	//-----IDLE-----//
-	if (!Input::IsKey(m_currentKey))
+	if (m_localMoveDir.x == m_localMoveDir.z && m_localMoveDir.z == 0)
 	{
 		m_stateManager.SetExclusiveActiveState(States::_IDLE);
 	}
 	//-----JUMP-----//
-	if (Input::IsKeyDown(VK_SPACE) && m_isGrounded == true)
+	if ((Input::IsKeyDown(VK_SPACE) || p_0->IsButtonDown(KeyButton::A)) && m_isGrounded == true)
 	{
 		Jump(5.f);
 	}
 	//-----RUN-----//
-	if (Input::IsKeyDown(VK_LSHIFT))
+	if (Input::IsKeyDown(VK_LSHIFT) || p_0->IsButtonDown(KeyButton::LThumb))
 	{
 		//std::cout << "PLAYER : RUN" << std::endl;
 		m_stateManager.ToggleState(States::_RUN);
@@ -273,19 +275,19 @@ void Player::HandleInputs()
 			m_stateManager.DesactivateState(States::_RUN);
 	}
 	//-----CROUCH-----//
-	if (Input::IsKeyDown(VK_LCONTROL))
+	if (Input::IsKeyDown(VK_LCONTROL) || p_0->IsButtonDown(KeyButton::RThumb))
 	{
 		Crouch();
 	}
-	else if (Input::IsKeyUp(VK_LCONTROL))
+	else if (Input::IsKeyUp(VK_LCONTROL) || p_0->IsButtonUp(KeyButton::RThumb))
 	{
 		StandUp();
 	}
-	if (Input::IsKeyDown('F'))
+	if (Input::IsKeyDown('F') || p_0->IsButtonDown(KeyButton::B))
 	{
 		mp_flashlight->SwitchLight();
 	}
-	if (Input::IsKeyDown('R'))
+	if (Input::IsKeyDown('R') || p_0->IsButtonDown(KeyButton::X))
 	{
 		mp_flashlight->StartReplaceTimer();
 	}
@@ -296,26 +298,78 @@ void Player::OnDestroy()
 	GetComponent<MeshRendererComponent>().DeleteMeshInstance();
 }
 
-void Player::Move(float speed, char _currentKey)
+void Player::HandleCamera(GamePad* p_0)
 {
+	App* app = App::Get();
+
+	SceneManager& sm = app->GetSceneManager();
+
+	float dt = app->GetChrono().GetScaledDeltaTime();
+
+	GameObject* appCamera = app->GetCamera();
+
+	XMFLOAT3 pos = mp_transform->GetWorldPosition();
+	appCamera->mp_transform->SetWorldPosition(pos);
+
+	if (Input::IsKeyDown(VK_ESCAPE)) { m_freeCam = !m_freeCam; }
+
+	if (m_freeCam == false)
+	{
+		Input::HideMouse();
+		Window& window = app->GetWindow();
+		XMFLOAT2 size = XMFLOAT2((float)window.m_clientWidth, (float)window.m_clientHeight);
+		XMFLOAT2 centerSize = XMFLOAT2(size.x * 0.5f, size.y * 0.5f);
+		Input::UpdateMouseDelta();
+		XMFLOAT2 posMouse = Input::GetMousePostion();
+		XMFLOAT2 delta = Input::GetMouseDelta();
+		Input::SetMousePosition(centerSize);
+
+		if (p_0->IsConnected() == false)
+		{
+			// Rotation
+			m_camYPR.x += (int)delta.x * SENSITIVITY_CAMERA;
+			m_camYPR.y += (int)delta.y * SENSITIVITY_CAMERA;
+		}
+		else
+		{
+			m_camYPR.x += p_0->GetRightStickX() * SENSITIVITY_CAMERA * 5.f;
+			m_camYPR.y += -p_0->GetRightStickY() * SENSITIVITY_CAMERA * 5.f;
+		}
+
+		m_camYPR.y = std::clamp(m_camYPR.y, PITCH_MIN, PITCH_MAX);
+		mp_transform->SetWorldYPR(m_camYPR.x, 0, 0);
+		appCamera->mp_transform->SetWorldYPR(m_camYPR.x, m_camYPR.y, 0);
+	}
+	else
+	{
+		Input::ShowMouse();
+	}
+}
+
+void Player::Move(float speed)
+{
+	if (m_localMoveDir.x == 0 && m_localMoveDir.z == 0)
+		return;
+
 	m_stateManager.DesactivateState(States::_IDLE);
 	m_stateManager.ActivateState(States::_WALK);
-	if (_currentKey == 'Z')
-	{
-		mp_transform->MoveWorld(speed, LocalAxis::_Forward, { 1, 0, 1 });
-	}
-	if (_currentKey == 'S')
-	{
-		mp_transform->MoveWorld(-speed, LocalAxis::_Forward, { 1, 0, 1 });
-	}
-	if (_currentKey == 'Q')
-	{
-		mp_transform->MoveWorld(-speed, LocalAxis::_Right, { 1, 0, 1 });
-	}
-	if (_currentKey == 'D')
-	{
-		mp_transform->MoveWorld(speed, LocalAxis::_Right, { 1, 0, 1 });
-	}
+
+	XMVECTOR localMove = XMLoadFloat3(&m_localMoveDir);
+	localMove = XMVector3Normalize(localMove);
+
+	XMFLOAT3 f = mp_transform->GetLocalAxis(_Forward);
+	XMVECTOR forward = XMLoadFloat3(&f);
+
+	XMFLOAT3 r = mp_transform->GetLocalAxis(_Right);
+	XMVECTOR right = XMLoadFloat3(&r);
+
+	XMVECTOR moveDir = XMVectorScale(forward, XMVectorGetZ(localMove)) + XMVectorScale(right, XMVectorGetX(localMove));
+	moveDir = XMVector3Normalize(moveDir);
+
+	XMFLOAT3 t = {};
+	XMStoreFloat3(&t, XMVectorScale(moveDir, speed));
+
+	mp_transform->TranslateWorld(t);
 }
 
 void Player::Jump(float _impulse)

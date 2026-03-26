@@ -1,6 +1,9 @@
 #pragma once
+#include <DirectXMath.h>
 
 constexpr int INPUT_AMOUNT = 256;
+constexpr int MAX_CONTROLLERS = 4;
+
 namespace nam
 {
 	class Input
@@ -18,16 +21,18 @@ namespace nam
 		static DirectX::XMFLOAT2 ms_lastMousePosition;
 		static DirectX::XMFLOAT2 ms_mouseDelta;
 
+		static GamePad* mp_controllers[MAX_CONTROLLERS];
+
 		static bool m_isMouseVisible;
+
 	public:
-		static void Reset();
+		static void UnInit();
 
 		static bool IsKeyDown(int key);
 		static bool IsKey(int key);
 		static bool IsKeyUp(int key);
 
-		static void UpdateKeyStates();
-
+		static void Update();
 		static void UpdateMouseDelta();
 
 		static void SetMousePosition(DirectX::XMFLOAT2 position, bool updateMouseDelta = true);
@@ -36,6 +41,11 @@ namespace nam
 		static void HideMouse();
 		static void ShowMouse();
 		static const bool IsMouseVisible();
+
+		static GamePad* GetGamePad(int id);
+
+	private:
+		static void UpdateKeyStates();
 	};
 }
 

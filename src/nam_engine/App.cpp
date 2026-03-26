@@ -115,6 +115,7 @@ namespace nam
 		m_sceneManager.Destroy();
 
 		RenderManager::UnInit();
+		Input::UnInit();
 	}
 
 	void App::Destroy()
@@ -279,7 +280,7 @@ namespace nam
 	{
 		m_chrono.Update();
 		AudioManager::UpdateSoundsPool();
-		Input::UpdateKeyStates();
+		Input::Update();
 		m_ecs.Update();
 
 		m_sceneManager.Update();

@@ -47,7 +47,7 @@ namespace nam
 		m_currentText = txt;
 	}
 
-	void Text::SetDatas(XMFLOAT2 characterSize, float kerning, XMFLOAT4 textColor, TextSheetDatas* p_datas)
+	void Text::SetDatas(XMFLOAT2 characterSize, float kerning, XMFLOAT4 textColor, size textureTag, TextSheetDatas* p_datas)
 	{
 		if(p_datas != nullptr)
 			m_datas = *p_datas;
@@ -57,7 +57,7 @@ namespace nam
 		m_characterSize = characterSize;
 		m_color = textColor;
 
-		SetTexture(_FontPusab);
+		SetTexture(textureTag);
 
 		for (size_t i = 0; i < 256; i++)
 		{

@@ -26,7 +26,9 @@
 
 //
 //Interne dependence
+#include "GamePad.h"
 #include "Input.h"
+
 #include "Components.h"
 #include "EcsConfig.h"
 #include "Entity.h"

@@ -22,6 +22,8 @@
 #include <list>
 #include <set>
 #include <map>
+#include <Xinput.h>
+#pragma comment(lib, "Xinput.lib")
 
 //Interne dependence
 #include "ContainerComposite.h"

@@ -18,7 +18,7 @@ namespace nam
 		int textureWidth = 890, textureHeight = 1024; // size of the texture
 		int charWidth = 98, charHeight = 107; // size of the rects per char
 
-		int paddingX = 10, paddingY = 10;
+		int paddingX = 8, paddingY = 8;
 
 		int xOffsetFrom00 = 0, yOffsetFrom00 = 0; // where the first character rect begins
 
@@ -55,7 +55,7 @@ namespace nam
 		void SetDrawLayer(int drawLayer);
 
 		void SetText(std::string txt);
-		void SetDatas(DirectX::XMFLOAT2 characterSize, float kerning, DirectX::XMFLOAT4 textColor = {1, 1, 1, 1}, TextSheetDatas* p_datas = nullptr);
+		void SetDatas(DirectX::XMFLOAT2 characterSize, float kerning, DirectX::XMFLOAT4 textColor = {1, 1, 1, 1}, size textureTag = _FontPusab, TextSheetDatas* p_datas = nullptr);
 
 		const DirectX::XMFLOAT2& GetCharacterSize() const;
 		const float& GetKerning() const;

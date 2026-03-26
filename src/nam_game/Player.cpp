@@ -395,8 +395,7 @@ void Player::Crouch()
 	mp_transform->SetWorldPosition(pos);
 	XMFLOAT3 scale = m_size;
 	scale.y *= 0.5f;
-	mp_transform->SetWorldScale(scale);
-	
+	mp_transform->SetWorldScale(scale);	
 }
 
 void Player::StandUp()

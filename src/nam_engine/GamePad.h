@@ -45,7 +45,7 @@ namespace nam
         float m_rt = 0.f;
 
 		int m_id = 0;
-		float m_deadZone = 0.1f;
+		float m_deadZone = 0.25f;
 
 		bool m_isConnected = false;
     public:

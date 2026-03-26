@@ -60,9 +60,13 @@ namespace nam
 		// Deadzone
 		if (fabs(m_lx) < m_deadZone)
 			m_lx = 0;
-
 		if (fabs(m_ly) < m_deadZone)
 			m_ly = 0;
+
+		if (fabs(m_rx) < m_deadZone)
+			m_rx = 0;
+		if (fabs(m_ry) < m_deadZone)
+			m_ry = 0;
 
 		//Triggers
 		m_lt = pad.bLeftTrigger / 255.0f;

@@ -15,6 +15,12 @@ namespace nam
 
 	void FontManager::LoadFnt(std::string name, std::string path)
 	{
+        if (path.ends_with(".fnt") == false)
+        {
+            _ASSERT(false && "You need to read a .fnt file !");
+            return;
+        }
+
         Font font;
 
         std::ifstream file(path);
@@ -29,6 +35,9 @@ namespace nam
 
         while (std::getline(file, line))
         {
+            if (line.empty())
+                continue;
+
             std::istringstream ss(line);
             std::string type;
             ss >> type;

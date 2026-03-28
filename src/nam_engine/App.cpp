@@ -226,7 +226,7 @@ namespace nam
 
 		//Loading Screen first frame
 		LoadTexture(L"../../src/nam_render/Font Sheets/pusab.dds", _FontPusab, false);
-		FontManager::LoadFnt("Pusab", "../../src/nam_render/Font Sheets/pusab.dds");
+		FontManager::LoadFnt("Pusab", "../../src/nam_render/Font Sheets/pusab.fnt");
 
 		Scene* p_loadingScene = m_sceneManager.CreateScene(size(-1));
 

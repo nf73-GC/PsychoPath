@@ -23,7 +23,7 @@ void TestSceneNF::Init()
 	AudioManager::LoadMusic("Windfall", "../../res/Musics/Windfall.mp3");
 	AudioManager::LoadMusic("SkyHigh", "../../res/Musics/Skyhigh.mp3");
 
-	AudioManager::PlayMusic("SkyHigh", 0.2f, true, true);
+	AudioManager::PlayMusic("SkyHigh", 0.15f, true, true);
 
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
@@ -39,10 +39,11 @@ void TestSceneNF::Start()
 		MeshRendererComponent meshComp;
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
 		p_mesh->BuildCube(0.5f, { 1, 0, 0, 1 });
+		p_mesh->SetTexture(DefaultTextures::_FontPusab);
+
 		mp_vase->AddComponent(meshComp);
 
 		mp_vase->mp_transform->SetWorldPosition({ 2, 1, 0 });
-
 		mp_vase->SetNoiseComponent("Oof", 1.f, 50);
 
 		mp_vase->AddBoxCollider();
@@ -98,7 +99,6 @@ void TestSceneNF::LoadTextures()
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
 
-	APP->LoadTexture(L"../../src/nam_render/Font Sheets/pusab.dds", _FontPusab, false);
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
 }
 

@@ -51,7 +51,6 @@
 #include "View.h"
 #include "Scene.h"
 #include "SceneManager.h"
-#include "App.h"
 
 #include "Mesh.h"
 #include "Sprite.h"
@@ -59,11 +58,12 @@
 #include "Light.h"
 #include "LightManager.h"
 
-
 #include "VoxelGrid.h"
 #include "PoissonDisc.h"
 
 #include "PathFindingComponent.h"
+
+#include "App.h"
 
 
 

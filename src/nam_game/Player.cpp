@@ -35,7 +35,7 @@ void Player::OnInit()
 		LightComponent lc;
 		Light* pl = lc.CreateLightInstance();
 
-		pl->SetToPointLight(0.25f, { 0, 0, 0 }, 8.f, { 0.9f, 0.9f, 1.f });
+		pl->SetToPointLight(0.25f, { 0, 0, 0 }, 9.f, { 0.9f, 0.9f, 1.f });
 		mp_ambientLight->AddComponent(lc);
 	}
 
@@ -52,7 +52,7 @@ void Player::OnInit()
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 32.f,32.f }, 0.65f, { 1,1,1,1 });
+		t->SetDatas({ 32.f,32.f }, { 1,1,1,1 });
 		std::string tlimit = "Sprint Limit : " + std::to_string(m_sprintLimit);
 		t->SetText(tlimit);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
@@ -64,7 +64,7 @@ void Player::OnInit()
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 32.f,32.f }, 0.65f, { 1,1,1,1 });
+		t->SetDatas({ 32.f,32.f }, { 1,1,1,1 });
 		std::string txt = "Can Jump : ";
 		t->SetText(txt);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
@@ -76,7 +76,7 @@ void Player::OnInit()
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 32.f,32.f }, 0.65f, { 1.f,1,1,1 });
+		t->SetDatas({ 32.f,32.f }, { 1.f,1,1,1 });
 		std::string txt = "Can Slide : ";
 		t->SetText(txt);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
@@ -316,10 +316,12 @@ void Player::HandleCamera(GamePad* p_0)
 	if (m_freeCam == false)
 	{
 		Input::HideMouse();
+
 		Window& window = app->GetWindow();
 		XMFLOAT2 size = XMFLOAT2((float)window.m_clientWidth, (float)window.m_clientHeight);
 		XMFLOAT2 centerSize = XMFLOAT2(size.x * 0.5f, size.y * 0.5f);
 		Input::UpdateMouseDelta();
+
 		XMFLOAT2 posMouse = Input::GetMousePostion();
 		XMFLOAT2 delta = Input::GetMouseDelta();
 		Input::SetMousePosition(centerSize);
@@ -336,14 +338,12 @@ void Player::HandleCamera(GamePad* p_0)
 			m_camYPR.y += -p_0->GetRightStickY() * SENSITIVITY_CAMERA * 5.f;
 		}
 
-		m_camYPR.y = std::clamp(m_camYPR.y, PITCH_MIN, PITCH_MAX);
+		m_camYPR.y = std::clamp(m_camYPR.y, -XM_PIDIV2, XM_PIDIV2);
 		mp_transform->SetWorldYPR(m_camYPR.x, 0, 0);
 		appCamera->mp_transform->SetWorldYPR(m_camYPR.x, m_camYPR.y, 0);
 	}
 	else
-	{
 		Input::ShowMouse();
-	}
 }
 
 void Player::Move(float speed)
@@ -351,6 +351,7 @@ void Player::Move(float speed)
 	if (m_localMoveDir.x == 0 && m_localMoveDir.z == 0)
 		return;
 
+	GetComponent<PhysicComponent>().ResetVelocity(true, false, true);
 	m_stateManager.DesactivateState(States::_IDLE);
 	m_stateManager.ActivateState(States::_WALK);
 

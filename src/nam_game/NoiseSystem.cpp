@@ -23,11 +23,10 @@ void NoiseSystem::Update(Ecs& ecs)
 		return;
 
 	GameObject* p_monster = p_scene->GetFirstGameObjectWithTag(m_monsterTag);
+	XMFLOAT3 monsterPos = { 0, 0, 0 };
 
-	if (p_monster == nullptr)
-		return;
-
-	XMFLOAT3 monsterPos = p_monster->mp_transform->GetWorldPosition();
+	if(p_monster)
+		monsterPos = p_monster->mp_transform->GetWorldPosition();
 
 	ecs.ForEach<NoiseComponent, TransformComponent>([&](u32& entity, NoiseComponent& nc, TransformComponent& transform)
 		{
@@ -40,6 +39,9 @@ void NoiseSystem::Update(Ecs& ecs)
 
 			XMFLOAT3 soundPos = transform.GetWorldPosition();
 			AudioManager::PlaySound(nc.m_soundName, nc.m_soundScale, soundPos, true);
+			
+			if (p_monster == nullptr)
+				return;
 
 			if (IsMonsterHearingSound(p_scene, monsterPos, soundPos, nc.m_soundRange))
 			{

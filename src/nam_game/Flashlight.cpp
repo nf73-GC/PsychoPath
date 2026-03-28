@@ -9,7 +9,7 @@ void Flashlight::OnInit()
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 32.f,32.f }, 0.65f, { 1,1,1,1 });
+		t->SetDatas({ 32.f,32.f }, { 1,1,1,1 });
 		std::string txt = "Battery Level : ";
 		t->SetText(txt);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
@@ -29,8 +29,8 @@ void Flashlight::OnInit()
 	LightComponent lc;
 	Light* pl = lc.CreateLightInstance();
 
-	pl->SetToSpotLight(0.f, { 0.f, 1.f, 0.f }, 12.f, { 0, 0, 0 }
-	, cosf(12.f * DEGREE_TO_RADIAN), cosf(40.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
+	pl->SetToSpotLight(m_maxIntensity, { 0.f, 1.f, 0.f }, 14.f, { 0, 0, 0 }
+	, cosf(6.f * DEGREE_TO_RADIAN), cosf(15.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
 	AddComponent(lc);
 }
 

@@ -3,10 +3,6 @@
 
 #include <Audio/miniaudio.h>
 
-#include "NoiseObject.h"
-#include "Monster.h"
-#include "Door.h"
-
 #include "BlenderSceneCustom.h"
 
 #include "Chunk.h"
@@ -38,39 +34,34 @@ void TestSceneNF::Start()
 	mp_player = CreateGameObject<Player>();
 	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
 
-	mp_cam = CreateGameObject<Camera>();
+	mp_vase = CreateGameObject<NoiseObject>();
 	{
-		mp_cam->SetTarget(mp_player);
-	}
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildCube(0.5f, { 1, 0, 0, 1 });
+		mp_vase->AddComponent(meshComp);
 
-	CreateTestChunks();
+		mp_vase->mp_transform->SetWorldPosition({ 2, 1, 0 });
 
-	GameObject* p_text = CreateGameObject<GameObject>();
-	{
-		TextRendererComponent textComp;
-		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 36, 36 }, 0.6f, { 1, 1, 1, 1 }, (int)TagTexture::_FontSen);
-		t->SetText("Oh wow bonobo de Merde\nxD ptdr lol : , ; . 69420");
+		mp_vase->SetNoiseComponent("Oof", 1.f, 50);
 
-		t->MakeRainbowVertices();
-		p_text->AddComponent(textComp);
-
-		p_text->mp_transform->SetWorldPosition({ 500, 500, 0 });
+		mp_vase->AddBoxCollider();
 	}
 
 	GameObject* p_text2 = CreateGameObject<GameObject>();
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 36, 36 }, 0.6f, { 1, 1, 1, 1 });
+		t->SetDatas({ 36, 36 }, { 1, 1, 1, 1 }, (int)TagTexture::_FontSen, "Sen");
 		t->SetText("Yo la team :3 imagine\nle jeu il fait pas peur 666\nbouuUuUh");
-		t->SetTexture((int)TagTexture::_FontSpooky);
 
-		//t->MakeRainbowVertices();
+		t->MakeRainbowVertices();
 		p_text2->AddComponent(textComp);
 
 		p_text2->mp_transform->SetWorldPosition({ 500, 200, 0 });
 	}
+
+	CreateTestChunks();
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -107,8 +98,8 @@ void TestSceneNF::LoadTextures()
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
 
-	APP->LoadTexture(L"../../res/Font Sheets/sen_white.dds", (int)TagTexture::_FontSen, false);
-	APP->LoadTexture(L"../../res/Font Sheets/spooky_white.dds", (int)TagTexture::_FontSpooky, false);
+	APP->LoadTexture(L"../../src/nam_render/Font Sheets/pusab.dds", _FontPusab, false);
+	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
 }
 
 void TestSceneNF::CreateFloors()

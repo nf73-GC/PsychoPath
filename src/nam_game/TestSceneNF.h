@@ -1,5 +1,6 @@
 #pragma once
 #include <Scene.h>
+#include <AllTypes.h>
 
 class NoiseObject;
 class Monster;
@@ -9,7 +10,10 @@ class Door;
 class Room;
 class Chunk;
 
-class TestSceneNF : public Scene
+class Player;
+class Camera;
+
+class TestSceneNF : public nam::Scene
 {
 	const int m_rows = 4;
 	const int m_cols = 4;

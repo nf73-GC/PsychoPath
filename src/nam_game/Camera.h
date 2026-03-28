@@ -1,12 +1,6 @@
 #pragma once
-#define CAMERA_SPEED_MOVE 20.f
-#define CAMERA_SPEED_UP 3.f
-
 #define SENSITIVITY_CAMERA 0.002f
-
-#define DEGREE_TO_RADIAN XM_PI / 360.0f
-#define PITCH_MAX 170.f * DEGREE_TO_RADIAN
-#define PITCH_MIN -170.f * DEGREE_TO_RADIAN
+#define DEGREE_TO_RADIAN XM_PI / 180.f
 
 class Camera : public GameObject
 {

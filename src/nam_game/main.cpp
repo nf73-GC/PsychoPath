@@ -16,6 +16,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 {
 	App* app = App::Get(hInstance, 1280, 720);
 
+	FontManager::LoadFnt("Pusab", "../../src/nam_render/Font Sheets/pusab.dds");
+	FontManager::LoadFnt("Sen", "../../res/Font Sheets/sen.fnt");
+
 	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
 	p_sun->SetToDirectionalLight(1.f, { 1, -1, 0 }, { 1, 1, 1 });*/
 

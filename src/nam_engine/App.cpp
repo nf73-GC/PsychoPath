@@ -225,6 +225,9 @@ namespace nam
 		CreateCamera();
 
 		//Loading Screen first frame
+		LoadTexture(L"../../src/nam_render/Font Sheets/pusab.dds", _FontPusab, false);
+		FontManager::LoadFnt("Pusab", "../../src/nam_render/Font Sheets/pusab.dds");
+
 		Scene* p_loadingScene = m_sceneManager.CreateScene(size(-1));
 
 		mp_loadingScreen = p_loadingScene->CreateGameObject<LoadingScreen>();

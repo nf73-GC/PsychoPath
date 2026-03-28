@@ -9,7 +9,6 @@ struct NoiseSystem : public ISystem
 
 public:
 	void SetMonsterTag(int tag);
-
 	void Update(Ecs& ecs) override;
 
 private:

@@ -26,13 +26,9 @@
 #pragma comment(lib, "Xinput.lib")
 
 //Interne dependence
-#include "ContainerComposite.h"
-#include "ContainerAssociative.h"
-#include "ContainerSequential.h"
-#include "ContainerAdapter.h"
-#include "ContainerHash.h"
+#include "AllTypes.h"
 #include "AppChrono.h"
-#include "BaseTypes.h"
+
 #include "DebugLog.h"
 #include "Timer.h"
 #include "Rng.h"

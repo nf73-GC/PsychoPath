@@ -394,8 +394,6 @@ namespace nam
 
 	void RenderManager::EndInit()
 	{
-		m_textureManager.CreateTexture(L"../../src/nam_render/Font Sheets/pusab_white.dds", _FontPusab, false);
-
 		mp_commandManager->CloseCommandList();
 		mp_commandManager->ExecuteCommandList();
 

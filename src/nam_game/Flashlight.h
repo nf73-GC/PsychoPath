@@ -5,7 +5,19 @@ class UIBatteryCharge;
 
 class Flashlight : public GameObject
 {
+
+public : 
+	enum StatesFlashlight
+	{
+		_ON,
+		_OFF,
+		_RELOAD,
+		_STROKING,
+		_BATTERY_DOWN,
+	};
 private :
+
+	StatesManager m_stateManager;
 
 	GameObject* mp_batteryLevelText;
 	UIBatteryCharge* mp_batteryCharge = nullptr;
@@ -18,11 +30,13 @@ private :
 
 	float m_maxIntensity;
 	bool m_isActive;
+	bool m_isDown;
 public :
 	void OnInit() override;
 	void OnStart() override;
 	void OnUpdate() override;
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
+	void CheckStates(float dt);
 
 	void ReplaceBattery();
 	void StartReplaceTimer();

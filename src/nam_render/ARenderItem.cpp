@@ -214,6 +214,16 @@ namespace nam
 		return m_id;
 	}
 
+	const bool ARenderItem::IsVisible() const
+	{
+		return m_visibility;
+	}
+
+	void ARenderItem::SetVisibilty(bool state)
+	{
+		m_visibility = state;
+	}
+
 	void ARenderItem::AddToGlobalMesh(Vector<Vertex>& vertices, Vector<u32>& indices, DirectX::XMFLOAT3 offset, DirectX::XMFLOAT3 ypr)
 	{
 		m_dirty = true;

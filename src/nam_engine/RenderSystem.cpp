@@ -63,6 +63,9 @@ namespace nam
 
 				Mesh* p_mesh = meshRenderer.mp_mesh; 
 				
+				if (p_mesh->IsVisible() == false)
+					return;
+
 				XMFLOAT3 sca = transform.GetWorldScale();
 
 				float maxScale = max(max(sca.x, sca.y), sca.z);
@@ -119,6 +122,9 @@ namespace nam
 			pq.pop();
 
 			ARenderItem* p_item = sd.mp_item;
+
+			if (p_item->IsVisible() == false)
+				return;
 
 			TransformComponent* p_transform = sd.mp_transform;
 

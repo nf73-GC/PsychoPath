@@ -15,6 +15,8 @@ void Player::OnInit()
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
 	m_size = { 1.f, 1.f, 1.f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
+	p_mesh->SetVisibilty(false);
+
 	AddComponent(meshComp);
 	
 	AddBoxCollider();

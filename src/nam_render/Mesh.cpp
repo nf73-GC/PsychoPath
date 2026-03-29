@@ -8,6 +8,7 @@
 #include <PointHasher.h>
 
 #include "ObjParser.h"
+#include "GlbParser.h"
 
 namespace nam
 {
@@ -949,6 +950,21 @@ namespace nam
 		if (ObjParser::LoadObj(this, path) == false)
 		{
 			_ASSERT(false && "Obj couldn't be read !");
+			return;
+		}
+
+		UpdateMinMaxBounds();
+		UpdateCenterExtend();
+	}
+
+	void Mesh::LoadGlb(const std::wstring path)
+	{
+		m_vertices.clear();
+		m_indices.clear();
+
+		if (GlbParser::LoadGlb(this, path) == false)
+		{
+			_ASSERT(false && "Glb couldn't be read !");
 			return;
 		}
 

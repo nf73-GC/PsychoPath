@@ -10,7 +10,7 @@
 
 void TestSceneNF::Init()
 {
-	//APP->SetAmbientLightColor({ 0.3, 0.3, 0.3 });
+	APP->SetAmbientLightColor({ 0.25, 0.25, 0.25 });
 
 	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
 	p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });*/
@@ -34,35 +34,58 @@ void TestSceneNF::Start()
 	mp_player = CreateGameObject<Player>();
 	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
 
-	mp_vase = CreateGameObject<NoiseObject>();
+	GameObject* p_test = CreateGameObject<GameObject>();
 	{
 		MeshRendererComponent meshComp;
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildCube(0.5f, { 1, 0, 0, 1 });
-		p_mesh->SetTexture(DefaultTextures::_FontPusab);
+		p_mesh->LoadGlb(L"../../res/Assets/dummy.glb");
+		p_mesh->SetColor({ 1, 0.75f, 0.5, 1 });
+		p_test->AddComponent(meshComp);
 
-		mp_vase->AddComponent(meshComp);
-
-		mp_vase->mp_transform->SetWorldPosition({ 2, 1, 0 });
-		mp_vase->SetNoiseComponent("Oof", 1.f, 50);
-
-		mp_vase->AddBoxCollider();
+		p_test->mp_transform->SetWorldPosition({ 1.5f, 0.15f, 0 });
+		p_test->mp_transform->SetWorldScale({ 0.25, 0.25, 0.25 });
+		p_test->mp_transform->SetWorldYPR({ -XM_PIDIV2, 0, 0 });
+		p_test->AddBoxCollider();
 	}
 
-	GameObject* p_text2 = CreateGameObject<GameObject>();
+	GameObject* p_floor = CreateGameObject<GameObject>();
 	{
-		TextRendererComponent textComp;
-		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 36, 36 }, { 1, 1, 1, 1 }, (int)TagTexture::_FontSen, "Sen");
-		t->SetText("Yo la team :3 imagine\nle jeu il fait pas peur 666\nbouuUuUh");
+		Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+		p_mesh->BuildBox({ 5, 0.2f, 5 }, { 1, 1, 1, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Floor);
 
-		t->MakeRainbowVertices();
-		p_text2->AddComponent(textComp);
+		MeshRendererComponent meshComp;
+		meshComp.SetMeshInstance(p_mesh);
 
-		p_text2->mp_transform->SetWorldPosition({ 500, 200, 0 });
+		p_floor->AddComponent(meshComp);
+		p_floor->AddBoxCollider((int)TagCollision::_Decor);
+
+		PhysicComponent pc;
+		pc.m_useGravity = false;
+		pc.m_isKinematic = true;
+
+		p_floor->AddComponent(pc);
+
+		XMFLOAT3 pos = { 0, 0, 0 };
+		p_floor->mp_transform->SetWorldPosition(pos);
 	}
 
-	CreateTestChunks();
+	p_floor->SetTag((int)TagObject::_Floor);
+
+	//GameObject* p_text2 = CreateGameObject<GameObject>();
+	//{
+	//	TextRendererComponent textComp;
+	//	Text* t = textComp.CreateTextInstance();
+	//	t->SetDatas({ 36, 36 }, { 1, 1, 1, 1 }, (int)TagTexture::_FontSen, "Sen");
+	//	t->SetText("Yo la team :3 imagine\nle jeu il fait pas peur 666\nbouuUuUh");
+
+	//	t->MakeRainbowVertices();
+	//	p_text2->AddComponent(textComp);
+
+	//	p_text2->mp_transform->SetWorldPosition({ 500, 200, 0 });
+	//}
+
+	//CreateTestChunks();
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -78,7 +101,7 @@ void TestSceneNF::Update()
 	if (Input::IsKeyDown('R'))
 	{
 		mp_vase->SetActive(true);
-		mp_monster->SetSeek(false);
+		//mp_monster->SetSeek(false);
 	}
 
 	if (Input::IsKeyDown('T'))

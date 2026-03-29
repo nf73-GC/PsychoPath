@@ -77,6 +77,7 @@ namespace nam
 
 		if (m_for2D)
 			rastDesc.CullMode = D3D12_CULL_MODE_NONE;
+
 		psoDesc.RasterizerState = rastDesc;
 	
 

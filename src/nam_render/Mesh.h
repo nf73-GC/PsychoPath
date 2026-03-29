@@ -48,6 +48,7 @@ namespace nam
         void AddTriangle(DirectX::XMFLOAT3 p1, DirectX::XMFLOAT3 p2, DirectX::XMFLOAT3 p3, DirectX::XMFLOAT4 color, bool doubleFaced = false);
 
         void LoadObj(const std::wstring path, DirectX::XMFLOAT3 color = {1, 1, 1});
+        void LoadGlb(const std::wstring path);
 
         void SetMaterialTag(int tag);
         const int GetMaterialTag() const override;

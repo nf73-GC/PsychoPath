@@ -64,6 +64,7 @@ namespace nam
 
         u32 m_id = INVALID_ID;
 
+        bool m_visibility = true;
     public:
         ~ARenderItem();
 
@@ -93,6 +94,9 @@ namespace nam
         const u32& GetID() const;
 
         virtual const int GetMaterialTag() const { return MAX_MATERIALS - 1; };
+
+        const bool IsVisible() const;
+        void SetVisibilty(bool state);
 
     protected:
         void AddToGlobalMesh(Vector<Vertex>& vertices, Vector<u32>& indices, DirectX::XMFLOAT3 offset, DirectX::XMFLOAT3 ypr);

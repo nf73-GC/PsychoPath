@@ -194,6 +194,7 @@ void Player::HandleInputs()
 		{
 			Jump(5.f);
 		}
+
 		//-----RUN-----//
 		if (Input::IsKeyDown(VK_LSHIFT))
 		{
@@ -202,6 +203,7 @@ void Player::HandleInputs()
 			if (m_sprintLimit <= 0.f)
 				m_stateManager.DesactivateState(States::_RUN);
 		}
+
 		//-----CROUCH-----//
 		if (Input::IsKeyDown(VK_LCONTROL))
 		{
@@ -215,7 +217,7 @@ void Player::HandleInputs()
 		if (Input::IsKeyDown('F'))
 		{
 			mp_flashlight->SwitchLight();
-		}
+		}												
 	}
 	if (Input::IsKeyDown('R'))
 	{

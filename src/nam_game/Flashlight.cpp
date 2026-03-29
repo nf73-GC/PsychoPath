@@ -55,8 +55,7 @@ void Flashlight::OnUpdate()
 	m_batteryLevel.Update(dt);
 	m_replaceTimer.Update(dt);
 	
-	StrokingLight(dt);
-	ReplaceBattery();
+	CheckStates(dt);
 	mp_batteryCharge->UpdateBatteryCharge(m_batteryLevel.GetProgress(), m_batteryLevel.GetTargetTime());
 
 	if (m_batteryLevel.IsTargetReached() == true)
@@ -64,9 +63,10 @@ void Flashlight::OnUpdate()
 		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
 		m_batteryLevel.Pause();
 	}
+
 	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime()) * 100.f;
 
-	if (timeRemaining <= 30.f)
+	if (timeRemaining <= 80.f)
 	{
 		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_STROKING);
 	}
@@ -117,8 +117,7 @@ void Flashlight::ReplaceBattery()
 		m_replaceTimer.Pause();
 		m_batteryLevel.ResetProgress();
 		m_batteryLevel.Resume();
-		m_stateManager.DesactivateState(StatesFlashlight::_RELOAD);
-		m_stateManager.DesactivateState(StatesFlashlight::_ON);
+		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_ON);
 		mp_batteryCharge->ResetUI();
 	}
 }
@@ -128,31 +127,44 @@ void Flashlight::StartReplaceTimer()
 	m_replaceTimer.Resume();
 	m_batteryLevel.Pause();
 	m_stateManager.ActivateState(StatesFlashlight::_OFF);
+	m_stateManager.ActivateState(StatesFlashlight::_RELOAD);
+	m_stateManager.DesactivateState(StatesFlashlight::_ON);
 }
 
 void Flashlight::TurnOnLight(LightComponent lc)
 {
-		lc.mp_light->m_intensity = m_maxIntensity;
+	m_batteryLevel.Resume();
+	lc.mp_light->m_intensity = m_maxIntensity;
 }
 
 void Flashlight::TurnOffLight(LightComponent lc)
 {
+	m_batteryLevel.Pause();
 	lc.mp_light->m_intensity = 0.f;
 }
 
 void Flashlight::SwitchLight()
 {
-	if (m_stateManager.IsActiveState(StatesFlashlight::_BATTERY_DOWN) == true || m_stateManager.IsActiveState(StatesFlashlight::_RELOAD == true))
+	if (m_stateManager.IsActiveState(StatesFlashlight::_BATTERY_DOWN) == true
+		|| m_stateManager.IsActiveState(StatesFlashlight::_RELOAD == true))
 		return;
+
+	if (m_stateManager.IsActiveState(StatesFlashlight::_ON) == true)
+	{
+		m_stateManager.ActivateState(StatesFlashlight::_OFF);
+		m_stateManager.DesactivateState(StatesFlashlight::_ON);
+	}
+	else if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true)
+	{
+		m_stateManager.ActivateState(StatesFlashlight::_ON);
+		m_stateManager.DesactivateState(StatesFlashlight::_OFF);
+	}
 	
-	if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true)
-		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_ON);
-	else
-		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
 }
 
 void Flashlight::StrokingLight(float dt)
 {
+	LightComponent lc = GetComponent<LightComponent>();
 	m_strokingTimer.Resume();
 	m_strokingTimer.Update(dt);
 	m_activateTimer.Update(dt);
@@ -173,7 +185,7 @@ void Flashlight::StrokingLight(float dt)
 			m_desactivateTimer.ResetProgress();
 			m_desactivateTimer.Pause();
 			m_activateTimer.Resume();
-			m_stateManager.ActivateState(StatesFlashlight::_OFF);
+			lc.mp_light->m_intensity = m_maxIntensity;
 			m_countStroking++;
 		}
 		if (m_activateTimer.IsTargetReached() == true)
@@ -181,7 +193,7 @@ void Flashlight::StrokingLight(float dt)
 			m_activateTimer.ResetProgress();
 			m_activateTimer.Pause();
 			m_desactivateTimer.Resume();
-			m_stateManager.ActivateState(StatesFlashlight::_ON);
+			lc.mp_light->m_intensity = m_maxIntensity;
 			m_countStroking++;
 		}
 	}
@@ -190,9 +202,7 @@ void Flashlight::StrokingLight(float dt)
 		m_activateTimer.ResetProgress();
 		m_desactivateTimer.ResetProgress();
 		m_desactivateTimer.Pause();
-		m_activateTimer.Pause();
-
+		m_activateTimer.Pause(); 
 	}
-	
 }
 

@@ -60,39 +60,48 @@ void TestSceneNF::Start()
 	{
 		MeshRendererComponent meshComp;
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildIcoSphere(0.5f, 4, { 1, 0.75f, 0, 1 });
+		p_mesh->BuildIcoSphere(0.25f, 5, { 1, 0.75f, 0, 1 });
 		mp_noise->AddComponent(meshComp);
 	
 		mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
 		mp_noise->AddSphereCollider();
+
+		mp_noise->SetNoiseComponent("Oof", 1.f, 100.f);
+
 		PhysicComponent pc;
-		pc.m_mass = 1.f;
+		pc.m_mass = 1.;
+		pc.m_bounciness = 0.f;
+		//pc.AddImpulse({ Rng::Float(0, 10), Rng::Float(0, 10) , Rng::Float(0, 10) });
 		mp_noise->AddComponent(pc);
 	}
 
-	//GameObject* p_floor = CreateGameObject<GameObject>();
-	//{
-	//	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	//	p_mesh->BuildBox({ 5, 0.2f, 5 }, { 1, 1, 1, 1 });
-	//	p_mesh->SetTexture((int)TagTexture::_Floor);
+	GameObject* p_floor = CreateGameObject<GameObject>();
+	{
+		Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+		p_mesh->BuildBox({ 50, 10.f, 50 }, { 1, 1, 1, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Floor);
 
-	//	MeshRendererComponent meshComp;
-	//	meshComp.SetMeshInstance(p_mesh);
+		MeshRendererComponent meshComp;
+		meshComp.SetMeshInstance(p_mesh);
 
-	//	p_floor->AddComponent(meshComp);
-	//	p_floor->AddBoxCollider((int)TagCollision::_Decor);
+		p_floor->AddComponent(meshComp);
+		p_floor->AddBoxCollider((int)TagCollision::_Decor);
 
-	//	PhysicComponent pc;
-	//	pc.m_useGravity = false;
-	//	pc.m_isKinematic = true;
+		PhysicComponent pc;
+		pc.m_useGravity = false;
+		pc.m_isKinematic = true;
 
-	//	p_floor->AddComponent(pc);
+		p_floor->AddComponent(pc);
 
-	//	XMFLOAT3 pos = { 0, 0, 0 };
-	//	p_floor->mp_transform->SetWorldPosition(pos);
-	//}
+		XMFLOAT3 pos = { 0, 10, 0 };
+		p_floor->mp_transform->SetWorldPosition(pos);
+		p_floor->SetTag((int)TagObject::_Floor);
+	}
 
-	//p_floor->SetTag((int)TagObject::_Floor);
+	Door* p_door = CreateGameObject<Door>();
+	p_door->SetProperties({ 1, 2, 0.1f }, true, true, XM_PIDIV2, 1.f);
+	p_door->mp_transform->SetWorldPosition({ 2, 1, 0 });
+	p_door->mp_transform->SetWorldYPR({ XM_PIDIV2, 0, 0 });
 
 	//GameObject* p_text2 = CreateGameObject<GameObject>();
 	//{
@@ -123,7 +132,7 @@ void TestSceneNF::Update()
 	if (Input::IsKeyDown('R'))
 	{
 		mp_noise->SetActive(true);
-		//mp_monster->SetSeek(false);
+		mp_monster->SetSeek(false);
 	}
 
 	if (Input::IsKeyDown('T'))

@@ -1,9 +1,15 @@
 #pragma once
 #include <GameObject.h>
 
+struct Dimensions
+{
+	float width = 0, height = 0, depth = 0;
+};
+
 class Door : public nam::GameObject
 {
-	XMFLOAT3 m_dimensions = { 1.f, 3.f, 0.05f };
+	Dimensions m_dims;
+
 	XMFLOAT3 m_pivotPoint = {};
 
 	bool m_isClosed = true;
@@ -29,7 +35,7 @@ public:
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 	void OnDestroy() override;
 
-	void SetProperties(bool rightPivot, bool inner, float maxAngle, float animDuration);
+	void SetProperties(Dimensions dimensions, bool rightPivot, bool inner, float maxAngle, float animDuration);
 
 private:
 	void HandleAnimation();

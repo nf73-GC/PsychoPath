@@ -99,7 +99,7 @@ namespace nam
 		void RotateAroundWorld(const DirectX::XMFLOAT3& point, const DirectX::XMFLOAT3& axis, float angle);
 
 		//Get Forward, Up or Right
-		DirectX::XMFLOAT3 GetLocalAxis(LocalAxis axis);
+		const DirectX::XMFLOAT3& GetLocalAxis(LocalAxis axis);
 
 		const DirectX::XMFLOAT4X4& GetLocalMatrix();
 		const DirectX::XMFLOAT4X4& GetWorldMatrix();

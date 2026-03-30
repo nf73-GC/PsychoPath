@@ -22,10 +22,8 @@ void NoiseObject::OnCollision(u32 self, u32 other, const CollisionInfo& collisio
 	int tagOther = gameObject->GetTag();
 
 	if (tagOther == (int)TagObject::_Player)
-	{
 		TriggerNoise();
-		//SetActive(false);
-	}
+
 }
 
 void NoiseObject::TriggerNoise()

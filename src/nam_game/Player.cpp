@@ -108,24 +108,6 @@ void Player::OnUpdate()
 	chrono.SetTimeWarp(1.f);
 	HandleInputs();
 
-	for (TransformComponent* child : mp_transform->GetChildren())
-	{
-		XMFLOAT3 pos = mp_transform->GetWorldPosition();
-
-		XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
-		float offset = 0.f;
-
-		pos.x += forward.x * offset;
-		pos.y += forward.y * offset;
-		pos.z += forward.z * offset;
-
-		child->SetWorldPosition(pos);
-		child->RotateWorldYPR(dt, 0, 0);
-
-		XMFLOAT4 rot = APP->GetCamera()->mp_transform->GetWorldRotation();
-		child->SetWorldRotation(rot);
-	}
-
 	//SceneManager& sm = App::Get()->GetSceneManager();
 	if(m_stateManager.IsActiveState(States::_IDLE) == true)
 	{ 
@@ -312,6 +294,7 @@ void Player::HandleCamera(GamePad* p_0)
 
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	appCamera->mp_transform->SetWorldPosition(pos);
+	HandleLight();
 
 	if (Input::IsKeyDown(VK_ESCAPE)) { m_freeCam = !m_freeCam; }
 
@@ -412,4 +395,24 @@ void Player::StandUp()
 	mp_transform->SetWorldPosition(pos);
 	XMFLOAT3 scale = { 1.f, 2.f, 1.f };
 	mp_transform->SetWorldScale(m_size);
+}
+
+void Player::HandleLight()
+{
+	for (TransformComponent* child : mp_transform->GetChildren())
+	{
+		XMFLOAT3 pos = mp_transform->GetWorldPosition();
+
+		/*	XMFLOAT3 forward = mp_transform->GetLocalAxis(_Forward);
+			float offset = 0.f;
+
+			pos.x += forward.x * offset;
+			pos.y += forward.y * offset;
+			pos.z += forward.z * offset;*/
+
+		child->SetWorldPosition(pos);
+
+		XMFLOAT4 rot = APP->GetCamera()->mp_transform->GetWorldRotation();
+		child->SetWorldRotation(rot);
+	}
 }

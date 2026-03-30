@@ -58,5 +58,9 @@ public:
 	void Jump(float _impulse);
 	void Crouch();
 	void StandUp();
+
+private:
+	void UpdateChilds();
+
 };
 

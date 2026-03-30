@@ -10,7 +10,7 @@
 
 void TestSceneNF::Init()
 {
-	APP->SetAmbientLightColor({ 0.25, 0.25, 0.25 });
+	//APP->SetAmbientLightColor({ 0.25, 0.25, 0.25 });
 
 	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
 	p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });*/
@@ -48,29 +48,29 @@ void TestSceneNF::Start()
 		p_test->AddBoxCollider();
 	}
 
-	GameObject* p_floor = CreateGameObject<GameObject>();
-	{
-		Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-		p_mesh->BuildBox({ 5, 0.2f, 5 }, { 1, 1, 1, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Floor);
+	//GameObject* p_floor = CreateGameObject<GameObject>();
+	//{
+	//	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	//	p_mesh->BuildBox({ 5, 0.2f, 5 }, { 1, 1, 1, 1 });
+	//	p_mesh->SetTexture((int)TagTexture::_Floor);
 
-		MeshRendererComponent meshComp;
-		meshComp.SetMeshInstance(p_mesh);
+	//	MeshRendererComponent meshComp;
+	//	meshComp.SetMeshInstance(p_mesh);
 
-		p_floor->AddComponent(meshComp);
-		p_floor->AddBoxCollider((int)TagCollision::_Decor);
+	//	p_floor->AddComponent(meshComp);
+	//	p_floor->AddBoxCollider((int)TagCollision::_Decor);
 
-		PhysicComponent pc;
-		pc.m_useGravity = false;
-		pc.m_isKinematic = true;
+	//	PhysicComponent pc;
+	//	pc.m_useGravity = false;
+	//	pc.m_isKinematic = true;
 
-		p_floor->AddComponent(pc);
+	//	p_floor->AddComponent(pc);
 
-		XMFLOAT3 pos = { 0, 0, 0 };
-		p_floor->mp_transform->SetWorldPosition(pos);
-	}
+	//	XMFLOAT3 pos = { 0, 0, 0 };
+	//	p_floor->mp_transform->SetWorldPosition(pos);
+	//}
 
-	p_floor->SetTag((int)TagObject::_Floor);
+	//p_floor->SetTag((int)TagObject::_Floor);
 
 	//GameObject* p_text2 = CreateGameObject<GameObject>();
 	//{
@@ -85,7 +85,7 @@ void TestSceneNF::Start()
 	//	p_text2->mp_transform->SetWorldPosition({ 500, 200, 0 });
 	//}
 
-	//CreateTestChunks();
+	CreateTestChunks();
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);

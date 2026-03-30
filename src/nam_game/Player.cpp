@@ -223,7 +223,6 @@ void Player::CheckState(float dt)
 		std::string txt = "Can Jump : " + state;
 		t->SetText(txt);
 	}
-
 	{
 		Text* t = mp_textCanSlide->GetComponent<TextRendererComponent>().mp_text;
 		std::string state = !m_doSlide && m_isGrounded && m_stateManager.IsActiveState(States::_RUN) ? std::string("Yes") : std::string("No");

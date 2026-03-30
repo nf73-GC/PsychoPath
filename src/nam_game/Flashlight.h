@@ -29,8 +29,7 @@ private :
 	int m_countStroking;
 
 	float m_maxIntensity;
-	bool m_isActive;
-	bool m_isDown;
+	bool m_playerSwitch;
 public :
 	void OnInit() override;
 	void OnStart() override;

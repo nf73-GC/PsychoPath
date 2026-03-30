@@ -52,9 +52,10 @@ void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& coll
 
 void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 {
-	float percentRemaining = (currentCharge / maxCharge) * 100.f;
-	if (percentRemaining <= m_percent && m_percent >= 0)
+	float percentRemaining = (currentCharge / maxCharge);
+	if (percentRemaining <= m_batteryremaining && m_percent > 0)
 	{
+		m_batteryremaining -= 0.1f;
 		m_percent -= 10.f;
 		float newScaleX = m_percent / 100.f;
 		mp_batteryCharge->mp_transform->SetWorldScale({ newScaleX, 1.f, 1.f });
@@ -69,7 +70,8 @@ void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 
 void UIBatteryCharge::ResetUI()
 {
-	m_percent = 90.f;
+	m_batteryremaining = 0.9f;
+	m_percent = 100.f;
 	mp_batteryCharge->mp_transform->SetWorldScale({ 1.f, 1.f, 1.f });
 	mp_batteryCharge->mp_transform->SetWorldPosition({ m_basePosX, WINDOW->m_clientHeight * 0.825f, 0 });
 }

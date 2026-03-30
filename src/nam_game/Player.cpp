@@ -139,77 +139,6 @@ void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo
 	}
 }
 
-void Player::HandleInputs()
-{
-	if (m_stateManager.IsActiveState(States::_HIDE) == false)
-	{
-		//-----IDLE-----//
-		if (!Input::IsKey(m_currentKey))
-		{
-			m_stateManager.SetExclusiveActiveState(States::_IDLE);
-		}
-
-		//-----WALK-----//
-		if (m_stateManager.IsActiveState(States::_CLIMB) == false)
-		{
-			if (Input::IsKey('Z'))
-			{
-				m_currentKey = 'Z';
-				Move(m_speed, m_currentKey);
-			}
-			if (Input::IsKey('S'))
-			{
-				m_currentKey = 'S';
-				Move(m_speed, m_currentKey);
-			}
-		}
-		if (Input::IsKey('D'))
-		{
-			m_currentKey = 'D';
-			Move(m_speed, m_currentKey);
-		}
-		if (Input::IsKey('Q'))
-		{
-			m_currentKey = 'Q';
-			Move(m_speed, m_currentKey);
-		}
-
-		//-----JUMP-----//
-		if (Input::IsKeyDown(VK_SPACE) && m_isGrounded == true)
-		{
-			Jump(5.f);
-		}
-
-		//-----RUN-----//
-		if (Input::IsKeyDown(VK_LSHIFT))
-		{
-			//std::cout << "PLAYER : RUN" << std::endl;
-			m_stateManager.ToggleState(States::_RUN);
-			if (m_sprintLimit <= 0.f)
-				m_stateManager.DesactivateState(States::_RUN);
-		}
-
-		//-----CROUCH-----//
-		if (Input::IsKeyDown(VK_LCONTROL))
-		{
-			Crouch();
-		}
-		else if (Input::IsKeyUp(VK_LCONTROL))
-		{
-			StandUp();
-		}
-
-		if (Input::IsKeyDown('F'))
-		{
-			mp_flashlight->SwitchLight();
-		}												
-	}
-	if (Input::IsKeyDown('R'))
-	{
-		mp_flashlight->StartReplaceTimer();
-	}
-}
-
 void Player::OnDestroy()
 {
 	GetComponent<MeshRendererComponent>().DeleteMeshInstance();
@@ -305,17 +234,6 @@ void Player::CheckState(float dt)
 	m_isGrounded = false;
 }
 
-void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
-{
-	GameObject* gameObject = GetScene()->GetGameObject(other);
-	int tagOther = gameObject->GetTag();
-
-	if (tagOther == (int)TagObject::_Floor)
-	{
-		m_isGrounded = true;
-	}
-}
-
 void Player::HandleInputs()
 {
 	m_localMoveDir = { 0, 0, 0 };
@@ -380,11 +298,6 @@ void Player::HandleInputs()
 	}
 }
 
-void Player::OnDestroy()
-{
-	GetComponent<MeshRendererComponent>().DeleteMeshInstance();
-}
-
 void Player::HandleCamera(GamePad* p_0)
 {
 	App* app = App::Get();
@@ -397,7 +310,7 @@ void Player::HandleCamera(GamePad* p_0)
 
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	appCamera->mp_transform->SetWorldPosition(pos);
-	HandleLight();
+	UpdateChilds();
 
 	if (Input::IsKeyDown(VK_ESCAPE)) { m_freeCam = !m_freeCam; }
 
@@ -500,7 +413,7 @@ void Player::StandUp()
 	mp_transform->SetWorldScale(m_size);
 }
 
-void Player::HandleLight()
+void Player::UpdateChilds()
 {
 	for (TransformComponent* child : mp_transform->GetChildren())
 	{

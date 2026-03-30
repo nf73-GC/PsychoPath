@@ -82,6 +82,10 @@ void Player::OnStart()
 
 void Player::OnUpdate()
 {
+
+	if (CHRONO.IsFrozen())
+		return;
+
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();

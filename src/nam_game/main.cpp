@@ -33,7 +33,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 
 	//ECS.AddSystem<PathFindingSystem>();
 
-	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
+	SCENE_MANAGER.CreateScene<TestSceneTeddy>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true);
 
 	InventorySystem* ivs = ECS.AddSystem<InventorySystem>();

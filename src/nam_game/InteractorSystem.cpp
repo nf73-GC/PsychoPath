@@ -42,7 +42,10 @@ namespace nam
 	}
 
 	void InteractorSystem::Update(Ecs& ecs)
-	{
+	{	
+		if (CHRONO.IsFrozen())
+			return;
+
 		m_objectDetected = false;
 		mp_text->SetActive(false);
 

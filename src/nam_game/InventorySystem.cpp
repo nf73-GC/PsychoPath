@@ -42,12 +42,16 @@ namespace nam
 			m_isInInventory = !m_isInInventory;
 			if (m_isInInventory)
 			{
-				CHRONO.SetTimeWarp(0);
+				CHRONO.SetFreezeState(true);
 				SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, true);
+				Input::ShowMouse();
 			}
 			else
 			{
-				CHRONO.SetTimeWarp(1);
+				float widht = APP->GetWindow().m_clientWidth * 0.5f;
+				float height = APP->GetWindow().m_clientHeight * 0.5f;
+				Input::SetMousePosition({ widht, height });
+				CHRONO.SetFreezeState(false);
 				SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
 			}
 		}

@@ -44,13 +44,12 @@ void TestSceneNF::Start()
 
 		MeshRendererComponent meshComp;
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->LoadGlb(L"../../res/Assets/dummy.glb");
-		p_mesh->SetColor({ 1, 0.75f, 0.5, 1 });
-		p_mesh->MakeNoise(1, 1, 0.75f);
+		p_mesh->LoadGlb(L"../../res/Assets/Dummy/dummy.glb");
+		p_mesh->SetColor({ 1, 0.75f, 0.5f, 1 });
 
 		p_test->AddComponent(meshComp);
 
-		p_test->mp_transform->SetWorldPosition({ 1.5f, 0.15f, 0 });
+		p_test->mp_transform->SetWorldPosition({ 1.5f, 0.25f, 0 });
 		p_test->mp_transform->SetWorldScale({ 0.25, 0.25, 0.25 });
 		p_test->mp_transform->SetWorldYPR({ -XM_PIDIV2, 0, 0 });
 		p_test->AddBoxCollider();

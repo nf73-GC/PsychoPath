@@ -63,7 +63,7 @@ void Monster::OnUpdate()
 	if (m_seek)
 	{
 		mp_transform->LookToWorld(lookDir);
-		mp_transform->MoveWorld(dt * 2.f, _Forward, { 1, 0, 1 });
+		mp_transform->MoveWorld(dt, _Forward, { 1, 0, 1 });
 	}
 	else
 	{
@@ -96,13 +96,11 @@ void Monster::SetSeek(bool state)
 	if (m_seek)
 	{
 		Print("Monster seeks you ! You're in the merde");
-		AudioManager::PlayMusic("SkyHigh", 1.f, true, true);
-		AudioManager::PlaySound("Vine", 1.f);
+		AudioManager::PlaySound("Vine", 0.5f);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 	}
 	else
 	{
-		AudioManager::PlayMusic("Windfall", 0.25f, true, false);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
 		m_afkTimer.ResetProgress();
 	}

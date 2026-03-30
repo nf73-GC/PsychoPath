@@ -224,6 +224,11 @@ namespace nam
 		m_visibility = state;
 	}
 
+	MeshAnimationModel* ARenderItem::GetAnimModel() const
+	{
+		return mp_animModel;
+	}
+
 	void ARenderItem::AddToGlobalMesh(Vector<Vertex>& vertices, Vector<u32>& indices, DirectX::XMFLOAT3 offset, DirectX::XMFLOAT3 ypr)
 	{
 		m_dirty = true;

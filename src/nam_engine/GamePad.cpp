@@ -6,7 +6,7 @@ namespace nam
 	static const int XInputMapping[(int)KeyButton::COUNT] =
 	{
 		XINPUT_GAMEPAD_A,
-		XINPUT_GAMEPAD_B,
+		XINPUT_GAMEPAD_B, 
 		XINPUT_GAMEPAD_X,
 		XINPUT_GAMEPAD_Y,
 		XINPUT_GAMEPAD_LEFT_SHOULDER,

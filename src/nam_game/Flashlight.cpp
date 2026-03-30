@@ -60,17 +60,16 @@ void Flashlight::OnUpdate()
 
 	if (m_batteryLevel.IsTargetReached() == true)
 	{
-		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
+		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_BATTERY_DOWN);
 		m_batteryLevel.Pause();
 	}
 
 	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime()) * 100.f;
 
-	if (timeRemaining <= 80.f)
+	if (timeRemaining <= 30.f)
 	{
-		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_STROKING);
+		m_stateManager.ActivateState(StatesFlashlight::_STROKING);
 	}
-
 
 	//Debug Text
 	{
@@ -104,8 +103,9 @@ void Flashlight::CheckStates(float dt)
 	{
 		StrokingLight(dt);
 	}
-	if (m_stateManager.IsActiveState(StatesFlashlight::_ON) == true)
+	if (m_stateManager.IsActiveState(StatesFlashlight::_BATTERY_DOWN) == true)
 	{
+		TurnOffLight(lc);
 	}
 }
 
@@ -146,20 +146,21 @@ void Flashlight::TurnOffLight(LightComponent lc)
 void Flashlight::SwitchLight()
 {
 	if (m_stateManager.IsActiveState(StatesFlashlight::_BATTERY_DOWN) == true
-		|| m_stateManager.IsActiveState(StatesFlashlight::_RELOAD == true))
+		|| m_stateManager.IsActiveState(StatesFlashlight::_RELOAD) == true)
+	{
 		return;
+	}
 
 	if (m_stateManager.IsActiveState(StatesFlashlight::_ON) == true)
 	{
 		m_stateManager.ActivateState(StatesFlashlight::_OFF);
 		m_stateManager.DesactivateState(StatesFlashlight::_ON);
 	}
-	else if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true)
+	else if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true && m_stateManager.IsActiveState(StatesFlashlight::_STROKING) == false)
 	{
 		m_stateManager.ActivateState(StatesFlashlight::_ON);
 		m_stateManager.DesactivateState(StatesFlashlight::_OFF);
 	}
-	
 }
 
 void Flashlight::StrokingLight(float dt)
@@ -185,15 +186,17 @@ void Flashlight::StrokingLight(float dt)
 			m_desactivateTimer.ResetProgress();
 			m_desactivateTimer.Pause();
 			m_activateTimer.Resume();
-			lc.mp_light->m_intensity = m_maxIntensity;
+			m_stateManager.ActivateState(StatesFlashlight::_OFF);
+			m_stateManager.DesactivateState(StatesFlashlight::_ON);
 			m_countStroking++;
 		}
 		if (m_activateTimer.IsTargetReached() == true)
-		{
+		{	
 			m_activateTimer.ResetProgress();
 			m_activateTimer.Pause();
 			m_desactivateTimer.Resume();
-			lc.mp_light->m_intensity = m_maxIntensity;
+			m_stateManager.ActivateState(StatesFlashlight::_ON);
+			m_stateManager.DesactivateState(StatesFlashlight::_OFF);
 			m_countStroking++;
 		}
 	}

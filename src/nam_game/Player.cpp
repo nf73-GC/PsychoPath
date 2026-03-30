@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "constants.h"
 #include "UISprintBar.h"
+
 using namespace DirectX;
 
 #include "MeshRendererComponent.h"

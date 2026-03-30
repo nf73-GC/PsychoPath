@@ -19,8 +19,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 {
 	App* app = App::Get(hInstance, 1280, 720);
 
-	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
-	p_sun->SetToDirectionalLight(1.f, { 1, -1, 0 }, { 1, 1, 1 });*/
+	Light* p_sun = LIGHT_MANAGER.CreateLight();
+	p_sun->SetToDirectionalLight(1.f, { 1, -1, 0 }, { 1, 1, 1 });
 
 	FontManager::LoadFnt("Sen", "../../res/Font Sheets/sen.fnt");
 
@@ -29,15 +29,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 
 	/*NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
 	ns->SetMonsterTag((int)TagObject::_Monster);*/
-
-
 	//ECS.AddSystem<PathFindingSystem>();
 
-	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
+	SCENE_MANAGER.CreateScene<TestScene>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true);
 
-	InventorySystem* ivs = ECS.AddSystem<InventorySystem>();
-	ivs->InitMenuScene();
+	/*InventorySystem* ivs = ECS.AddSystem<InventorySystem>();
+	ivs->InitMenuScene();*/
 
 	InteractorSystem* is = ECS.AddSystem<InteractorSystem>();
 	is->InitTextInteract();

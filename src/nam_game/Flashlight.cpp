@@ -2,6 +2,7 @@
 #include "Flashlight.h"
 #include "constants.h"
 #include "UIBatteryCharge.h"
+
 void Flashlight::OnInit()
 {
 	SetBehavior();

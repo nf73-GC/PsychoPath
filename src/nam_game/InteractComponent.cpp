@@ -17,8 +17,15 @@ namespace nam
 		case InteractionType::Inventory:
 		{
 			m_isPlayerInteract = true;
-		}
 			break;
+		}
+		case InteractionType::Locker:
+		{
+			std::cout << "INTERACTION : <LOCKER>" << std::endl;
+			m_isPlayerInteract = true;
+			break;
+		}
+			
 
 		default:
 			break;

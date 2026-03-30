@@ -23,7 +23,7 @@ class TestSceneNF : public nam::Scene
 	Monster* mp_monster = nullptr;
 	Camera* mp_cam = nullptr;
 
-	NoiseObject* mp_vase = nullptr;
+	NoiseObject* mp_noise = nullptr;
 	Door* mp_door = nullptr;
 
 	UnMap<size, Chunk*> m_chunks;

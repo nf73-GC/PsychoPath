@@ -54,7 +54,12 @@ namespace nam
 
 					m_objectDetected = (IsInTheDetectionCone(e, t));
 					if (m_objectDetected)
+					{
 						SetPositiontoInteract(t);
+						if (Input::IsKeyDown('E'))
+							c.ActivateInteraction(e);
+					}
+
 
 			}
 		);
@@ -104,9 +109,10 @@ namespace nam
 		if (!box.Intersects(XMLoadFloat3(&pPos), dirV, hitDist) && hitDist < monsterPlayerDist)
 			return false;
 
-		if ( hitDist <= 1.f)
-			return true ;
+		if (hitDist > 1.f)
+			return false ;
 
+		return true;
 
 	}
 }

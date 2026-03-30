@@ -24,7 +24,7 @@ void NoiseObject::OnCollision(u32 self, u32 other, const CollisionInfo& collisio
 	if (tagOther == (int)TagObject::_Player)
 	{
 		TriggerNoise();
-		SetActive(false);
+		//SetActive(false);
 	}
 }
 

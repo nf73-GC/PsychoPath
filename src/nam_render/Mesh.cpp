@@ -62,6 +62,7 @@ namespace nam
 
 	void Mesh::BuildCube(float size, XMFLOAT4 color, XMFLOAT3 offset, XMFLOAT3 ypr)
 	{
+		m_radius = -1;
 		m_color = color;
 		float halfSize = size * 0.5f;
 
@@ -147,6 +148,7 @@ namespace nam
 
 	void Mesh::BuildBox(XMFLOAT3 size, XMFLOAT4 color, XMFLOAT3 offset, XMFLOAT3 ypr)
 	{
+		m_radius = -1;
 		m_color = color;
 		XMFLOAT3 halfSize = { size.x * 0.5f, size.y * 0.5f, size.z * 0.5f };
 
@@ -235,6 +237,7 @@ namespace nam
 		if (circleStacks < 3)
 			return;
 
+		m_radius = -1;
 		m_color = color;
 
 		float halfDepth = height * 0.5f;
@@ -314,6 +317,9 @@ namespace nam
 	{
 		if (baseStacks < 3)
 			return;
+
+		m_radius = -1;
+		m_color = color;
 
 		Vector<Vertex> vertices;
 		Vector<u32> indices;
@@ -443,6 +449,7 @@ namespace nam
 	void Mesh::BuildIcoSphere(float radius, int subdivision, DirectX::XMFLOAT4 color, DirectX::XMFLOAT3 offset)
 	{
 		m_radius = radius;
+		m_color = color;
 
 		auto GetMidPoint = [&](u32 i0, u32 i1, Vector<Vertex>& vertices, UnMap<uint64_t, u32>& cache)
 			{
@@ -551,6 +558,7 @@ namespace nam
 		if (slices < 3)
 			return;
 
+		m_radius = -1;
 		m_color = color;
 
 		Vector<Vertex> vertices;
@@ -680,7 +688,9 @@ namespace nam
 
 	void Mesh::BuildPlane(DirectX::XMFLOAT2 size, DirectX::XMFLOAT4 color, bool doubleFaced, XMFLOAT3 offset, XMFLOAT3 ypr)
 	{
+		m_radius = -1;
 		m_color = color;
+
 		XMFLOAT2 halfSize = { size.x * 0.5f, size.y * 0.5f };
 
 		Vector<Vertex> vertices;
@@ -722,6 +732,9 @@ namespace nam
 
 	void Mesh::BuildFromVoxels(VoxelGrid& grid, DirectX::XMFLOAT4 color)
 	{
+		m_radius = -1;
+		m_color = color;
+
 		m_vertices.clear();
 		m_indices.clear();
 
@@ -772,6 +785,8 @@ namespace nam
 
 	void Mesh::AddCubeFace(const XMFLOAT3& center, float halfVoxel, CubeFace face, const XMFLOAT4& color)
 	{
+		m_radius = -1;
+
 		XMFLOAT3 corners[4];
 
 		switch (face)
@@ -919,6 +934,8 @@ namespace nam
 
 	void Mesh::AddTriangle(XMFLOAT3 p1, XMFLOAT3 p2, XMFLOAT3 p3, XMFLOAT4 color, bool doubleFaced)
 	{
+		m_radius = -1;
+
 		m_useTexture = false;
 
 		u16 offset = (u16)m_vertices.size();
@@ -943,6 +960,7 @@ namespace nam
 
 	void Mesh::LoadObj(const std::wstring path, XMFLOAT3 color)
 	{
+		m_radius = -1;
 		m_vertices.clear();
 		m_indices.clear();
 		m_color = { color.x, color.y, color.z, 1 };
@@ -959,6 +977,7 @@ namespace nam
 
 	void Mesh::LoadGlb(const std::wstring path)
 	{
+		m_radius = -1;
 		m_vertices.clear();
 		m_indices.clear();
 
@@ -1072,6 +1091,7 @@ namespace nam
 		XMVECTOR vRadiusVec = XMVectorSubtract(vMax, vCenter);
 		float radius = XMVectorGetX(XMVector3Length(vRadiusVec));
 
-		return radius;
+		//Margin
+		return radius * 1.5f;
 	}
 }

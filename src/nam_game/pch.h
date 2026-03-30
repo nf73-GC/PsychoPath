@@ -24,6 +24,7 @@ enum class TagTexture : size
 	_Floor,
 	_Mogwai,
 	_Wood,
+	_Inventory,
 	_SprintBar,
 	_BatteryCharge
 };
@@ -49,7 +50,8 @@ enum class TagObject : size
 
 enum class TagScene : size
 {
-	_Main
+	_Main,
+	_Inventory
 };
 
 //PlayerConditions

@@ -65,7 +65,7 @@ namespace nam
 
 		m_scaledDeltaTime = m_realDeltaTime * static_cast<float>(m_timeWarpScale);
 	
-		if (m_isFreezed)
+		if (m_isFrozen)
 			m_scaledDeltaTime = 0.f;
 
 		UpdateTimers();
@@ -88,12 +88,12 @@ namespace nam
 
 	void AppChrono::SetFreezeState(bool state)
 	{
-		m_isFreezed = state;
+		m_isFrozen = state;
 	}
 
 	void AppChrono::ToggleFreezeState()
 	{
-		m_isFreezed = !m_isFreezed;
+		m_isFrozen = !m_isFrozen;
 	}
 
 	int AppChrono::GetFPS()
@@ -102,6 +102,21 @@ namespace nam
 			return 0;
 
 		return static_cast<int>(1.f / m_realDeltaTime);
+	}
+
+	const float AppChrono::GetTimeWarpScale() const
+	{
+		return m_timeWarpScale;
+	}
+
+	const bool AppChrono::IsPaused() const
+	{
+		return m_isPaused;
+	}
+
+	const bool AppChrono::IsFrozen() const
+	{
+		return m_isFrozen;
 	}
 
 }

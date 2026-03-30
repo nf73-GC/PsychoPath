@@ -16,7 +16,7 @@ namespace nam
 
 		//Pause the scaled time and scaled dt only
 		//Allows to keep real time interactions and only pauses the simulation
-		bool m_isFreezed = false; 
+		bool m_isFrozen = false; 
 
 		LARGE_INTEGER m_currentTime = {};
 		LARGE_INTEGER m_prevTime = {};
@@ -51,5 +51,9 @@ namespace nam
 		void ToggleFreezeState();
 
 		int GetFPS();
+
+		const float GetTimeWarpScale() const;
+		const bool IsPaused() const;
+		const bool IsFrozen() const;
 	};
 }

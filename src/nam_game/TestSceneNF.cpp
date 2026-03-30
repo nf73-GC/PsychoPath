@@ -10,7 +10,8 @@
 
 void TestSceneNF::Init()
 {
-	//APP->SetAmbientLightColor({ 0.25, 0.25, 0.25 });
+	float intensity = 0.75f;
+	APP->SetAmbientLightColor({ intensity, intensity, intensity });
 
 	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
 	p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });*/
@@ -34,18 +35,39 @@ void TestSceneNF::Start()
 	mp_player = CreateGameObject<Player>();
 	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
 
+	mp_monster = CreateGameObject<Monster>();
+	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
+
 	GameObject* p_test = CreateGameObject<GameObject>();
 	{
+		p_test->m_name = "Dummy";
+
 		MeshRendererComponent meshComp;
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
 		p_mesh->LoadGlb(L"../../res/Assets/dummy.glb");
 		p_mesh->SetColor({ 1, 0.75f, 0.5, 1 });
+		p_mesh->MakeNoise(1, 1, 0.75f);
+
 		p_test->AddComponent(meshComp);
 
 		p_test->mp_transform->SetWorldPosition({ 1.5f, 0.15f, 0 });
 		p_test->mp_transform->SetWorldScale({ 0.25, 0.25, 0.25 });
 		p_test->mp_transform->SetWorldYPR({ -XM_PIDIV2, 0, 0 });
 		p_test->AddBoxCollider();
+	}
+
+	mp_noise = CreateGameObject<NoiseObject>();
+	{
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildIcoSphere(0.5f, 4, { 1, 0.75f, 0, 1 });
+		mp_noise->AddComponent(meshComp);
+	
+		mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
+		mp_noise->AddSphereCollider();
+		PhysicComponent pc;
+		pc.m_mass = 1.f;
+		mp_noise->AddComponent(pc);
 	}
 
 	//GameObject* p_floor = CreateGameObject<GameObject>();
@@ -100,7 +122,7 @@ void TestSceneNF::Update()
 
 	if (Input::IsKeyDown('R'))
 	{
-		mp_vase->SetActive(true);
+		mp_noise->SetActive(true);
 		//mp_monster->SetSeek(false);
 	}
 
@@ -121,6 +143,9 @@ void TestSceneNF::LoadTextures()
 	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+
+	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
+	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
 
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
 }

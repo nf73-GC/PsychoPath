@@ -70,6 +70,8 @@ namespace nam
 
 				float maxScale = max(max(sca.x, sca.y), sca.z);
 
+				auto obj = SCENE_MANAGER.GetScene(0)->GetGameObject(entity);
+
 				if (cc->IsVisibleInRadius(transform.GetWorldPosition(), p_mesh->GetBoundingSphereRadius() * maxScale) == false)
 					return;
 

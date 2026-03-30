@@ -24,7 +24,9 @@ enum class TagTexture : size
 	_Floor,
 	_Mogwai,
 	_Wood,
-	_Inventory
+	_Inventory,
+	_SprintBar,
+	_BatteryCharge
 };
 
 enum class TagCollision : size
@@ -54,20 +56,7 @@ enum class TagScene : size
 
 //PlayerConditions
 
-//---DEFINES---//
 
-//PLAYER
-#define PLAYER_SPEED 2.f
-#define PLAYER_SPRINT_SPEED PLAYER_SPEED * 2.f
-
-#define PLAYER_SPRINT_LIMIT 10.f
-#define PLAYER_SLIDE_DURATION 0.75f
-#define PLAYER_DURATION_BEFORE_SLIDE 2.5f
-
-//FLASHLIGHT
-#define MAX_INTENSITY 1.f
-#define MAX_BATTERY 120.f
-#define PAUSE_BATTERY_STROKING 5.f
 
 #include "FrameworkGame.h"
 

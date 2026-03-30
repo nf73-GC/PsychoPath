@@ -1,0 +1,20 @@
+#pragma once
+#include "UISprintBar.h"
+#include "constants.h"
+class UIBatteryCharge : public GameObject
+{
+private:
+	GameObject* mp_batteryChargeRect = nullptr;
+	GameObject* mp_batteryCharge = nullptr;
+	float m_percent = 90.f;
+	float m_basePosX = 0.f;
+
+public:
+	void OnInit() override;
+	void OnStart() override;
+	void OnUpdate() override;
+	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
+	void UpdateBatteryCharge(float currentCharge, float maxCharge);
+	void ResetUI();
+};
+

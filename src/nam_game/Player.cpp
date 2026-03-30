@@ -8,6 +8,7 @@ using namespace DirectX;
 
 void Player::OnInit()
 {
+	m_name = "Player";
 	SetTag((int)TagObject::_Player);
 	SetBehavior();
 
@@ -84,12 +85,8 @@ void Player::OnUpdate()
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
-	chrono.SetTimeWarp(1.f);
-	
-	HandleInputs();
 
-	//SceneManager& sm = App::Get()->GetSceneManager();
-	
+	HandleInputs();
 	CheckState(dt);
 
 	//Time Before Slide Again
@@ -148,6 +145,7 @@ void Player::CheckState(float dt)
 {
 	if (m_stateManager.IsActiveState(States::_IDLE) == true)
 	{
+		m_speed = PLAYER_SPEED * dt;
 	}
 	if (m_stateManager.IsActiveState(States::_WALK) == true)
 	{

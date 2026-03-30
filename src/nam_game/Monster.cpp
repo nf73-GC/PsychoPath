@@ -3,11 +3,10 @@
 
 void Monster::OnInit()
 {
+	m_name = "Monster";
 	SetBehavior();
 
 	mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 1, 1 });
-	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
 
 	float eyeHeight = m_height * 0.5f - 0.25f;
 
@@ -16,6 +15,11 @@ void Monster::OnInit()
 		mp_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, { (float)x * 0.15f, eyeHeight, 0.25f });
 		mp_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, eyeHeight, 0.3f });
 	}
+
+	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 1, 1 });
+	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
+
+
 
 	MeshRendererComponent meshComp;
 	meshComp.SetMeshInstance(mp_mesh);
@@ -29,7 +33,7 @@ void Monster::OnInit()
 	PhysicComponent pc;
 	pc.m_mass = 50;
 	pc.m_bounciness = 0.f;
-	pc.m_isKinematic = true;
+	pc.m_isKinematic = false;
 	AddComponent(pc);
 
 	m_afkTimer.Init(2.f);
@@ -41,7 +45,6 @@ void Monster::OnStart()
 
 void Monster::OnUpdate()
 {
-
 	GameObject* p_player = GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Player);
 
 	if (p_player == nullptr)
@@ -57,10 +60,7 @@ void Monster::OnUpdate()
 
 	float dt = CHRONO.GetScaledDeltaTime();
 
-	if (IsSeeingPlayer(m, p, p_player, 10.f))
-		SetSeek(true);
-
-	/*if (m_seek)
+	if (m_seek)
 	{
 		mp_transform->LookToWorld(lookDir);
 		mp_transform->MoveWorld(dt * 2.f, _Forward, { 1, 0, 1 });
@@ -74,7 +74,7 @@ void Monster::OnUpdate()
 		}
 		else
 			m_afkTimer.Update(dt);
-	}*/
+	}
 }
 
 void Monster::OnEnd()
@@ -116,9 +116,7 @@ bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float
 	float monsterPlayerDist = sqrtf(Maths::GetSquareDistance(m, p));
 
 	bool blocked = false;
-	Vector<GameObject*> objs = GetScene()->GetAllGameObjectsWithTag(
-		{ (int)TagObject::_Floor, (int)TagObject::_WallIsolate, (int)TagObject::_WallPaper }, true
-	);
+	Vector<GameObject*> objs = GetScene()->GetAllGameObjectsWithTag({ (int)TagObject::_Floor, (int)TagObject::_WallIsolate, (int)TagObject::_WallPaper }, true);
 
 	for (GameObject* obj : objs)
 	{

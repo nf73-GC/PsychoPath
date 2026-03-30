@@ -23,7 +23,7 @@ namespace nam
 		XMMATRIX world = XMLoadFloat4x4(&tc.GetWorldMatrix());
 		XMMATRIX view = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().m_view);
 		XMMATRIX proj = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().m_proj);
-		// Projection 3D -> 2D
+
 		XMVECTOR projected = XMVector3Project(worldPos, 0.0f, 0.0f,
 			APP->GetWindow().m_clientWidth, APP->GetWindow().m_clientHeight,
 			0.0f, 1.0f,
@@ -31,7 +31,7 @@ namespace nam
 			view,
 			XMMatrixIdentity()
 		);
-
+			
 		XMFLOAT3 screenPos;
 		XMStoreFloat3(&screenPos, projected);
 

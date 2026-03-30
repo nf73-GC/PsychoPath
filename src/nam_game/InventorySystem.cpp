@@ -6,8 +6,8 @@ void nam::InventorySystem::Update(Ecs& ecs)
 	CheckButtonInventory();
 	if (!m_isInInventory)
 		return;
-	else 
-		
+	else
+		;
 }
 
 void nam::InventorySystem::CheckButtonInventory()

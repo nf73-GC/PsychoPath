@@ -12,6 +12,6 @@ public:
 	void Start() override;
 	void Update() override;
 	void End() override;
-	void LoadTexture();
+	void LoadTextures();
 
 };

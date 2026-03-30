@@ -4,14 +4,11 @@
 
 void TestSceneTeddy::Init()
 {
-	LoadTexture();
-	mp_player = CreateGameObject<Player>();
-	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
+	APP->SetAmbientLightColor({ 1, 1, 1 });
 
-	mp_cam = CreateGameObject<Camera>();
-	{
-		mp_cam->SetTarget(mp_player);
-	}
+	LoadTextures();
+	mp_player = CreateGameObject<Player>();
+	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
 
 	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	p_mesh->BuildBox({ 5, 1, 5 }, { 1, 1, 1, 1 });
@@ -29,13 +26,9 @@ void TestSceneTeddy::Init()
 	mp_object->AddComponent(ObjectMeshComp);
 	mp_object->SetTag((int)TagObject::_WallPaper);
 
-	BoxColliderComponent objbc;
-	objbc.m_collisionTag = (int)TagCollision::_Decor;
+	mp_object->AddBoxCollider();
 
-	mp_object->AddComponent(objbc);
-
-
-	mp_object->mp_transform->SetWorldPosition({ 0,1,1 });
+	mp_object->mp_transform->SetWorldPosition({ 0,1,0 });
 	mp_object->AddComponent<InteractComponent>(InteractComponent());
 
 	GameObject* pFloor = CreateGameObject<GameObject>();
@@ -45,13 +38,15 @@ void TestSceneTeddy::Init()
 	MeshRendererComponent FloorMeshComp;
 	FloorMeshComp.SetMeshInstance(p_mesh);
 	pFloor->AddComponent(FloorMeshComp);
-	pFloor->SetTag((int)TagObject::_WallPaper);
+	pFloor->SetTag((int)TagObject::_Floor);
 
-	BoxColliderComponent floorbc;
-	floorbc.m_collisionTag = (int)TagCollision::_Decor;
+	pFloor->AddBoxCollider((int)TagCollision::_Decor);
 
-	pFloor->AddComponent(floorbc);
+	PhysicComponent floorPC;
+	floorPC.m_isKinematic = true;
+	floorPC.m_useGravity = false;
 
+	pFloor->AddComponent(floorPC);
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -69,9 +64,11 @@ void TestSceneTeddy::End()
 {
 }
 
-void TestSceneTeddy::LoadTexture()
+void TestSceneTeddy::LoadTextures()
 {
 	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+
+	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
 }

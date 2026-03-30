@@ -10,7 +10,7 @@ namespace nam
 		mp_text = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<GameObject>();
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 40.f,40.F }, 0.50f, { 1,1,1,1 });
+		t->SetDatas({ 40.f,40.F }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
 		t->SetText("E");
 		mp_text->AddComponent(textComp);
 	}

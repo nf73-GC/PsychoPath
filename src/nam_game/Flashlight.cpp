@@ -66,7 +66,7 @@ void Flashlight::OnUpdate()
 
 	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime()) * 100.f;
 
-	if (timeRemaining <= 90.f)
+	if (timeRemaining <= 50.f)
 	{
 		m_stateManager.ActivateState(StatesFlashlight::_STROKING);
 	}

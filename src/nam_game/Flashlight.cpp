@@ -67,8 +67,7 @@ void Flashlight::OnUpdate()
 	}
 
 	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime());
-
-	if (timeRemaining <= 0.9f && m_playerSwitch == false)
+	if (timeRemaining <= 0.3f && m_playerSwitch == false)
 	{
 		m_stateManager.ActivateState(StatesFlashlight::_STROKING);
 	}
@@ -169,7 +168,7 @@ void Flashlight::SwitchLight()
 		m_stateManager.ActivateState(StatesFlashlight::_ON);
 		m_stateManager.DesactivateState(StatesFlashlight::_OFF);
 		float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime());
-		if (timeRemaining <= 0.9f)
+		if (timeRemaining <= 0.3f)
 		{
 			m_playerSwitch = false;
 			m_stateManager.ActivateState(StatesFlashlight::_STROKING);

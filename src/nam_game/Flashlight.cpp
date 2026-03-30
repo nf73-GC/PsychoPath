@@ -1,10 +1,14 @@
 #include "pch.h"
 #include "Flashlight.h"
-
+#include "constants.h"
+#include "UIBatteryCharge.h"
 void Flashlight::OnInit()
 {
 	SetBehavior();
 
+	m_stateManager.Init({ StatesFlashlight::_ON, StatesFlashlight::_OFF, StatesFlashlight::_RELOAD, StatesFlashlight::_BATTERY_DOWN, StatesFlashlight::_STROKING});
+	m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
+	
 	mp_batteryLevelText = GetScene()->CreateGameObject<GameObject>();
 	{
 		TextRendererComponent textComp;
@@ -18,7 +22,7 @@ void Flashlight::OnInit()
 	}
 
 	m_batteryLevel.Init(MAX_BATTERY, true, true);
-	m_strokingTimer.Init(PAUSE_BATTERY_STROKING, false, true);
+	m_strokingTimer.Init(BATTERY_PAUSE_BETWEEN_STROKING, false, true);
 	m_desactivateTimer.Init(0.1f, false, true);
 	m_activateTimer.Init(0.1f, false, true);
 	m_replaceTimer.Init(3.f, false, true);
@@ -32,6 +36,9 @@ void Flashlight::OnInit()
 	pl->SetToSpotLight(m_maxIntensity, { 0.f, 1.f, 0.f }, 14.f, { 0, 0, 0 }
 	, cosf(6.f * DEGREE_TO_RADIAN), cosf(15.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
 	AddComponent(lc);
+
+	mp_batteryCharge = GetScene()->CreateGameObject<UIBatteryCharge>();
+
 }
 
 void Flashlight::OnStart()
@@ -48,10 +55,21 @@ void Flashlight::OnUpdate()
 	m_batteryLevel.Update(dt);
 	m_replaceTimer.Update(dt);
 	
-	StrokingLight(dt);
-	TurnOnLight(lc);
-	TurnOffLight(lc);
-	ReplaceBattery();
+	CheckStates(dt);
+	mp_batteryCharge->UpdateBatteryCharge(m_batteryLevel.GetProgress(), m_batteryLevel.GetTargetTime());
+
+	if (m_batteryLevel.IsTargetReached() == true)
+	{
+		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_BATTERY_DOWN);
+		m_batteryLevel.Pause();
+	}
+
+	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime()) * 100.f;
+
+	if (timeRemaining <= 30.f)
+	{
+		m_stateManager.ActivateState(StatesFlashlight::_STROKING);
+	}
 
 	//Debug Text
 	{
@@ -66,16 +84,41 @@ void Flashlight::OnCollision(u32 self, u32 other, const CollisionInfo& collision
 {
 }
 
+void Flashlight::CheckStates(float dt)
+{
+	LightComponent lc = GetComponent<LightComponent>();
+	if (m_stateManager.IsActiveState(StatesFlashlight::_ON) == true)
+	{
+		TurnOnLight(lc);
+	}
+	if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true)
+	{
+		TurnOffLight(lc);
+	}
+	if (m_stateManager.IsActiveState(StatesFlashlight::_RELOAD) == true)
+	{
+		ReplaceBattery();
+	}
+	if (m_stateManager.IsActiveState(StatesFlashlight::_STROKING) == true)
+	{
+		StrokingLight(dt);
+	}
+	if (m_stateManager.IsActiveState(StatesFlashlight::_BATTERY_DOWN) == true)
+	{
+		TurnOffLight(lc);
+	}
+}
+
 void Flashlight::ReplaceBattery()
 {
-	
 	if (m_replaceTimer.IsTargetReached() == true)
 	{
 		m_replaceTimer.ResetProgress();
 		m_replaceTimer.Pause();
 		m_batteryLevel.ResetProgress();
 		m_batteryLevel.Resume();
-		m_isActive = true;
+		m_stateManager.SetExclusiveActiveState(StatesFlashlight::_ON);
+		mp_batteryCharge->ResetUI();
 	}
 }
 
@@ -83,93 +126,86 @@ void Flashlight::StartReplaceTimer()
 {
 	m_replaceTimer.Resume();
 	m_batteryLevel.Pause();
-	m_isActive = false;
+	m_stateManager.ActivateState(StatesFlashlight::_OFF);
+	m_stateManager.ActivateState(StatesFlashlight::_RELOAD);
+	m_stateManager.DesactivateState(StatesFlashlight::_ON);
 }
 
 void Flashlight::TurnOnLight(LightComponent lc)
 {
-	if (m_isActive == true)
-	{
-		if (m_maxIntensity <= 0.f)
-			m_isActive = false;
-		lc.mp_light->m_intensity = m_maxIntensity;
-	}
-
+	m_batteryLevel.Resume();
+	lc.mp_light->m_intensity = m_maxIntensity;
 }
 
 void Flashlight::TurnOffLight(LightComponent lc)
 {
-	if (m_batteryLevel.IsTargetReached() == true)
-	{
-		m_batteryLevel.ResetProgress();
-		m_batteryLevel.Pause();
-		m_isActive = false;
-	}
-	if (m_isActive == false)
-	{
-		lc.mp_light->m_intensity = 0.f;
-	}
+	m_batteryLevel.Pause();
+	lc.mp_light->m_intensity = 0.f;
 }
 
 void Flashlight::SwitchLight()
 {
-	LightComponent lc = GetComponent<LightComponent>();
-	int val = m_isActive ? m_maxIntensity : 0.f;
-	lc.mp_light->m_intensity = val;
-	m_isActive = !m_isActive;
-	if (m_isActive == true)
-		m_batteryLevel.Resume();
-	else
-		m_batteryLevel.Pause();
+	if (m_stateManager.IsActiveState(StatesFlashlight::_BATTERY_DOWN) == true
+		|| m_stateManager.IsActiveState(StatesFlashlight::_RELOAD) == true)
+	{
+		return;
+	}
+
+	if (m_stateManager.IsActiveState(StatesFlashlight::_ON) == true)
+	{
+		m_stateManager.ActivateState(StatesFlashlight::_OFF);
+		m_stateManager.DesactivateState(StatesFlashlight::_ON);
+	}
+	else if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true && m_stateManager.IsActiveState(StatesFlashlight::_STROKING) == false)
+	{
+		m_stateManager.ActivateState(StatesFlashlight::_ON);
+		m_stateManager.DesactivateState(StatesFlashlight::_OFF);
+	}
 }
 
 void Flashlight::StrokingLight(float dt)
 {
-
-	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime()) * 100.f;
-
-	if (timeRemaining <= 75.f)
+	LightComponent lc = GetComponent<LightComponent>();
+	m_strokingTimer.Resume();
+	m_strokingTimer.Update(dt);
+	m_activateTimer.Update(dt);
+	m_desactivateTimer.Update(dt);
+	if (m_strokingTimer.IsTargetReached() == true)
 	{
-		m_strokingTimer.Resume();
-		m_strokingTimer.Update(dt);
-		m_activateTimer.Update(dt);
-		m_desactivateTimer.Update(dt);
-		if (m_strokingTimer.IsTargetReached() == true)
+		m_strokingTimer.ResetProgress();
+		m_desactivateTimer.ResetProgress();
+		m_activateTimer.ResetProgress();
+		m_desactivateTimer.Resume();
+		m_activateTimer.Pause();
+		m_countStroking = 0;
+	}
+	if (m_strokingTimer.IsTargetReached() == false)
+	{
+		if (m_desactivateTimer.IsTargetReached() == true)
 		{
-			m_strokingTimer.ResetProgress();
-			m_desactivateTimer.ResetProgress();
-			m_activateTimer.ResetProgress();
-			m_desactivateTimer.Resume();
-			m_activateTimer.Pause();
-			m_countStroking = 0;
-		}
-		if (m_strokingTimer.IsTargetReached() == false)
-		{
-			if (m_desactivateTimer.IsTargetReached() == true)
-			{
-				m_desactivateTimer.ResetProgress();
-				m_desactivateTimer.Pause();
-				m_activateTimer.Resume();
-				m_isActive = false;
-				m_countStroking++;
-			}
-			if (m_activateTimer.IsTargetReached() == true)
-			{
-				m_activateTimer.ResetProgress();
-				m_activateTimer.Pause();
-				m_desactivateTimer.Resume();
-				m_isActive = true;
-				m_countStroking++;
-			}
-		}
-		if (m_countStroking >= 4)
-		{
-			m_activateTimer.ResetProgress();
 			m_desactivateTimer.ResetProgress();
 			m_desactivateTimer.Pause();
-			m_activateTimer.Pause();
-
+			m_activateTimer.Resume();
+			m_stateManager.ActivateState(StatesFlashlight::_OFF);
+			m_stateManager.DesactivateState(StatesFlashlight::_ON);
+			m_countStroking++;
 		}
+		if (m_activateTimer.IsTargetReached() == true)
+		{	
+			m_activateTimer.ResetProgress();
+			m_activateTimer.Pause();
+			m_desactivateTimer.Resume();
+			m_stateManager.ActivateState(StatesFlashlight::_ON);
+			m_stateManager.DesactivateState(StatesFlashlight::_OFF);
+			m_countStroking++;
+		}
+	}
+	if (m_countStroking >= 4)
+	{
+		m_activateTimer.ResetProgress();
+		m_desactivateTimer.ResetProgress();
+		m_desactivateTimer.Pause();
+		m_activateTimer.Pause(); 
 	}
 }
 

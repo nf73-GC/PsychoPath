@@ -48,7 +48,7 @@ void PathFindingTestScene::Start()
 
 void PathFindingTestScene::Update()
 {
-	if (Input::IsKeyDown('R'))
+	if (Input::IsKeyDown('T'))
 	{
 		mp_monster->SetSeek(false);
 	}

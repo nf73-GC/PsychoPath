@@ -19,7 +19,7 @@ void TestScene::Init()
 	AudioManager::LoadMusic("Windfall", "../../res/Musics/Windfall.mp3");
 	AudioManager::LoadMusic("SkyHigh", "../../res/Musics/Skyhigh.mp3");
 
-	AudioManager::PlayMusic("Windfall", 0.2f, true, true);
+	//AudioManager::PlayMusic("Windfall", 0.2f, true, true);
 
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, {1, 1, 1});
@@ -114,7 +114,7 @@ void TestScene::Start()
 
 void TestScene::Update()
 {
-	if (Input::IsKeyDown('R'))
+	if (Input::IsKeyDown('T'))
 	{
 		mp_vase->SetActive(true);
 		mp_monster->SetSeek(false);
@@ -131,6 +131,8 @@ void TestScene::LoadTextures()
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
 	APP->LoadTexture(L"../../res/Assets/Harpy/harpy.dds", (int)TagTexture::_Mogwai, false);
+	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
+	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
 }
 
 void TestScene::CreateFloors()

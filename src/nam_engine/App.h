@@ -13,10 +13,11 @@
 #include <StatesManager.h>
 
 //Qol (Quality Of Life)
-#ifdef RENDER_MANAGER
+#ifdef	RENDER_MANAGER
 #define RENDER_ITEM_MANAGER RENDER_MANAGER->GetRenderItemManager()
 #define LIGHT_MANAGER RENDER_MANAGER->GetLightManager()
 #define MATERIAL_MANAGER RENDER_MANAGER->GetMaterialManager()
+#define WINDOW RENDER_MANAGER->GetWindow()
 #endif
 
 #define APP App::Get()

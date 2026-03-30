@@ -2,6 +2,7 @@
 #include "GameObject.h"
 
 class Flashlight;
+class UISprintBar;
 
 class Player : public GameObject
 {
@@ -15,6 +16,7 @@ public :
 		_CROUCH,
 		_SLIDE,
 		_CLIMB,
+		_HIDE,
 		_DEATH
 	};
 
@@ -23,6 +25,7 @@ private :
 	StatesManager m_stateManager;
 
 	Flashlight* mp_flashlight = nullptr;
+	UISprintBar* mp_sprintBar = nullptr;
 	GameObject* mp_ambientLight = nullptr;
 
 	bool m_isGrounded;
@@ -34,7 +37,6 @@ private :
 	Timer m_slideTimer;
 	Timer m_timeBeforeSlide;
 
-	GameObject* mp_textSprintLimit = nullptr;
 	GameObject* mp_textCanJump = nullptr;
 	GameObject* mp_textCanSlide = nullptr;
 
@@ -50,6 +52,7 @@ public:
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 	void HandleInputs();
 	void OnDestroy() override;
+	void CheckState(float dt);
 
 	void HandleCamera(GamePad* p_0);
 

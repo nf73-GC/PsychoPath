@@ -24,6 +24,7 @@ enum class TagTexture : size
 	_Floor,
 	_Mogwai,
 	_Wood,
+	_Inventory
 };
 
 enum class TagCollision : size
@@ -47,7 +48,8 @@ enum class TagObject : size
 
 enum class TagScene : size
 {
-	_Main
+	_Main,
+	_Inventory
 };
 
 //PlayerConditions

@@ -105,7 +105,6 @@ void Player::OnUpdate()
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
 
-	chrono.SetTimeWarp(1.f);
 	HandleInputs();
 
 	for (TransformComponent* child : mp_transform->GetChildren())

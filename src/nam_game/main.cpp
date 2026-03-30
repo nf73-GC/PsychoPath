@@ -6,6 +6,7 @@
 #include "TestScene.h"
 #include <PathFindingSystem.h>
 #include "InteractorSystem.h"
+#include "InventorySystem.h"
 
 #include "PathFindTestScene.h"
 
@@ -29,10 +30,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
 	ns->SetMonsterTag((int)TagObject::_Monster);
 
+
 	//ECS.AddSystem<PathFindingSystem>();
 
 	SCENE_MANAGER.CreateScene<TestSceneTeddy>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true);
+
+	InventorySystem* ivs = ECS.AddSystem<InventorySystem>();
+	ivs->InitMenuScene();
 
 	InteractorSystem* is = ECS.AddSystem<InteractorSystem>();
 	is->InitTextInteract();

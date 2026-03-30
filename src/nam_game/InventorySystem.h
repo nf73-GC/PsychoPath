@@ -9,7 +9,7 @@ namespace nam
 		bool m_isInInventory = false;
 
 	public:
-		void InitMenu();
+		void InitMenuScene();
 		void Update(Ecs& ecs) override;
 		void CheckButtonInventory();
 

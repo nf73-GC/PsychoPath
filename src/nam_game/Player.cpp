@@ -89,7 +89,6 @@ void Player::OnUpdate()
 	HandleInputs();
 
 	//SceneManager& sm = App::Get()->GetSceneManager();
-	
 	CheckState(dt);
 
 	//Time Before Slide Again

@@ -6,8 +6,8 @@ namespace nam
 
 	class InventorySystem : public ISystem
 	{ 
-		bool m_isInInventory = false ;
-		GameObject * m_UI
+		bool m_isInInventory = false;
+
 	public:
 		void InitMenu();
 		void Update(Ecs& ecs) override;

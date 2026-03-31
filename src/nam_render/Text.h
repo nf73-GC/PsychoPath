@@ -42,6 +42,8 @@ namespace nam
 		const DirectX::XMFLOAT2& GetCharacterSize() const;
 		const float& GetKerning() const;
 
+		XMFLOAT2 GetOffsetsToCenter() const;
+
 		void SetKerning(float kerning);
 		void SetCharacterSize(DirectX::XMFLOAT2 size);
 	};

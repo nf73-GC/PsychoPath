@@ -24,9 +24,10 @@ enum class TagTexture : size
 	_Floor,
 	_Mogwai,
 	_Wood,
+	_MenuBackground,
 	_Inventory,
 	_SprintBar,
-	_BatteryCharge
+	_BatteryCharge,
 };
 
 enum class TagCollision : size

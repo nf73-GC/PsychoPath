@@ -47,14 +47,14 @@ namespace nam
 
 			const Glyph& g = p_font->m_glyphs[c];
 
-			float px = penX + g.xOffset;
-			float py = penY + g.yOffset;
+			float px = (penX + g.xOffset) * m_characterSize.x;
+			float py = (penY + g.yOffset) * m_characterSize.y;
 
 			float x0 = px;
 			float y0 = py;
 
-			float x1 = px + g.width;
-			float y1 = py + g.height;
+			float x1 = px + g.width * m_characterSize.x;
+			float y1 = py + g.height * m_characterSize.y;
 
 			u32 indicesOffset = (u32)m_vertices.size();
 
@@ -94,6 +94,38 @@ namespace nam
 	const float& Text::GetKerning() const
 	{
 		return m_kerning;
+	}
+
+	XMFLOAT2 Text::GetOffsetsToCenter() const
+	{
+		if (m_vertices.size() == 0)
+			return {0, 0};
+
+		XMFLOAT3 minBounds = {};
+		XMFLOAT3 maxBounds = {};
+
+		XMFLOAT3 pos0 = m_vertices[0].m_pos;
+		maxBounds.x = pos0.x;
+		maxBounds.y = pos0.y;
+		minBounds.x = pos0.x;
+		minBounds.y = pos0.y;
+
+		for (size_t i = 1; i < m_vertices.size(); i++)
+		{
+			XMFLOAT3 pos = m_vertices[i].m_pos;
+
+			if (pos.x > maxBounds.x)
+				maxBounds.x = pos.x;
+			if (pos.y > maxBounds.y)
+				maxBounds.y = pos.y;
+
+			if (pos.x < minBounds.x)
+				minBounds.x = pos.x;
+			if (pos.y < minBounds.y)
+				minBounds.y = pos.y;
+		}
+
+		return XMFLOAT2((minBounds.x + maxBounds.x) * 0.5f, (minBounds.x + maxBounds.y) * 0.5f);
 	}
 
 	void Text::SetKerning(float kerning)

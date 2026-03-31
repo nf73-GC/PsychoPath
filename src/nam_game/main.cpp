@@ -24,6 +24,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	p_sun->SetToDirectionalLight(1.f, { 1, -1, 0 }, { 1, 1, 1 });*/
 
 	FontManager::LoadFnt("Sen", "../../res/Font Sheets/sen.fnt");
+	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
 
 	ColliderSystem* cs = ECS.AddSystem<ColliderSystem>();
 	cs->AddRestriction((int)TagCollision::_Decor, (int)TagCollision::_Decor);

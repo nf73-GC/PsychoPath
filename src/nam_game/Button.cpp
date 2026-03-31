@@ -36,19 +36,34 @@ void Button::OnUpdate()
 	XMFLOAT3 newPos = { m_startPos.x * ratio.x, m_startPos.y * ratio.y, 0.f };
 	XMFLOAT2 newScale = { m_size.x * ratio.x, m_size.y * ratio.y };
 
-	mp_sprite->BuildRect(newScale, { 1, 1, 1, 1 }, true);
+	mp_sprite->BuildRect(newScale, m_color, true);
 	mp_transform->SetWorldPosition(newPos);
+
+	if (mp_textGO == nullptr)
+		return;
+
+	if (mp_textGO->HasComponent<TextRendererComponent>() == false)
+		return;
+
+	Text* p_text = mp_textGO->GetComponent<TextRendererComponent>().mp_text;
+	p_text->SetCharacterSize({ ratio.x * m_textScale.x, ratio.y * m_textScale.y });
+
+	XMFLOAT2 offsetsText = p_text->GetOffsetsToCenter();
+	newPos.x -= offsetsText.x;
+	newPos.y -= offsetsText.y;
+	mp_textGO->mp_transform->SetWorldPosition(newPos);
 }
 
 void Button::OnDestroy()
 {
 }
 
-void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, size textureIdle, size texturePressed, std::function<void()> onClick)
+void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, size textureIdle, size texturePressed, std::function<void()> onClick)
 {
 	if (HasComponent<SpriteRendererComponent>())
 		return;
 
+	m_color = color;
 	m_startPos = pos;
 	m_size = dimensions;
 	m_textureIdle = textureIdle;
@@ -57,8 +72,9 @@ void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, size textureIdle, 
 
 	SpriteRendererComponent spriteComp;
 	mp_sprite = spriteComp.CreateSpriteInstance();
-	mp_sprite->BuildRect({ dimensions.x, dimensions.y }, { 1, 1, 1, 1 });
+	mp_sprite->BuildRect({ dimensions.x, dimensions.y }, m_color);
 	mp_sprite->SetToDynamic(4, 6);
+	mp_sprite->SetDrawLayer(1);
 	mp_sprite->SetTexture(m_textureIdle);
 	AddComponent(spriteComp);
 
@@ -69,10 +85,30 @@ void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, size textureIdle, 
 	AddComponent(buttonComp);
 }
 
+void Button::AddText(std::string txt, XMFLOAT2 scale, XMFLOAT4 color)
+{
+	if (mp_textGO != nullptr)
+		return;
+
+	m_textScale = scale;
+
+	mp_textGO = GetScene()->CreateGameObject<GameObject>();
+	{
+		TextRendererComponent textComp;
+		Text* p_text = textComp.CreateTextInstance();
+		p_text->SetDatas({ 1.f, 1.f }, color, (int)TagTexture::_FontSen, "Sen");
+		p_text->SetText(txt);
+		p_text->SetDrawLayer(0);
+		p_text->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		mp_textGO->AddComponent(textComp);
+	}
+}
+
 void Button::SetColor(DirectX::XMFLOAT4 color)
 {
 	if (mp_sprite == nullptr)
 		return;
 
-	mp_sprite->SetColor(color);
+	m_color = color;
+	mp_sprite->SetColor(m_color);
 }

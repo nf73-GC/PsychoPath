@@ -5,8 +5,6 @@ class Button;
 
 class MenuScene : public nam::Scene
 {
-
-
 public:
 	void Init() override;
 
@@ -14,5 +12,8 @@ public:
 	void Update() override;
 
 	void End() override;
+
+private:
+	void LoadTextures();
 };
 

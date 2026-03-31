@@ -22,6 +22,8 @@ namespace nam
 		wc.lpszMenuName = 0;
 		wc.lpszClassName = L"MainWnd";
 
+		long dwStyle = (WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX);
+
 		if (!RegisterClass(&wc))
 		{
 			MessageBox(0, L"RegisterClass Failed.", 0, 0);
@@ -30,12 +32,12 @@ namespace nam
 
 		// Compute window rectangle dimensions based on requested client area dimensions.
 		RECT rect = { 0, 0, m_clientWidth, m_clientHeight };
-		AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, false);
+		AdjustWindowRect(&rect, dwStyle, false);
 
 		int width = rect.right - rect.left;
 		int height = rect.bottom - rect.top;
 
-		m_hwnd = CreateWindow(L"MainWnd", m_name.c_str(), WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, width, height, 0, 0, m_hInstance, 0);
+		m_hwnd = CreateWindow(L"MainWnd", m_name.c_str(), dwStyle, CW_USEDEFAULT, CW_USEDEFAULT, width, height, 0, 0, m_hInstance, 0);
 
 		if (!m_hwnd)
 		{

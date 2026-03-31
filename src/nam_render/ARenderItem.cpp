@@ -98,9 +98,13 @@ namespace nam
 
 		m_dirty = true;
 	}
-	void ARenderItem::SetTexture(size textureTag)
+	void ARenderItem::SetTexture(int textureTag)
 	{
-		m_useTexture = true;
+		if (textureTag < 0)
+			m_useTexture = false;
+		else
+			m_useTexture = true;
+
 		m_textureTag = textureTag;
 	}
 	const int ARenderItem::IsUsingTexture() const

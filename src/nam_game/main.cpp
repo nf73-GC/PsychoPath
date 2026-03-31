@@ -12,6 +12,7 @@
 
 #include "TestSceneNF.h"
 #include "TestSceneTeddy.h"
+#include "MenuScene.h"
 
 using namespace nam;
 
@@ -33,7 +34,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 
 	//ECS.AddSystem<PathFindingSystem>();
 
-	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
+	SCENE_MANAGER.CreateScene<MenuScene>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true);
 
 	InventorySystem* ivs = ECS.AddSystem<InventorySystem>();

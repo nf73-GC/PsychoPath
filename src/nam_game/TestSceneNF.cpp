@@ -76,24 +76,23 @@ void TestSceneNF::Start()
 	//	mp_noise->AddComponent(pc);
 	//}
 
-	GameObject* object = CreateGameObject<GameObject>();
+	GameObject* p_o = CreateGameObject<GameObject>();
 	{
-		MeshRendererComponent ObjectMeshComp;
-		Mesh* p_objectMesh = ObjectMeshComp.CreateMeshInstance();
-		p_objectMesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
-		p_objectMesh->SetTexture((int)TagTexture::_Floor);
-		p_objectMesh->SetToDynamic(100, 300);
-		object->AddComponent(ObjectMeshComp);
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Floor);
+		p_mesh->SetToDynamic(100, 300);
+		p_o->AddComponent(meshComp);
 
-		object->SetTag((int)TagObject::_WallPaper);
+		p_o->SetTag((int)TagObject::_WallPaper);
 
-		object->AddBoxCollider();
+		p_o->AddBoxCollider();
 
-		object->mp_transform->SetWorldPosition({ 3,1,0 });
+		p_o->mp_transform->SetWorldPosition({ 3,1,0 });
 		InteractComponent ic;
 		ic.InitInteract(InteractionType::count);
-		object->AddComponent(ic);
-
+		p_o->AddComponent(ic);
 	}
 
 	GameObject* p_floor = CreateGameObject<GameObject>();

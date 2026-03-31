@@ -44,7 +44,8 @@ enum class TagObject : size
 
 	_NoiseEmitter,
 	_Monster,
-
+	
+	_Button,
 	_Box,
 };
 

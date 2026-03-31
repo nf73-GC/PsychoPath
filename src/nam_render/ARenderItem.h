@@ -81,7 +81,7 @@ namespace nam
         void BindBuffers();
 
         void SetColor(DirectX::XMFLOAT4 color);
-        void SetTexture(size textureTag);
+        void SetTexture(int textureTag);
         const int IsUsingTexture() const;
         const UINT GetTextureTag() const;
 

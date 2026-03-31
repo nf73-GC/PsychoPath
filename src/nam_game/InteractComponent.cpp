@@ -11,13 +11,10 @@ namespace nam
 
 	void InteractComponent::ActivateInteraction(u32 id)
 	{
-
 		switch (m_interaction)
 		{
 		case InteractionType::Inventory:
-		{
-			m_isPlayerInteract = true;
-		}
+			m_inventoryInteraction = true;
 			break;
 
 		default:

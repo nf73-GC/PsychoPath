@@ -298,7 +298,7 @@ void Player::HandleInputs()
 	{
 		mp_flashlight->SwitchLight();
 	}
-	if (Input::IsKeyDown('R') || p_0->IsButtonDown(KeyButton::X) && m_batteryCount >= 1)
+	if (Input::IsKeyDown('R') && m_batteryCount >= 1 || p_0->IsButtonDown(KeyButton::X) && m_batteryCount >= 1)
 	{
 		DecreaseBatteryCount();
 		mp_flashlight->StartReplaceTimer();

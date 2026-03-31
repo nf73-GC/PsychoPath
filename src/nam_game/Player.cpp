@@ -14,7 +14,7 @@ void Player::OnInit()
 
 	MeshRendererComponent meshComp;
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
-	m_size = { 1.f, 1.f, 1.f };
+	m_size = { 0.5f, 1.f, 0.5f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
 	p_mesh->SetVisibilty(false);
 
@@ -54,7 +54,7 @@ void Player::OnInit()
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 32.f,32.f }, { 1,1,1,1 });
+		t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 });
 		std::string txt = "Can Jump : ";
 		t->SetText(txt);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
@@ -66,7 +66,7 @@ void Player::OnInit()
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 32.f,32.f }, { 1.f,1,1,1 });
+		t->SetDatas({ 1.f, 1.f }, { 1.f,1,1,1 });
 		std::string txt = "Can Slide : ";
 		t->SetText(txt);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);

@@ -30,5 +30,8 @@ public:
 	void AddText(std::string txt, XMFLOAT2 scale, XMFLOAT4 color);
 
 	void SetColor(DirectX::XMFLOAT4 color);
+
+private:
+	XMFLOAT4 SaturateColor(float scale);
 };
 

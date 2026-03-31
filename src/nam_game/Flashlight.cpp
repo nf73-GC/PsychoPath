@@ -13,7 +13,7 @@ void Flashlight::OnInit()
 	{
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 32.f,32.f }, { 1,1,1,1 });
+		t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 });
 		std::string txt = "Battery Level : ";
 		t->SetText(txt);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);

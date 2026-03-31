@@ -52,6 +52,7 @@ enum class TagObject : size
 
 enum class TagScene : size
 {
+	_MainMenu,
 	_Main,
 	_Inventory
 };

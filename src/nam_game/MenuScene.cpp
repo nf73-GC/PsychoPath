@@ -16,7 +16,10 @@ void MenuScene::Init()
 	XMFLOAT4 color = { 0.2f, 0.2f, 0.f, alphaButton };
 	Button* play = CreateGameObject<Button>();
 	{
-		play->SetProperties({ pos.x, pos.y * 1.f }, { 200, 100 }, color, -1, -1, [&]() {Print("Yo la team :3"); });
+		play->SetProperties({ pos.x, pos.y * 1.f }, { 200, 100 }, color, -1, -1,
+			[&]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+					SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true); });
+
 		play->AddText("Jouer", txtScale, { 1, 1, 1, alphaTxt });
 	}
 

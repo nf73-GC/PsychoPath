@@ -5,7 +5,7 @@ class InventoryScene : public Scene
 {
 	GameObject* mp_menu;
 	Vector <GameObject*> m_objectList;
-	XMFLOAT2 m_windowSize;
+	
 
 public:
 
@@ -14,7 +14,7 @@ public:
 	void Update() override;
 	void End() override;
 	void LoadTextures();
-	void UpdateWindowScreen();
+	void AddItems(GameObject * g);
 
 };
 

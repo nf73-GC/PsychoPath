@@ -60,7 +60,13 @@ namespace nam
 					{
 						SetPositiontoInteract(t);
 						if (Input::IsKeyDown('E'))
+						{
 							c.ActivateInteraction(e);
+
+							if (c.OnTrigger != nullptr)
+								c.OnTrigger();
+						}
+	
 					}
 
 

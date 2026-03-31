@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 
 namespace nam 
 {
@@ -7,15 +8,18 @@ namespace nam
 		Inventory,
 		count,
 	};
+
 	struct InteractComponent
 	{
-
 		InteractionType m_interaction;
 
 		bool m_isPlayerInteract = false;
 		
 		void InitInteract(InteractionType interaction);
 		void ActivateInteraction(u32 id);
+		
+		//[mettre l'instance pointeur de l'objet](){ //TODO };
+		std::function<void()> OnTrigger = nullptr;
 
 		//void GoToInventory()
 	};

@@ -8,6 +8,8 @@
 #include "Chunk.h"
 #include "Room.h"
 
+#include "InteractComponent.h"
+
 void TestSceneNF::Init()
 {
 	float intensity = 0.f;
@@ -55,23 +57,43 @@ void TestSceneNF::Start()
 		p_test->AddBoxCollider();
 	}
 
-	mp_noise = CreateGameObject<NoiseObject>();
+	//mp_noise = CreateGameObject<NoiseObject>();
+	//{
+	//	MeshRendererComponent meshComp;
+	//	Mesh* p_mesh = meshComp.CreateMeshInstance();
+	//	p_mesh->BuildIcoSphere(0.25f, 5, { 1, 0.75f, 0, 1 });
+	//	mp_noise->AddComponent(meshComp);
+	//
+	//	mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
+	//	mp_noise->AddSphereCollider();
+
+	//	mp_noise->SetNoiseComponent("Oof", 1.f, 100.f);
+
+	//	PhysicComponent pc;
+	//	pc.m_mass = 1.;
+	//	pc.m_bounciness = 0.f;
+	//	//pc.AddImpulse({ Rng::Float(0, 10), Rng::Float(0, 10) , Rng::Float(0, 10) });
+	//	mp_noise->AddComponent(pc);
+	//}
+
+	GameObject* object = CreateGameObject<GameObject>();
 	{
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildIcoSphere(0.25f, 5, { 1, 0.75f, 0, 1 });
-		mp_noise->AddComponent(meshComp);
-	
-		mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
-		mp_noise->AddSphereCollider();
+		MeshRendererComponent ObjectMeshComp;
+		Mesh* p_objectMesh = ObjectMeshComp.CreateMeshInstance();
+		p_objectMesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
+		p_objectMesh->SetTexture((int)TagTexture::_Floor);
+		p_objectMesh->SetToDynamic(100, 300);
+		object->AddComponent(ObjectMeshComp);
 
-		mp_noise->SetNoiseComponent("Oof", 1.f, 100.f);
+		object->SetTag((int)TagObject::_WallPaper);
 
-		PhysicComponent pc;
-		pc.m_mass = 1.;
-		pc.m_bounciness = 0.f;
-		//pc.AddImpulse({ Rng::Float(0, 10), Rng::Float(0, 10) , Rng::Float(0, 10) });
-		mp_noise->AddComponent(pc);
+		object->AddBoxCollider();
+
+		object->mp_transform->SetWorldPosition({ 3,1,0 });
+		InteractComponent ic;
+		ic.InitInteract(InteractionType::count);
+		object->AddComponent(ic);
+
 	}
 
 	GameObject* p_floor = CreateGameObject<GameObject>();
@@ -98,8 +120,8 @@ void TestSceneNF::Start()
 	}
 
 	Door* p_door = CreateGameObject<Door>();
-	p_door->SetProperties({ 1, 2, 0.1f }, true, true, XM_PIDIV2, 1.f);
-	p_door->mp_transform->SetWorldPosition({ 2, 1, 0 });
+	p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f);
+	p_door->mp_transform->SetWorldPosition({ 1, 1, 0 });
 	p_door->mp_transform->SetWorldYPR({ XM_PIDIV2, 0, 0 });
 
 	//GameObject* p_text2 = CreateGameObject<GameObject>();

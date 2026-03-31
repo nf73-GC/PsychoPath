@@ -14,7 +14,6 @@ void TestSceneTeddy::Init()
 	p_mesh->BuildBox({ 5, 1, 5 }, { 1, 1, 1, 1 });
 	p_mesh->SetTexture((int)TagTexture::_Floor);
 
-
 	Mesh* p_objectMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	p_objectMesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);

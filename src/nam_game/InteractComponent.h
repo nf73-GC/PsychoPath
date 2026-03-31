@@ -6,7 +6,8 @@ namespace nam
 	{
 		Inventory,
 		count,
-		Locker
+		Locker,
+		Battery
 	};
 	struct InteractComponent
 	{

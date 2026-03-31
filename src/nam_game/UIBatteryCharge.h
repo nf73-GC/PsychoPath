@@ -10,6 +10,9 @@ private:
 	float m_percent = 100.f;
 	float m_basePosX = 0.f;
 
+	GameObject* mp_batteryCountText = nullptr;
+	int m_batteryCount = 0;
+
 public:
 	void OnInit() override;
 	void OnStart() override;

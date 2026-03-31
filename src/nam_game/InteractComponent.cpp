@@ -29,6 +29,15 @@ namespace nam
 			m_isPlayerInteract = true;
 			break;
 		}
+		case InteractionType::Battery:
+		{
+			std::cout << "INTERACTION : <BATTERY>" << std::endl;
+			SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(id)->SetActive(false);
+			Player* player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
+			m_isPlayerInteract = true;
+			player->IncreaseBatteryCount();
+			break;
+		}
 			
 
 		default:

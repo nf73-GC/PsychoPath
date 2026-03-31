@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "TestSceneLilian.h"
 #include "InteractComponent.h"
+#include "Locker.h"
+#include "Battery.h"
 
 void TestSceneLilian::Init()
 {
@@ -20,19 +22,23 @@ void TestSceneLilian::Init()
 	p_objectMesh->BuildBox({ 0.5f, 1, 0.5f }, { 1, 1, 1, 1 });
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);
 
-	mp_object = CreateGameObject<GameObject>();
-
-	MeshRendererComponent ObjectMeshComp;
-	ObjectMeshComp.SetMeshInstance(p_objectMesh);
-	mp_object->AddComponent(ObjectMeshComp);
-	mp_object->SetTag((int)TagObject::_WallPaper);
-
-	mp_object->AddBoxCollider();
-
-	mp_object->mp_transform->SetWorldPosition({ 0,1,0 });
-	InteractComponent ic;
-	ic.InitInteract(InteractionType::Locker);
-	mp_object->AddComponent(ic);
+	//Locker
+	mp_locker = CreateGameObject<Locker>();
+	{
+		MeshRendererComponent ObjectMeshComp;
+		ObjectMeshComp.SetMeshInstance(p_objectMesh);
+		mp_locker->AddComponent(ObjectMeshComp);
+		mp_locker->mp_transform->SetWorldPosition({ 10,1,10 });
+	}
+	
+	//Battery
+	mp_battery = CreateGameObject<Battery>();
+	{
+		MeshRendererComponent ObjectMeshComp;
+		ObjectMeshComp.SetMeshInstance(p_objectMesh);
+		mp_battery->AddComponent(ObjectMeshComp);
+		mp_battery->mp_transform->SetWorldPosition({ 0,1,0 });
+	}
 
 	GameObject* pFloor = CreateGameObject<GameObject>();
 	pFloor->mp_transform->SetWorldScale({ 5,1,5 });
@@ -72,7 +78,8 @@ void TestSceneLilian::LoadTextures()
 	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
-
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
+	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
+	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
 }
 

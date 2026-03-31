@@ -245,8 +245,7 @@ void Player::HandleInputs()
 			SwitchHideState();
 		}
 		return;
-	}
-		
+	}	
 
 	//-----WALK-----//
 	if (m_stateManager.IsActiveState(States::_CLIMB) == false)
@@ -299,8 +298,9 @@ void Player::HandleInputs()
 	{
 		mp_flashlight->SwitchLight();
 	}
-	if (Input::IsKeyDown('R') || p_0->IsButtonDown(KeyButton::X))
+	if (Input::IsKeyDown('R') || p_0->IsButtonDown(KeyButton::X) && m_batteryCount >= 1)
 	{
+		DecreaseBatteryCount();
 		mp_flashlight->StartReplaceTimer();
 	}
 }
@@ -430,6 +430,24 @@ void Player::StandUp()
 	XMFLOAT3 scale = { 1.f, 2.f, 1.f };
 	mp_transform->SetWorldScale(m_size);
 }
+
+int Player::GetBatteryCount()
+{
+	return m_batteryCount;
+}
+
+void Player::IncreaseBatteryCount()
+{
+	m_batteryCount++;
+}
+
+void Player::DecreaseBatteryCount()
+{
+	m_batteryCount--;
+	if (m_batteryCount <= 0)
+		m_batteryCount = 0;
+}
+
 
 void Player::UpdateChilds()
 {

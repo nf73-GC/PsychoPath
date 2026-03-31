@@ -23,9 +23,21 @@ void UIBatteryCharge::OnInit()
 		spriteComp.CreateSpriteInstance();
 		spriteComp.mp_sprite->BuildRect({ 100,50 }, { 1.f,1.f,1.f,1.f });
 		mp_batteryCharge->AddComponent(spriteComp);
-		mp_batteryCharge->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.065f, WINDOW->m_clientHeight * 0.825f, 0 });
+		mp_batteryCharge->mp_transform->SetWorldPosition({ m_basePosX, WINDOW->m_clientHeight * 0.825f, 0 });
 	}
+	m_batteryCount = 0;
 
+	mp_batteryCountText = GetScene()->CreateGameObject<GameObject>();
+	{
+		TextRendererComponent textComp;
+		Text* t = textComp.CreateTextInstance();
+		t->SetDatas({ 32.f,32.f }, { 1.f,1.f,1.f,1.f });
+		std::string txt = std::to_string(m_batteryCount);
+		t->SetText(txt);
+		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		mp_batteryCountText->AddComponent(textComp);
+		mp_batteryCountText->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.065f, WINDOW->m_clientHeight * 0.75f, 0 });
+	}
 	
 }
 
@@ -33,6 +45,7 @@ void UIBatteryCharge::OnStart()
 {
 	mp_batteryChargeRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.075f, WINDOW->m_clientHeight * 0.825f, 0 });
 	mp_batteryCharge->mp_transform->SetWorldPosition({ m_basePosX, WINDOW->m_clientHeight * 0.825f, 0 });
+	mp_batteryCountText->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.06f, WINDOW->m_clientHeight * 0.75f, 0 });
 }
 
 void UIBatteryCharge::OnUpdate()
@@ -44,6 +57,14 @@ void UIBatteryCharge::OnUpdate()
 		
 	}
 	mp_batteryChargeRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.07f, WINDOW->m_clientHeight * 0.825f, 0 });
+
+	Player* player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
+	m_batteryCount = player->GetBatteryCount();
+
+	Text* t = mp_batteryCountText->GetComponent<TextRendererComponent>().mp_text;
+	std::string txt = std::to_string(m_batteryCount);
+	t->SetText(txt);
+	mp_batteryCountText->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.06f, WINDOW->m_clientHeight * 0.75f, 0 });
 }
 
 void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)

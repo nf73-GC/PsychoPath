@@ -48,6 +48,7 @@ enum class TagObject : size
 	_Box,
 
 	_Locker,
+	_Battery
 };
 
 enum class TagScene : size

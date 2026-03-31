@@ -45,6 +45,8 @@ private :
 	bool m_freeCam = false;
 	DirectX::XMFLOAT3 m_camYPR = {};
 
+	int m_batteryCount = 0;
+
 public:
 	void OnInit() override;
 	void OnStart() override;
@@ -64,6 +66,10 @@ public:
 	void Jump(float _impulse);
 	void Crouch();
 	void StandUp();
+	
+	int GetBatteryCount();
+	void IncreaseBatteryCount();
+	void DecreaseBatteryCount();
 
 private:
 	void UpdateChilds();

@@ -5,6 +5,7 @@ class UIobject;
 
 class InventoryScene : public Scene
 {
+	float inventoryPosition = 0;
 	Vector <UIobject*> m_objectList;
 	UnMap<std::string, u8> m_ObjectStack;
 

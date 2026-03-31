@@ -76,6 +76,7 @@ void UIobject::CreateText(std::string name)
 	Text* t = textComp.CreateTextInstance();
 	t->SetDatas({ 40.f,40.F }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
 	t->SetText(name);
+	m_name = name;
 	AddComponent(textComp);
 }
 

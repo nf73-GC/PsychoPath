@@ -27,7 +27,23 @@ void InventoryScene::Start()
 
 void InventoryScene::Update()
 {
+	int j = 1;
+	for (int i = inventoryPosition; i < inventoryPosition + 5; i++)
+	{
+		if (m_objectList.size() <= inventoryPosition)
+			continue;
+		XMFLOAT2 scale = {};
+		scale.x = 0.10;
+		scale.y = 0.10 * j;
+		m_objectList[i]->SetPosScale(scale);
 
+		for (auto& [name, number] : m_ObjectStack)
+		{
+
+		}
+		j++;
+	}
+	
 }
 
 void InventoryScene::End()
@@ -49,8 +65,8 @@ void InventoryScene::AddItems(std::string t)
 	{
 		m_ObjectStack[t] = 1;
 		UIobject* inventoryText = CreateGameObject<UIobject>();
-		inventoryText->SetPosScale({ 0.20f,0.30f });
 		inventoryText->CreateText(t);
 		inventoryText->SetTextLayer(1);
+		m_objectList.push_back(inventoryText);
 	}
 }

@@ -71,6 +71,11 @@ namespace nam
 		// animations for each bone based on the current animation clip, and 
 		// generates the final transforms which are ultimately set to the effect
 		// for processing in the vertex shader.
+		void ResizeTransformsVector()
+		{
+			m_finalTransforms.resize(mp_meshAnimData->BoneCount());
+		}
+
 		void UpdateAnimation(float dt)
 		{
 			m_timePos += dt;

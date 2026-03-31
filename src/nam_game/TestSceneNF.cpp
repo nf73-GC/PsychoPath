@@ -10,7 +10,7 @@
 
 void TestSceneNF::Init()
 {
-	float intensity = 0.75f;
+	float intensity = 0.f;
 	APP->SetAmbientLightColor({ intensity, intensity, intensity });
 
 	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
@@ -46,7 +46,7 @@ void TestSceneNF::Start()
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
 		p_mesh->LoadGlb(L"../../res/Assets/Dummy/dummy.glb");
 		p_mesh->SetColor({ 1, 0.75f, 0.5f, 1 });
-
+		p_mesh->SetToDynamic(65'335, 3 * 65'335);
 		p_test->AddComponent(meshComp);
 
 		p_test->mp_transform->SetWorldPosition({ 1.5f, 0.25f, 0 });

@@ -14,6 +14,8 @@
 
 #include "ParticleManager.h"
 
+#include "AnimationData.h"
+
 namespace nam
 {
 	RenderManager* RenderManager::msp_instance = nullptr;
@@ -637,6 +639,28 @@ namespace nam
 			ARenderItem* p_mesh = meshesToDraw[i];
 			p_mesh->BindBuffers();
 
+			CBUfferSkinning skinBuffer = {};
+
+			//if (MeshAnimationModel* p_anim = p_mesh->GetAnimModel())
+			//{
+			//	p_anim->m_clipName = "Salute";
+			//	p_anim->UpdateAnimation(CHRONO.GetScaledDeltaTime());
+
+			//	Vector<DirectX::XMFLOAT4X4>& finalTransforms = p_anim->m_finalTransforms;
+
+			//	for (size_t i = 0; i < finalTransforms.size(); ++i) {
+			//	/*	skinBuffer.m_boneTransforms[i] = finalTransforms[i];*/
+			//		DirectX::XMStoreFloat4x4(&skinBuffer.m_boneTransforms[i], DirectX::XMMatrixIdentity());
+			//	}
+			//	// Remplir les os restants avec l'identité
+			//	for (size_t i = finalTransforms.size(); i < 256; ++i) {
+			//		DirectX::XMStoreFloat4x4(&skinBuffer.m_boneTransforms[i], DirectX::XMMatrixIdentity());
+			//	}
+			//}
+		
+			m_cbuffers.mp_skinningCB->CopyData(0, skinBuffer);
+			p_commandList->SetGraphicsRootConstantBufferView(4, m_cbuffers.GetGPUVirtualAdressOf(CBufferType::_Skinning));
+
 			UINT indicesCount = static_cast<UINT>(p_mesh->m_indices.size());
 			UINT64 cbvOffset = i * alignValue; // aligned
 			UINT64 matOffset = p_mesh->GetMaterialTag() * alignValue;
@@ -649,7 +673,7 @@ namespace nam
 				m_descHeapsWrap.m_cbvSrvUavDescriptorSize
 			);
 
-			p_commandList->SetGraphicsRootDescriptorTable(4, handleTextureIndex);
+			p_commandList->SetGraphicsRootDescriptorTable(5, handleTextureIndex);
 			p_commandList->SetGraphicsRootConstantBufferView(3, m_cbuffers.GetGPUVirtualAdressOf(CBufferType::_Material) + matOffset);
 			p_commandList->SetGraphicsRootConstantBufferView(0, m_cbuffers.GetGPUVirtualAdressOf(CBufferType::_Obj3D) + cbvOffset);
 			p_commandList->DrawIndexedInstanced(indicesCount, 1, 0, 0, 0);

@@ -77,6 +77,11 @@ namespace nam
 
 				CBufferObj3D objConstants;
 
+				if (p_mesh->GetAnimModel() == nullptr)
+					objConstants.m_isSkinned = false;
+				else
+					objConstants.m_isSkinned = true;
+
 				objConstants.m_world = transform.GetWorldMatrixTranspose();
 				objConstants.m_invWorld = transform.GetInverseWorldMatrixTranspose();
 				objConstants.m_hasTexture = p_mesh->IsUsingTexture();

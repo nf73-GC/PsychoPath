@@ -100,9 +100,19 @@ namespace nam
 		size uvOffset = doc["bufferViews"][uvAccessor["bufferView"].get<int>()]["byteOffset"]
 			+ uvAccessor.value("byteOffset", 0);
 
+		auto& jointsAccessor = doc["accessors"][3];
+		size jointsOffset = doc["bufferViews"][jointsAccessor["bufferView"].get<int>()]["byteOffset"]
+			+ jointsAccessor.value("byteOffset", 0);
+
+		auto& weightsAccessor = doc["accessors"][4];
+		size weightOffset = doc["bufferViews"][weightsAccessor["bufferView"].get<int>()]["byteOffset"]
+			+ weightsAccessor.value("byteOffset", 0);
+
 		const float* pos = (float*)(bin.data() + posOffset);
 		const float* normal = (float*)(bin.data() + normOffset);
 		const float* uv = (float*)(bin.data() + uvOffset);
+		const u16* joints = (u16*)(bin.data() + jointsOffset);
+		const float* weights = (float*)(bin.data() + weightOffset);
 
 		for (size i = 0; i < posAccessor["count"]; i++)
 		{
@@ -126,13 +136,24 @@ namespace nam
 				uv[i * 2 + 1]
 			);
 
-			p_target->m_vertices.push_back({ p, {1, 1, 1, 1}, t, n });
+			XMINT4 j
+			(
+				joints[i * 4 + 0],
+				joints[i * 4 + 1],
+				joints[i * 4 + 2],
+				joints[i * 4 + 3]
+			);
+
+			XMFLOAT4 w
+			(
+				weights[i * 4 + 0],
+				weights[i * 4 + 1],
+				weights[i * 4 + 2],
+				weights[i * 4 + 3]
+			);
+
+			p_target->m_vertices.push_back(Vertex{ p, {1, 1, 1, 1}, t, n, j, w});
 		}
-
-
-		auto& jointsAccessor = doc["accessors"][3];
-		auto& weightsAccessor = doc["accessors"][4];
-
 	}
 
 	void GlbParser::HandleAnimations(nlohmann::json& doc, std::vector<u8> bin, Mesh* p_target)
@@ -333,7 +354,6 @@ namespace nam
 		std::vector<DirectX::XMFLOAT4X4> boneOffsets(invBindCount);
 		for (int i = 0; i < invBindCount; ++i)
 		{
-			// Les matrices sont stockées en colonne-major dans glTF
 			DirectX::XMFLOAT4X4 mat;
 			memcpy(&mat, invBindData + i * 16, sizeof(float) * 16);
 			boneOffsets[i] = mat;
@@ -342,6 +362,8 @@ namespace nam
 		p_animData->Set(boneHierarchy, boneOffsets, animationsMap);
 
 		p_final->mp_meshAnimData = p_animData;
+		p_final->ResizeTransformsVector();
+
 		p_target->SetAnimData(p_final);
 	}
 }

@@ -125,13 +125,14 @@ namespace nam
 
 	void MeshAnimationData::GetFinalTransforms(const std::string& clipName, float timePos, std::vector<DirectX::XMFLOAT4X4>& finalTransforms) const
 	{
-		UINT numBones = m_boneOffsets.size();
 
+		UINT numBones = m_boneOffsets.size();
 		std::vector<XMFLOAT4X4> toParentTransforms(numBones);
 
 		// Interpolate all the bones of this clip at the given time instance.
 		auto clip = m_animations.find(clipName);
 		clip->second.Interpolate(timePos, toParentTransforms);
+
 
 		//
 		// Traverse the hierarchy and transform all the bones to the root space.

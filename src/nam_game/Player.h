@@ -56,6 +56,9 @@ public:
 
 	void HandleCamera(GamePad* p_0);
 
+	//States
+	void SwitchHideState();
+
 	//Move
 	void Move(float speed);
 	void Jump(float _impulse);

@@ -56,10 +56,6 @@ enum class TagScene : size
 	_Inventory
 };
 
-//PlayerConditions
-
-
-
 #include "FrameworkGame.h"
 
 #endif  

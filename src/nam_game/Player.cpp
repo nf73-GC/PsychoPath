@@ -238,6 +238,16 @@ void Player::HandleInputs()
 	GamePad* p_0 = Input::GetGamePad(0);
 	HandleCamera(p_0);
 
+	if (m_stateManager.IsActiveState(States::_HIDE) == true)
+	{
+		if (Input::IsKeyDown('E'))
+		{
+			SwitchHideState();
+		}
+		return;
+	}
+		
+
 	//-----WALK-----//
 	if (m_stateManager.IsActiveState(States::_CLIMB) == false)
 	{
@@ -342,6 +352,17 @@ void Player::HandleCamera(GamePad* p_0)
 	}
 	else
 		Input::ShowMouse();
+}
+
+void Player::SwitchHideState()
+{
+	if (m_stateManager.IsActiveState(States::_HIDE) == false)
+	{
+		m_stateManager.SetExclusiveActiveState(States::_HIDE);
+		return;
+	}
+		
+	m_stateManager.DesactivateState(States::_HIDE);
 }
 
 void Player::Move(float speed)

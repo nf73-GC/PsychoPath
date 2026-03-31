@@ -1,0 +1,78 @@
+#include "pch.h"
+#include "TestSceneLilian.h"
+#include "InteractComponent.h"
+
+void TestSceneLilian::Init()
+{
+	APP->SetAmbientLightColor({ 1, 1, 1 });
+
+	LoadTextures();
+	mp_player = CreateGameObject<Player>();
+	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
+	mp_player->SetTag((int)TagObject::_Player);
+
+	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	p_mesh->BuildBox({ 5, 1, 5 }, { 1, 1, 1, 1 });
+	p_mesh->SetTexture((int)TagTexture::_Floor);
+
+
+	Mesh* p_objectMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	p_objectMesh->BuildBox({ 0.5f, 1, 0.5f }, { 1, 1, 1, 1 });
+	p_objectMesh->SetTexture((int)TagTexture::_Floor);
+
+	mp_object = CreateGameObject<GameObject>();
+
+	MeshRendererComponent ObjectMeshComp;
+	ObjectMeshComp.SetMeshInstance(p_objectMesh);
+	mp_object->AddComponent(ObjectMeshComp);
+	mp_object->SetTag((int)TagObject::_WallPaper);
+
+	mp_object->AddBoxCollider();
+
+	mp_object->mp_transform->SetWorldPosition({ 0,1,0 });
+	InteractComponent ic;
+	ic.InitInteract(InteractionType::Locker);
+	mp_object->AddComponent(ic);
+
+	GameObject* pFloor = CreateGameObject<GameObject>();
+	pFloor->mp_transform->SetWorldScale({ 5,1,5 });
+	pFloor->mp_transform->SetWorldPosition({ 0,0,0 });
+
+	MeshRendererComponent FloorMeshComp;
+	FloorMeshComp.SetMeshInstance(p_mesh);
+	pFloor->AddComponent(FloorMeshComp);
+	pFloor->SetTag((int)TagObject::_Floor);
+
+	pFloor->AddBoxCollider((int)TagCollision::_Decor);
+
+	PhysicComponent floorPC;
+	floorPC.m_isKinematic = true;
+	floorPC.m_useGravity = false;
+
+	pFloor->AddComponent(floorPC);
+
+	StartGameObjects();
+	SetActiveAllGameObjects(true);
+}
+
+void TestSceneLilian::Start()
+{
+}
+
+void TestSceneLilian::Update()
+{
+}
+
+void TestSceneLilian::End()
+{
+}
+
+void TestSceneLilian::LoadTextures()
+{
+	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
+	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
+	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+
+	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
+}
+

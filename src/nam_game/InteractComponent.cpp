@@ -22,6 +22,10 @@ namespace nam
 		case InteractionType::Locker:
 		{
 			std::cout << "INTERACTION : <LOCKER>" << std::endl;
+			XMFLOAT3 lockerPos = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(id)->mp_transform->GetWorldPosition();
+			Player* player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
+			player->SwitchHideState();
+			player->mp_transform->SetWorldPosition(lockerPos);
 			m_isPlayerInteract = true;
 			break;
 		}

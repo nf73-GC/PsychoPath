@@ -225,4 +225,9 @@ void Flashlight::StrokingLight(float dt)
 	}
 }
 
+void Flashlight::SetFlashLightOff()
+{
+	m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
+}
+
 

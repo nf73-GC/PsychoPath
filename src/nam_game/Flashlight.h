@@ -43,5 +43,6 @@ public :
 	void TurnOffLight(LightComponent lc);
 	void SwitchLight();
 	void StrokingLight(float dt);
+	void SetFlashLightOff();
 };
 

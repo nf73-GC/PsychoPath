@@ -244,6 +244,7 @@ void Player::HandleInputs()
 		{
 			SwitchHideState();
 		}
+		mp_flashlight->SetFlashLightOff();
 		return;
 	}	
 

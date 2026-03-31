@@ -28,11 +28,6 @@ void TestSceneNF::Init()
 
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
-}
-
-void TestSceneNF::Start()
-{
-	AudioManager::PlayMusic("SkyHigh", 0.15f, true, true);
 
 	mp_player = CreateGameObject<Player>();
 	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
@@ -137,6 +132,12 @@ void TestSceneNF::Start()
 	//}
 
 	CreateTestChunks();
+
+}
+
+void TestSceneNF::Start()
+{
+	AudioManager::PlayMusic("SkyHigh", 0.15f, true, true);
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);

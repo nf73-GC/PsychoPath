@@ -10,10 +10,10 @@ void MenuScene::Init()
 	XMFLOAT2 pos = { APP->GetWindow().m_startWidth * 0.5f, APP->GetWindow().m_startHeight * 0.5f };
 	XMFLOAT2 txtScale = { 1.5f, 1.5f };
 
-	float alphaButton = 0.5f;
+	float alphaButton = 0.15f;
 	float alphaTxt = 0.75f;
 
-	XMFLOAT4 color = { 0.2f, 0.2f, 0.f, alphaButton };
+	XMFLOAT4 color = { 0.7f, 0.8f, 1.f, alphaButton };
 	Button* play = CreateGameObject<Button>();
 	{
 		play->SetProperties({ pos.x, pos.y * 1.f }, { 200, 100 }, color, -1, -1,
@@ -39,7 +39,7 @@ void MenuScene::Init()
 	{
 		SpriteRendererComponent spriteComp;
 		Sprite* p_sprite = spriteComp.CreateSpriteInstance();
-		p_sprite->BuildRect({ pos.x * 2.f, pos.y * 2.f }, { 0.25f, 0.25f, 0.f, 1.f });
+		p_sprite->BuildRect({ pos.x * 2.f, pos.y * 2.f }, { 0.8f, 0.9f, 1.f, 0.5f });
 		p_sprite->SetTexture((int)TagTexture::_MenuBackground);
 		p_sprite->SetDrawLayer(2);
 		p_bg->AddComponent(spriteComp);

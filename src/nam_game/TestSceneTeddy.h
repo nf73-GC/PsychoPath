@@ -5,7 +5,6 @@ class TestSceneTeddy : public Scene
 {
 	Player* mp_player = nullptr;
 	Camera* mp_cam = nullptr;
-	GameObject* mp_object = nullptr;
 public:
 	void Init() override;
 

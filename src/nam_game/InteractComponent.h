@@ -1,16 +1,22 @@
 #pragma once
+
 namespace nam 
 {
+	enum class InteractionType
+	{
+		Inventory,
+		count,
+	};
 	struct InteractComponent
 	{
 
-		GameObject* mp_text;
+		InteractionType m_interaction;
 
-		bool m_isRayCastDetect = false;
 		bool m_isPlayerInteract = false;
 		
-		void InitInteract();
-		void ActivateInteractVisual();
+		void InitInteract(InteractionType interaction);
+		void ActivateInteraction(u32 id);
+
 		//void GoToInventory()
 	};
 }

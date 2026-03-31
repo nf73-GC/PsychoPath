@@ -19,17 +19,19 @@ void TestSceneTeddy::Init()
 	p_objectMesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);
 
-	mp_object = CreateGameObject<GameObject>();
+	GameObject* object = CreateGameObject<GameObject>();
 
 	MeshRendererComponent ObjectMeshComp;
 	ObjectMeshComp.SetMeshInstance(p_objectMesh);
-	mp_object->AddComponent(ObjectMeshComp);
-	mp_object->SetTag((int)TagObject::_WallPaper);
+	object->AddComponent(ObjectMeshComp);
+	object->SetTag((int)TagObject::_WallPaper);
 
-	mp_object->AddBoxCollider();
+	object->AddBoxCollider();
 
-	mp_object->mp_transform->SetWorldPosition({ 0,1,0 });
-	mp_object->AddComponent<InteractComponent>(InteractComponent());
+	object->mp_transform->SetWorldPosition({ 0,1,0 });
+	InteractComponent ic; 
+	ic.InitInteract(InteractionType::Inventory);
+	object->AddComponent(ic);
 
 	GameObject* pFloor = CreateGameObject<GameObject>();
 	pFloor->mp_transform->SetWorldScale({ 5,1,5 });

@@ -42,7 +42,10 @@ namespace nam
 	}
 
 	void InteractorSystem::Update(Ecs& ecs)
-	{
+	{	
+		if (CHRONO.IsFrozen())
+			return;
+
 		m_objectDetected = false;
 		mp_text->SetActive(false);
 
@@ -54,7 +57,12 @@ namespace nam
 
 					m_objectDetected = (IsInTheDetectionCone(e, t));
 					if (m_objectDetected)
+					{
 						SetPositiontoInteract(t);
+						if (Input::IsKeyDown('E'))
+							c.ActivateInteraction(e);
+					}
+
 
 			}
 		);
@@ -104,9 +112,10 @@ namespace nam
 		if (!box.Intersects(XMLoadFloat3(&pPos), dirV, hitDist) && hitDist < monsterPlayerDist)
 			return false;
 
-		if ( hitDist <= 1.f)
-			return true ;
+		if (hitDist > 1.f)
+			return false ;
 
+		return true;
 
 	}
 }

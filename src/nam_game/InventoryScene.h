@@ -1,11 +1,12 @@
 #pragma once
 #include <Scene.h>
 
+class UIobject;
+
 class InventoryScene : public Scene
 {
-	GameObject* mp_menu;
-	Vector <GameObject*> m_objectList;
-	
+	Vector <UIobject*> m_objectList;
+	UnMap<std::string, u8> m_ObjectStack;
 
 public:
 
@@ -14,7 +15,7 @@ public:
 	void Update() override;
 	void End() override;
 	void LoadTextures();
-	void AddItems(GameObject * g);
+	void AddItems(std::string t);
 
 };
 

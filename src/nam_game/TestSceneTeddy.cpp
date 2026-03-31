@@ -25,7 +25,7 @@ void TestSceneTeddy::Init()
 	ObjectMeshComp.SetMeshInstance(p_objectMesh);
 	object->AddComponent(ObjectMeshComp);
 	object->SetTag((int)TagObject::_WallPaper);
-
+	object->m_name = "cube";
 	object->AddBoxCollider();
 
 	object->mp_transform->SetWorldPosition({ 0,1,0 });

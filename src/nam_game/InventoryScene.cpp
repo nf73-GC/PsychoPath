@@ -1,22 +1,24 @@
 #include "pch.h"
 #include "InventoryScene.h"
+#include "UIobject.h"
 
 void InventoryScene::Init()
 {
 	LoadTextures();
 
-	mp_menu = CreateGameObject<GameObject>();
-	SpriteRendererComponent spriteComp;
+	UIobject* menu = CreateGameObject<UIobject>();
+	menu->SetSizeScale({ 1.f,1.f });
+	menu->SetPosScale({ 0.5f,0.5f });
+	menu->CreateSprite(TagTexture::_Inventory);
+	menu->SetSpriteLayer(2);
 
-	Sprite* s = spriteComp.CreateSpriteInstance();
-	s->SetTexture((int)TagTexture::_Inventory);
-	m_windowSize = { (float)APP->GetWindow().m_clientWidth ,(float)APP->GetWindow().m_clientHeight };
+	UIobject* inventoryText = CreateGameObject<UIobject>();
+	inventoryText->SetPosScale({ 0.50f,0.10f });
+	inventoryText->CreateText("Inventory");
+	inventoryText->SetTextLayer(1);
 
-	s->BuildRect({ m_windowSize.x* 0.75f,m_windowSize.y * 0.75f }, XMFLOAT4{ 1,1,1,1 });
-	s->SetToDynamic(4, 6);
-	mp_menu->AddComponent(spriteComp);
-	mp_menu->mp_transform->SetWorldPosition({ m_windowSize.x *0.5f ,m_windowSize.y * 0.5f,0 });
-
+	StartGameObjects();
+	SetActiveAllGameObjects(true);
 }
 
 void InventoryScene::Start()
@@ -25,7 +27,7 @@ void InventoryScene::Start()
 
 void InventoryScene::Update()
 {
-	UpdateWindowScreen();
+
 }
 
 void InventoryScene::End()
@@ -37,12 +39,18 @@ void InventoryScene::LoadTextures()
 	APP->LoadTexture(L"../../res/Textures/UI/inventoryUI.dds", (int)TagTexture::_Inventory, false);
 }
 
-void InventoryScene::UpdateWindowScreen()
+void InventoryScene::AddItems(std::string t)
 {
-;
-}
-
-void InventoryScene::AddItems(GameObject* g)
-{
-
+	if (m_ObjectStack.contains(t))
+	{
+		m_ObjectStack[t] += 1;
+	}
+	else
+	{
+		m_ObjectStack[t] = 1;
+		UIobject* inventoryText = CreateGameObject<UIobject>();
+		inventoryText->SetPosScale({ 0.20f,0.30f });
+		inventoryText->CreateText(t);
+		inventoryText->SetTextLayer(1);
+	}
 }

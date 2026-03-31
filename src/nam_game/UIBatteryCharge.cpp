@@ -15,6 +15,7 @@ void UIBatteryCharge::OnInit()
 		spriteComp.mp_sprite->SetTexture((int)TagTexture::_BatteryCharge);
 		mp_batteryChargeRect->AddComponent(spriteComp);
 		mp_batteryChargeRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.075f, WINDOW->m_clientHeight * 0.825f, 0 });
+		spriteComp.mp_sprite->SetDrawLayer(5);
 	}
 
 	mp_batteryCharge = GetScene()->CreateGameObject<GameObject>();
@@ -24,6 +25,7 @@ void UIBatteryCharge::OnInit()
 		spriteComp.mp_sprite->BuildRect({ 100,50 }, { 1.f,1.f,1.f,1.f });
 		mp_batteryCharge->AddComponent(spriteComp);
 		mp_batteryCharge->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.065f, WINDOW->m_clientHeight * 0.825f, 0 });
+		spriteComp.mp_sprite->SetDrawLayer(5);
 	}
 
 	

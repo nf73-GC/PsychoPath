@@ -1,7 +1,7 @@
 #pragma once
 #include "GameObject.h"
 
-class InventoryText : public GameObject
+class UIobject : public GameObject
 {
 	XMFLOAT2 m_windowSize;
 	XMFLOAT2 m_sizeScale;
@@ -13,6 +13,10 @@ public:
 	void OnUpdate() override;
 	void SetSizeScale(XMFLOAT2 scale);
 	void SetPosScale(XMFLOAT2 scale);
-
+	void SetPosScaleWithValue(XMFLOAT2 scale);
+	void SetSpriteLayer(int layer);
+	void SetTextLayer(int layer);
+	void CreateSprite(TagTexture tag);
+	void CreateText(std::string name);
 };
 

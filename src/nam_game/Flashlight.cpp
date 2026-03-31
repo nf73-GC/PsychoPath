@@ -77,6 +77,7 @@ void Flashlight::OnUpdate()
 		std::string tlevel = std::to_string(m_batteryLevel.GetProgress());
 		std::string txt = "Battery Level : " + tlevel;
 		t->SetText(txt);
+		t->SetDrawLayer(5);
 	}
 }
 

@@ -13,6 +13,7 @@
 #include "TestSceneNF.h"
 #include "TestSceneTeddy.h"
 #include "MenuScene.h"
+#include "GameOverScene.h"
 
 using namespace nam;
 
@@ -32,14 +33,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
 	ns->SetMonsterTag((int)TagObject::_Monster);
 
-
 	//ECS.AddSystem<PathFindingSystem>();
 
 	SCENE_MANAGER.CreateScene<MenuScene>((int)TagScene::_MainMenu);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, true);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
 
 	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, false);
+
+	SCENE_MANAGER.CreateScene<GameOverScene>((int)TagScene::_GameOver);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_GameOver, true);
 
 	InventorySystem* ivs = ECS.AddSystem<InventorySystem>();
 	ivs->InitMenuScene();

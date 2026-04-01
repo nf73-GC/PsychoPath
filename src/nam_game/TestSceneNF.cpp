@@ -52,24 +52,24 @@ void TestSceneNF::Init()
 		p_test->AddBoxCollider();
 	}
 
-	//mp_noise = CreateGameObject<NoiseObject>();
-	//{
-	//	MeshRendererComponent meshComp;
-	//	Mesh* p_mesh = meshComp.CreateMeshInstance();
-	//	p_mesh->BuildIcoSphere(0.25f, 5, { 1, 0.75f, 0, 1 });
-	//	mp_noise->AddComponent(meshComp);
-	//
-	//	mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
-	//	mp_noise->AddSphereCollider();
+	mp_noise = CreateGameObject<NoiseObject>();
+	{
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildIcoSphere(0.25f, 5, { 1, 0.75f, 0, 1 });
+		mp_noise->AddComponent(meshComp);
+	
+		mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
+		mp_noise->AddSphereCollider();
 
-	//	mp_noise->SetNoiseComponent("Oof", 1.f, 100.f);
+		mp_noise->SetNoiseComponent("Oof", 1.f, 100.f);
 
-	//	PhysicComponent pc;
-	//	pc.m_mass = 1.;
-	//	pc.m_bounciness = 0.f;
-	//	//pc.AddImpulse({ Rng::Float(0, 10), Rng::Float(0, 10) , Rng::Float(0, 10) });
-	//	mp_noise->AddComponent(pc);
-	//}
+		PhysicComponent pc;
+		pc.m_mass = 1.;
+		pc.m_bounciness = 0.f;
+		//pc.AddImpulse({ Rng::Float(0, 10), Rng::Float(0, 10) , Rng::Float(0, 10) });
+		mp_noise->AddComponent(pc);
+	}
 
 	GameObject* p_o = CreateGameObject<GameObject>();
 	{
@@ -152,7 +152,7 @@ void TestSceneNF::Update()
 
 	if (Input::IsKeyDown('R'))
 	{
-		mp_noise->SetActive(true);
+		mp_noise->SetActive(false);
 		mp_monster->SetSeek(false);
 	}
 

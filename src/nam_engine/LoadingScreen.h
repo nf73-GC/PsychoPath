@@ -12,7 +12,7 @@ namespace nam
 
 		Timer m_waitingTimer = {};
 		Timer m_fadingTimer = {};
-		float m_fadingSpeed = 1.f;
+		float m_fadingSpeed = 0.25f;
 
 	public:
 		void OnInit() override;

@@ -70,10 +70,7 @@ namespace nam
 							if (c.OnTrigger != nullptr)
 								c.OnTrigger();
 						}
-	
 					}
-
-
 			}
 		);
 	}

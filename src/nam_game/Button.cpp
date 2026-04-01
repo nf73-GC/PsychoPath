@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Button.h"
 
+#include <Sprite.h>
 #include <SpriteRendererComponent.h>
 #include <ButtonComponent.h>
 
@@ -58,7 +59,7 @@ void Button::OnDestroy()
 {
 }
 
-void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, size textureIdle, size texturePressed, std::function<void()> onClick)
+void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, int textureIdle, int texturePressed, std::function<void()> onClick)
 {
 	if (HasComponent<SpriteRendererComponent>())
 		return;

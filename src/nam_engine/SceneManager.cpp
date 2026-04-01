@@ -18,6 +18,9 @@ namespace nam
 	{
 		for (auto& [tag, scene] : m_scenes)
 		{
+			if (scene->IsActive() == false)
+				continue;
+
 			scene->Update();
 			scene->HandleDestroy();
 		}

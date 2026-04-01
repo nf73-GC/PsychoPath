@@ -502,6 +502,34 @@ void Player::DownClimbLeftSide()
 	appCamera->mp_transform->SetWorldRotation(rotation);
 }
 
+void Player::ClimbRightSide()
+{
+	m_stateManager.SetExclusiveActiveState(States::_CLIMB);
+	GetComponent<PhysicComponent>().m_useGravity = false;
+	mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x + 0.25f
+		, mp_transform->GetWorldPosition().y + 0.5f, mp_transform->GetWorldPosition().z });
+	App* app = App::Get();
+	GameObject* appCamera = app->GetCamera();
+	XMVECTOR vectRotation = XMQuaternionRotationAxis(XMVectorSet(0, 1, 0, 0), -XM_PIDIV6);
+	XMFLOAT4 rotation;
+	XMStoreFloat4(&rotation, vectRotation);
+	appCamera->mp_transform->SetWorldRotation(rotation);
+}
+
+void Player::DownClimbRightSide()
+{
+	m_stateManager.DesactivateState(States::_CLIMB);
+	GetComponent<PhysicComponent>().m_useGravity = true;
+	mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x + 0.25f
+		, mp_transform->GetWorldPosition().y, mp_transform->GetWorldPosition().z });
+	App* app = App::Get();
+	GameObject* appCamera = app->GetCamera();
+	XMVECTOR vectRotation = XMQuaternionRotationAxis(XMVectorSet(0, 1, 0, 0), XM_PIDIV6);
+	XMFLOAT4 rotation;
+	XMStoreFloat4(&rotation, vectRotation);
+	appCamera->mp_transform->SetWorldRotation(rotation);
+}
+
 
 
 int Player::GetBatteryCount()

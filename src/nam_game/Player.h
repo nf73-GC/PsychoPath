@@ -67,6 +67,8 @@ public:
 	void StandUp();
 	void ClimbLeftSide();
 	void DownClimbLeftSide();
+	void ClimbRightSide();
+	void DownClimbRightSide();
 	
 	int GetBatteryCount();
 	void IncreaseBatteryCount();

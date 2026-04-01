@@ -26,10 +26,10 @@ void ClimbingObject::OnStart()
 
 void ClimbingObject::OnUpdate()
 {
-	mp_triggerStart->mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x - 1.5f
+	mp_triggerStart->mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x + 1.5f
 		,mp_transform->GetWorldPosition().y - 0.5f,mp_transform->GetWorldPosition().z });
 
-	mp_triggerFinish->mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x + 1.5f
+	mp_triggerFinish->mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x - 1.5f
 		,mp_transform->GetWorldPosition().y - 0.5f,mp_transform->GetWorldPosition().z });
 }
 

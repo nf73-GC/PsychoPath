@@ -6,7 +6,7 @@ void InventoryScene::Init()
 {
 	LoadTextures();
 
-	UIobject* menu = CreateGameObject<UIobject>();
+	UIObject* menu = CreateGameObject<UIObject>();
 	menu->SetSizeScale({ 1.f,1.f });
 	menu->SetPosScale({ 0.5f,0.5f });
 	menu->CreateSprite(TagTexture::_Inventory);

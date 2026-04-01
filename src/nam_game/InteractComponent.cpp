@@ -21,21 +21,22 @@ namespace nam
 		}
 		case InteractionType::Locker:
 		{
-			std::cout << "INTERACTION : <LOCKER>" << std::endl;
+			m_isPlayerInteract = true;
 			XMFLOAT3 lockerPos = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(id)->mp_transform->GetWorldPosition();
 			Player* player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
 			player->SwitchHideState();
 			player->mp_transform->SetWorldPosition(lockerPos);
-			m_isPlayerInteract = true;
+			Flashlight* flashlight = (Flashlight*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Flashlight);
+			flashlight->SetFlashLightOff();
 			break;
 		}
 		case InteractionType::Battery:
 		{
-			std::cout << "INTERACTION : <BATTERY>" << std::endl;
+			m_isPlayerInteract = true;
 			SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(id)->SetActive(false);
 			Player* player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
-			m_isPlayerInteract = true;
 			player->IncreaseBatteryCount();
+		
 			break;
 		}
 			

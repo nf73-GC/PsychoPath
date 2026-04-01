@@ -37,6 +37,7 @@ enum class TagCollision : size
 enum class TagObject : size
 {
 	_Player,
+	_Flashlight,
 	_Camera,
 	_Floor,
 	_WallPaper,
@@ -48,7 +49,9 @@ enum class TagObject : size
 	_Box,
 
 	_Locker,
-	_Battery
+	_Battery,
+
+	_Trigger_Start_Climb
 };
 
 enum class TagScene : size

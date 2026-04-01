@@ -2,6 +2,7 @@
 #include <Scene.h>
 
 class Battery;
+class ClimbingObject;
 
 class TestSceneLilian : public Scene
 {
@@ -9,6 +10,7 @@ class TestSceneLilian : public Scene
 	Camera* mp_cam = nullptr;
 	Locker* mp_locker = nullptr;
 	Battery* mp_battery = nullptr;
+	ClimbingObject* mp_climbingObject = nullptr;
 public:
 	void Init() override;
 	void Start() override;

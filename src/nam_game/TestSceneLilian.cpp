@@ -3,6 +3,7 @@
 #include "InteractComponent.h"
 #include "Locker.h"
 #include "Battery.h"
+#include "ClimbingObject.h"
 
 void TestSceneLilian::Init()
 {
@@ -17,7 +18,6 @@ void TestSceneLilian::Init()
 	p_mesh->BuildBox({ 5, 1, 5 }, { 1, 1, 1, 1 });
 	p_mesh->SetTexture((int)TagTexture::_Floor);
 
-
 	Mesh* p_objectMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	p_objectMesh->BuildBox({ 0.5f, 1, 0.5f }, { 1, 1, 1, 1 });
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);
@@ -28,7 +28,7 @@ void TestSceneLilian::Init()
 		MeshRendererComponent ObjectMeshComp;
 		ObjectMeshComp.SetMeshInstance(p_objectMesh);
 		mp_locker->AddComponent(ObjectMeshComp);
-		mp_locker->mp_transform->SetWorldPosition({ 10,1,10 });
+		mp_locker->mp_transform->SetWorldPosition({1, 1, 10});
 	}
 	
 	//Battery
@@ -37,8 +37,11 @@ void TestSceneLilian::Init()
 		MeshRendererComponent ObjectMeshComp;
 		ObjectMeshComp.SetMeshInstance(p_objectMesh);
 		mp_battery->AddComponent(ObjectMeshComp);
-		mp_battery->mp_transform->SetWorldPosition({ 0,1,0 });
+		mp_battery->mp_transform->SetWorldPosition({10, 1.f, -10});
 	}
+
+	mp_climbingObject = CreateGameObject<ClimbingObject>();
+	mp_climbingObject->mp_transform->SetWorldPosition({ -3.f, 1.5, 3.f });
 
 	GameObject* pFloor = CreateGameObject<GameObject>();
 	pFloor->mp_transform->SetWorldScale({ 5,1,5 });

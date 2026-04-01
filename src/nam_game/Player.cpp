@@ -87,7 +87,7 @@ void Player::OnUpdate()
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
 	HandleInputs();
-	CheckState(dt);
+	CheckStates(dt);
 
 	//Time Before Slide Again
 	if (m_doSlide == true)
@@ -134,6 +134,10 @@ void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo
 	{
 		m_isGrounded = true;
 	}
+	else if(tagOther == (int)TagObject::_Trigger_Start_Climb)
+	{
+		Climb();
+	}
 }
 
 void Player::OnDestroy()
@@ -141,7 +145,7 @@ void Player::OnDestroy()
 	GetComponent<MeshRendererComponent>().DeleteMeshInstance();
 }
 
-void Player::CheckState(float dt)
+void Player::CheckStates(float dt)
 {
 	if (m_stateManager.IsActiveState(States::_IDLE) == true)
 	{
@@ -193,7 +197,7 @@ void Player::CheckState(float dt)
 	}
 	if (m_stateManager.IsActiveState(States::_CLIMB) == true)
 	{
-
+		m_speed = (PLAYER_SPEED * 0.75f) * dt;
 	}
 	if (m_stateManager.IsActiveState(States::_DEATH) == true)
 	{
@@ -244,7 +248,6 @@ void Player::HandleInputs()
 		{
 			SwitchHideState();
 		}
-		mp_flashlight->SetFlashLightOff();
 		return;
 	}	
 
@@ -271,38 +274,45 @@ void Player::HandleInputs()
 	//-----IDLE-----//
 	if (m_localMoveDir.x == m_localMoveDir.z && m_localMoveDir.z == 0)
 	{
-		m_stateManager.SetExclusiveActiveState(States::_IDLE);
+		if(m_stateManager.IsActiveState(States::_CLIMB) == false 
+			&& m_stateManager.IsActiveState(States::_HIDE) == false)
+			m_stateManager.SetExclusiveActiveState(States::_IDLE);
 	}
+
 	//-----JUMP-----//
 	if ((Input::IsKeyDown(VK_SPACE) || p_0->IsButtonDown(KeyButton::A)) && m_isGrounded == true)
 	{
 		Jump(5.f);
 	}
+
 	//-----RUN-----//
-	if (Input::IsKeyDown(VK_LSHIFT) || p_0->IsButtonDown(KeyButton::LThumb))
+	if (m_stateManager.IsActiveState(States::_CLIMB) == false)
 	{
-		//std::cout << "PLAYER : RUN" << std::endl;
-		m_stateManager.ToggleState(States::_RUN);
-		if (m_sprintLimit <= 0.f)
-			m_stateManager.DesactivateState(States::_RUN);
-	}
-	//-----CROUCH-----//
-	if (Input::IsKeyDown(VK_LCONTROL) || p_0->IsButtonDown(KeyButton::RThumb))
-	{
-		Crouch();
-	}
-	else if (Input::IsKeyUp(VK_LCONTROL) || p_0->IsButtonUp(KeyButton::RThumb))
-	{
-		StandUp();
-	}
-	if (Input::IsKeyDown('F') || p_0->IsButtonDown(KeyButton::B))
-	{
-		mp_flashlight->SwitchLight();
-	}
-	if (Input::IsKeyDown('R') && m_batteryCount >= 1 || p_0->IsButtonDown(KeyButton::X) && m_batteryCount >= 1)
-	{
-		DecreaseBatteryCount();
-		mp_flashlight->StartReplaceTimer();
+		if (Input::IsKeyDown(VK_LSHIFT) || p_0->IsButtonDown(KeyButton::LThumb))
+		{
+			//std::cout << "PLAYER : RUN" << std::endl;
+			m_stateManager.ToggleState(States::_RUN);
+			if (m_sprintLimit <= 0.f)
+				m_stateManager.DesactivateState(States::_RUN);
+		}
+		//-----CROUCH-----//
+		if (Input::IsKeyDown(VK_LCONTROL) || p_0->IsButtonDown(KeyButton::RThumb))
+		{
+			Crouch();
+		}
+		else if (Input::IsKeyUp(VK_LCONTROL) || p_0->IsButtonUp(KeyButton::RThumb))
+		{
+			StandUp();
+		}
+		if (Input::IsKeyDown('F') || p_0->IsButtonDown(KeyButton::B))
+		{
+			mp_flashlight->SwitchLight();
+		}
+		if (Input::IsKeyDown('R') && m_batteryCount >= 1 || p_0->IsButtonDown(KeyButton::X) && m_batteryCount >= 1)
+		{
+			DecreaseBatteryCount();
+			mp_flashlight->StartReplaceTimer();
+		}
 	}
 }
 
@@ -432,6 +442,13 @@ void Player::StandUp()
 	mp_transform->SetWorldScale(m_size);
 }
 
+void Player::Climb()
+{
+	m_stateManager.SetExclusiveActiveState(States::_CLIMB);
+	GetComponent<PhysicComponent>().m_useGravity = false;
+	mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x,mp_transform->GetWorldPosition().y + 1.f, mp_transform->GetWorldPosition().z });
+}
+
 int Player::GetBatteryCount()
 {
 	return m_batteryCount;
@@ -448,7 +465,6 @@ void Player::DecreaseBatteryCount()
 	if (m_batteryCount <= 0)
 		m_batteryCount = 0;
 }
-
 
 void Player::UpdateChilds()
 {

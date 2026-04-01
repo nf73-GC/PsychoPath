@@ -6,7 +6,7 @@
 void Flashlight::OnInit()
 {
 	SetBehavior();
-
+	SetTag((int)TagObject::_Flashlight);
 	m_stateManager.Init({ StatesFlashlight::_ON, StatesFlashlight::_OFF, StatesFlashlight::_RELOAD, StatesFlashlight::_BATTERY_DOWN, StatesFlashlight::_STROKING});
 	m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
 	

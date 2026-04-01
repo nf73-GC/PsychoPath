@@ -54,18 +54,18 @@ public:
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 	void HandleInputs();
 	void OnDestroy() override;
-	void CheckState(float dt);
+	void CheckStates(float dt);
 
 	void HandleCamera(GamePad* p_0);
 
 	//States
 	void SwitchHideState();
-
 	//Move
 	void Move(float speed);
 	void Jump(float _impulse);
 	void Crouch();
 	void StandUp();
+	void Climb();
 	
 	int GetBatteryCount();
 	void IncreaseBatteryCount();

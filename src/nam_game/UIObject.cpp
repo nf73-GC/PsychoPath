@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "UiObject.h"
 
-void UIobject::OnInit()
+void UIObject::OnInit()
 {
 	m_sizeScale = { 0,0 };
 	m_posScale = { -1,-1 };
@@ -10,12 +10,12 @@ void UIobject::OnInit()
 	SetBehavior();
 }
 
-void UIobject::OnStart()
+void UIObject::OnStart()
 {
 
 }
 
-void UIobject::OnUpdate()
+void UIObject::OnUpdate()
 {
 
 	if ((int)m_windowSize.x == (int)APP->GetWindow().m_clientWidth && (int)m_windowSize.y == (int)APP->GetWindow().m_clientHeight)
@@ -31,33 +31,38 @@ void UIobject::OnUpdate()
 	mp_transform->SetWorldPosition({ m_windowSize.x * m_posScale.x ,m_windowSize.y * m_posScale.y ,0 });
 }
 
-void UIobject::SetSizeScale(XMFLOAT2 scale)
+void UIObject::SetSizeScale(XMFLOAT2 scale)
 {
 	m_sizeScale = scale;
 }
 
-void UIobject::SetPosScale(XMFLOAT2 scale)
+void UIObject::SetPosScale(XMFLOAT2 scale)
 {
 	m_posScale = scale;
+	mp_transform->SetWorldPosition({ m_windowSize.x * m_posScale.x ,m_windowSize.y * m_posScale.y ,0 });
 }
 
-void UIobject::SetPosScaleWithValue(XMFLOAT2 pos)
+void UIObject::SetPosScaleWithValue(XMFLOAT2 pos)
 {
 	m_posScale.x = pos.x / (float)APP->GetWindow().m_clientWidth;
 	m_posScale.y = pos.y / (int)APP->GetWindow().m_clientHeight;
 }
 
-void UIobject::SetSpriteLayer(int layer)
+void UIObject::SetSpriteLayer(int layer)
 {
 	GetComponent<SpriteRendererComponent>().mp_sprite->SetDrawLayer(layer);
 }
 
-void UIobject::SetTextLayer(int layer)
+void UIObject::SetText(std::string name)
+{
+	GetComponent<TextRendererComponent>().mp_text->SetText(name);
+}
+void UIObject::SetTextLayer(int layer)
 {
 	GetComponent<TextRendererComponent>().mp_text->SetDrawLayer(layer);
 }
 
-void UIobject::CreateSprite(TagTexture tag)
+void UIObject::CreateSprite(TagTexture tag)
 {
 	SpriteRendererComponent  spriteComp;
 
@@ -70,12 +75,13 @@ void UIobject::CreateSprite(TagTexture tag)
 
 }
 
-void UIobject::CreateText(std::string name)
+void UIObject::CreateText(std::string name)
 {
 	TextRendererComponent textComp;
 	Text* t = textComp.CreateTextInstance();
 	t->SetDatas({ 40.f,40.F }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
 	t->SetText(name);
+	t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
 	m_name = name;
 	AddComponent(textComp);
 }

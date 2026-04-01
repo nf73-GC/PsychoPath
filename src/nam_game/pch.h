@@ -51,7 +51,10 @@ enum class TagObject : size
 	_Locker,
 	_Battery,
 
-	_Trigger_Start_Climb
+	_Trigger_Start_Climb_Left_Side,
+	_Trigger_Start_Climb_Right_Side,
+
+	_Trigger_Finish_Climb_Left_Side
 };
 
 enum class TagScene : size

@@ -2,12 +2,14 @@
 #include "GameObject.h"
 
 class TriggerStartClimb;
+class TriggerFinishClimb;
 
 class ClimbingObject : public GameObject
 {
 private :
 
 	TriggerStartClimb* mp_triggerStart = nullptr;
+	TriggerFinishClimb* mp_triggerFinish = nullptr;
 public:
 	void OnInit() override;
 	void OnStart() override;

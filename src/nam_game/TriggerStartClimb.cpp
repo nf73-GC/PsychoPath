@@ -4,11 +4,11 @@
 void TriggerStartClimb::OnInit()
 {
 	SetBehavior();
-	SetTag((int)TagObject::_Trigger_Start_Climb);
+	SetTag((int)TagObject::_Trigger_Start_Climb_Left_Side);
 
 	//To remove
 	Mesh* p_objectMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	p_objectMesh->BuildBox({ 0.5f, 1, 0.5f }, { 1, 1, 1, 1 });
+	p_objectMesh->BuildBox({ 0.15f, 1, 0.25f }, { 1, 1, 1, 1 });
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);
 
 	MeshRendererComponent ObjectMeshComp;
@@ -34,7 +34,6 @@ void TriggerStartClimb::OnCollision(u32 self, u32 other, const CollisionInfo& co
 
 	if (tagOther == (int)TagObject::_Player)
 	{
-		std::cout << "COLLISION : <TRIGGER>" << std::endl;
 		SetActive(false);
 	}
 	

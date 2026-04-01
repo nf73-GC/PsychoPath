@@ -65,7 +65,8 @@ public:
 	void Jump(float _impulse);
 	void Crouch();
 	void StandUp();
-	void Climb();
+	void ClimbLeftSide();
+	void DownClimbLeftSide();
 	
 	int GetBatteryCount();
 	void IncreaseBatteryCount();

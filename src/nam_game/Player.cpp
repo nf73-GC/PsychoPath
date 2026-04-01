@@ -134,9 +134,13 @@ void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo
 	{
 		m_isGrounded = true;
 	}
-	else if(tagOther == (int)TagObject::_Trigger_Start_Climb)
+	else if(tagOther == (int)TagObject::_Trigger_Start_Climb_Left_Side)
 	{
-		Climb();
+		ClimbLeftSide();
+	}
+	else if(tagOther == (int)TagObject::_Trigger_Finish_Climb_Left_Side)
+	{
+		DownClimbLeftSide();
 	}
 }
 
@@ -197,7 +201,7 @@ void Player::CheckStates(float dt)
 	}
 	if (m_stateManager.IsActiveState(States::_CLIMB) == true)
 	{
-		m_speed = (PLAYER_SPEED * 0.75f) * dt;
+		m_speed = (PLAYER_SPEED * 0.5f) * dt;
 	}
 	if (m_stateManager.IsActiveState(States::_DEATH) == true)
 	{
@@ -332,7 +336,7 @@ void Player::HandleCamera(GamePad* p_0)
 
 	if (Input::IsKeyDown(VK_ESCAPE)) { m_freeCam = !m_freeCam; }
 
-	if (m_freeCam == false)
+	else if (m_freeCam == false)
 	{
 		Input::HideMouse();
 
@@ -357,7 +361,15 @@ void Player::HandleCamera(GamePad* p_0)
 			m_camYPR.y += -p_0->GetRightStickY() * SENSITIVITY_CAMERA * 5.f;
 		}
 
-		m_camYPR.y = std::clamp(m_camYPR.y, -XM_PIDIV2, XM_PIDIV2);
+		if (m_stateManager.IsActiveState(States::_CLIMB) == true)
+		{
+			m_camYPR.y = std::clamp(m_camYPR.y, -XM_PIDIV4, XM_PIDIV4);
+			m_camYPR.x = std::clamp(m_camYPR.x, -XM_PIDIV2, XM_PIDIV2);
+		}
+		else
+		{
+			m_camYPR.y = std::clamp(m_camYPR.y, -XM_PIDIV2, XM_PIDIV2);
+		}
 		mp_transform->SetWorldYPR(m_camYPR.x, 0, 0);
 		appCamera->mp_transform->SetWorldYPR(m_camYPR.x, m_camYPR.y, 0);
 	}
@@ -388,19 +400,38 @@ void Player::Move(float speed)
 	XMVECTOR localMove = XMLoadFloat3(&m_localMoveDir);
 	localMove = XMVector3Normalize(localMove);
 
-	XMFLOAT3 f = mp_transform->GetLocalAxis(_Forward);
-	XMVECTOR forward = XMLoadFloat3(&f);
+	if (m_stateManager.IsActiveState(States::_CLIMB) == true)
+	{
+		XMVECTOR wallNormal = XMVectorSet(0, 0, 1, 0); 
+		XMVECTOR worldUp = XMVectorSet(0, 1, 0, 0);
 
-	XMFLOAT3 r = mp_transform->GetLocalAxis(_Right);
-	XMVECTOR right = XMLoadFloat3(&r);
+		XMVECTOR ledgeSideDir = XMVector3Cross(wallNormal, worldUp);
+		ledgeSideDir = XMVector3Normalize(ledgeSideDir);
 
-	XMVECTOR moveDir = XMVectorScale(forward, XMVectorGetZ(localMove)) + XMVectorScale(right, XMVectorGetX(localMove));
-	moveDir = XMVector3Normalize(moveDir);
+		float horizontalInput = XMVectorGetX(localMove); 
+		XMVECTOR moveDir = XMVectorScale(ledgeSideDir, horizontalInput);
 
-	XMFLOAT3 t = {};
-	XMStoreFloat3(&t, XMVectorScale(moveDir, speed));
+		XMFLOAT3 t = {};
+		XMStoreFloat3(&t, XMVectorScale(moveDir, speed));
+		mp_transform->TranslateWorld(t);
+	}
+	else
+	{
+		XMFLOAT3 f = mp_transform->GetLocalAxis(_Forward);
+		XMVECTOR forward = XMLoadFloat3(&f);
 
-	mp_transform->TranslateWorld(t);
+		XMFLOAT3 r = mp_transform->GetLocalAxis(_Right);
+		XMVECTOR right = XMLoadFloat3(&r);
+
+		XMVECTOR moveDir = XMVectorScale(forward, XMVectorGetZ(localMove)) + XMVectorScale(right, XMVectorGetX(localMove));
+		moveDir = XMVector3Normalize(moveDir);
+
+		XMFLOAT3 t = {};
+		XMStoreFloat3(&t, XMVectorScale(moveDir, speed));
+		mp_transform->TranslateWorld(t);
+	}
+	
+	
 }
 
 void Player::Jump(float _impulse)
@@ -442,12 +473,36 @@ void Player::StandUp()
 	mp_transform->SetWorldScale(m_size);
 }
 
-void Player::Climb()
+void Player::ClimbLeftSide()
 {
 	m_stateManager.SetExclusiveActiveState(States::_CLIMB);
 	GetComponent<PhysicComponent>().m_useGravity = false;
-	mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x,mp_transform->GetWorldPosition().y + 1.f, mp_transform->GetWorldPosition().z });
+	mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x + 0.25f
+		, mp_transform->GetWorldPosition().y + 0.5f, mp_transform->GetWorldPosition().z });
+	App* app = App::Get();
+	GameObject* appCamera = app->GetCamera();
+	XMVECTOR vectRotation = XMQuaternionRotationAxis(XMVectorSet(0, 1, 0, 0), XM_PIDIV6);
+	XMFLOAT4 rotation;
+	XMStoreFloat4(&rotation, vectRotation);
+	appCamera->mp_transform->SetWorldRotation(rotation);
+	
 }
+
+void Player::DownClimbLeftSide()
+{
+	m_stateManager.DesactivateState(States::_CLIMB);
+	GetComponent<PhysicComponent>().m_useGravity = true;
+	mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x + 0.25f
+		, mp_transform->GetWorldPosition().y, mp_transform->GetWorldPosition().z });
+	App* app = App::Get();
+	GameObject* appCamera = app->GetCamera();
+	XMVECTOR vectRotation = XMQuaternionRotationAxis(XMVectorSet(0, 1, 0, 0), -XM_PIDIV6);
+	XMFLOAT4 rotation;
+	XMStoreFloat4(&rotation, vectRotation);
+	appCamera->mp_transform->SetWorldRotation(rotation);
+}
+
+
 
 int Player::GetBatteryCount()
 {

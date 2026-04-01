@@ -27,6 +27,7 @@ public:
 
 	void AddGameObject(GameObject* p_go);
 	void AddGameObjects(Vector<GameObject*> p_GOs);
+	Vector<GameObject*>& GetGameObjects();
 
 	void Activate();
 	void Desactivate();

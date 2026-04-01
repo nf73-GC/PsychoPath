@@ -242,6 +242,8 @@ void BlenderSceneCustom::HandleChunkRoom(Chunk* p_chunk, Scene* p_scene, std::st
 
         if (p_room == nullptr)
             p_room = p_chunk->AddRoom(number, new Room(p_scene));
+        if (p_go->GetTag() == (int)TagObject::_Floor)
+            p_chunk->SetChunkIndex(p_go);
 
         p_room->AddGameObject(p_go);
     }

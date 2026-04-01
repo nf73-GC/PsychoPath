@@ -2,6 +2,11 @@
 #include "TestSceneTeddy.h"
 #include "InteractComponent.h"
 
+#include "BlenderSceneCustom.h"
+
+#include "Chunk.h"
+#include "Room.h"
+
 void TestSceneTeddy::Init()
 {
 	APP->SetAmbientLightColor({ 1, 1, 1 });
@@ -20,102 +25,20 @@ void TestSceneTeddy::Init()
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);
 
 	GameObject* object = CreateGameObject<GameObject>();
-	{
 
-		MeshRendererComponent ObjectMeshComp;
-		ObjectMeshComp.SetMeshInstance(p_objectMesh);
-		object->AddComponent(ObjectMeshComp);
-		object->SetTag((int)TagObject::_WallPaper);
-		object->m_name = "cube";
-		object->AddBoxCollider();
+	MeshRendererComponent ObjectMeshComp;
+	ObjectMeshComp.SetMeshInstance(p_objectMesh);
+	object->AddComponent(ObjectMeshComp);
+	object->SetTag((int)TagObject::_WallPaper);
+	object->m_name = "cube";
+	object->AddBoxCollider();
 
-		object->mp_transform->SetWorldPosition({ -3,1,0 });
-
-		InteractComponent ic;
-		ic.InitInteract(InteractionType::Inventory);
-		object->AddComponent(ic);
-	}
-	GameObject* object2 = CreateGameObject<GameObject>();
-	{
-
-		MeshRendererComponent ObjectMeshComp;
-		ObjectMeshComp.SetMeshInstance(p_objectMesh);
-		object2->AddComponent(ObjectMeshComp);
-		object2->SetTag((int)TagObject::_WallPaper);
-		object2->m_name = "cube";
-		object2->AddBoxCollider();
-
-		object2->mp_transform->SetWorldPosition({ 3,1,0 });
-
-		InteractComponent ic;
-		ic.InitInteract(InteractionType::Inventory);
-		object2->AddComponent(ic);
-	}
+	object->mp_transform->SetWorldPosition({ 9,2,0 });
+	InteractComponent ic; 
+	ic.InitInteract(InteractionType::Inventory);
+	object->AddComponent(ic);
 	
-	GameObject* object3 = CreateGameObject<GameObject>();
-	{
-
-		MeshRendererComponent ObjectMeshComp;
-		ObjectMeshComp.SetMeshInstance(p_objectMesh);
-		object3->AddComponent(ObjectMeshComp);
-		object3->SetTag((int)TagObject::_WallPaper);
-		object3->m_name = "pas Un Cube";
-		object3->AddBoxCollider();
-
-		object3->mp_transform->SetWorldPosition({ 3,1,3 });
-
-		InteractComponent ic;
-		ic.InitInteract(InteractionType::Inventory);
-		object3->AddComponent(ic);
-	}
-	GameObject* object4 = CreateGameObject<GameObject>();
-	{
-
-		MeshRendererComponent ObjectMeshComp;
-		ObjectMeshComp.SetMeshInstance(p_objectMesh);
-		object4->AddComponent(ObjectMeshComp);
-		object4->SetTag((int)TagObject::_WallPaper);
-		object4->m_name = "le Fric De Clement";
-		object4->AddBoxCollider();
-
-		object4->mp_transform->SetWorldPosition({ 3,1,-3 });
-
-		InteractComponent ic;
-		ic.InitInteract(InteractionType::Inventory);
-		object4->AddComponent(ic);
-	}
-	GameObject* object5 = CreateGameObject<GameObject>();
-	{
-
-		MeshRendererComponent ObjectMeshComp;
-		ObjectMeshComp.SetMeshInstance(p_objectMesh);
-		object5->AddComponent(ObjectMeshComp);
-		object5->SetTag((int)TagObject::_WallPaper);
-		object5->m_name = "Un atari beuuuurk";
-		object5->AddBoxCollider();
-
-		object5->mp_transform->SetWorldPosition({ -3,1,-3 });
-
-		InteractComponent ic;
-		ic.InitInteract(InteractionType::Inventory);
-		object5->AddComponent(ic);
-	}
-	GameObject* pFloor = CreateGameObject<GameObject>();
-	pFloor->mp_transform->SetWorldScale({ 5,1,5 });
-	pFloor->mp_transform->SetWorldPosition({ 0,0,0 });
-
-	MeshRendererComponent FloorMeshComp;
-	FloorMeshComp.SetMeshInstance(p_mesh);
-	pFloor->AddComponent(FloorMeshComp);
-	pFloor->SetTag((int)TagObject::_Floor);
-
-	pFloor->AddBoxCollider((int)TagCollision::_Decor);
-
-	PhysicComponent floorPC;
-	floorPC.m_isKinematic = true;
-	floorPC.m_useGravity = false;
-
-	pFloor->AddComponent(floorPC);
+	CreateGridChunks();
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -140,4 +63,56 @@ void TestSceneTeddy::LoadTextures()
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
 
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
+}
+
+void TestSceneTeddy::CreateGridChunks()
+{
+
+		float roomSize = 10.f;
+
+		Chunk* c1 = new Chunk(this);
+		m_chunks.push_back(c1);
+
+		BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
+
+		float scaleNode = 1.0f;
+		int indexX = (abs(c1->GetchunkMinIndex().x) + c1->GetchunkMaxIndex().x) / scaleNode;
+		int indexZ = (abs(c1->GetchunkMinIndex().z) + c1->GetchunkMaxIndex().z) / scaleNode;
+
+		float halfScaleNode = scaleNode * 0.5f;
+		DirectX::BoundingBox box;
+
+		box.Extents = { halfScaleNode,0,halfScaleNode };
+
+		Vector <GameObject*> chunkObjects;
+
+		for (auto& room : c1->GetAllRooms())
+		{
+			for (GameObject* go : room.second->GetGameObjects())
+			{
+				if (!go->HasComponent<BoxColliderComponent>())
+					continue;
+				chunkObjects.push_back(go);
+			}
+		}
+		XMFLOAT3 position = { halfScaleNode,0, halfScaleNode };
+		for (int i = 0; i < indexX; i++)
+		{
+			for (int j = 0; j < indexZ; j++)
+			{
+				position.z += scaleNode;
+				box.Center = position;
+				for (GameObject* go : chunkObjects)
+				{
+					if (box.Intersects(go->GetComponent<BoxColliderComponent>().m_box))
+						std::cout << " ";
+					else
+						std::cout << "*";
+				}
+			}
+			std::cout << " END " << std::endl;
+			position.z = halfScaleNode;
+			position.x += scaleNode ;
+		}
+		
 }

@@ -153,11 +153,13 @@ void Flashlight::SwitchLight()
 
 	if (m_stateManager.IsActiveState(StatesFlashlight::_ON) == true)
 	{
+		AudioManager::PlaySound("Flashlight", 1.f);
 		m_stateManager.ActivateState(StatesFlashlight::_OFF);
 		m_stateManager.DesactivateState(StatesFlashlight::_ON);
 	}
 	else if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true && m_stateManager.IsActiveState(StatesFlashlight::_STROKING) == false)
 	{
+		AudioManager::PlaySound("Flashlight", 1.f);
 		m_stateManager.ActivateState(StatesFlashlight::_ON);
 		m_stateManager.DesactivateState(StatesFlashlight::_OFF);
 	}

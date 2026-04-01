@@ -41,7 +41,7 @@ namespace nam
 
 		static void PlaySound(std::string name, float volumeScale = 1.f, DirectX::XMFLOAT3 pos = { 0, 0, 0 }, bool spatialized = false);
 
-		static void PlayMusic(std::string name, float volume, bool looped, bool resetMusicIfSame);
+		static void PlayMusic(std::string name, float volumeScale, bool looped, bool resetMusicIfSame);
 		static void PauseCurrentMusic();
 		static void ResumeCurrentMusic();
 		static void StopCurrentMusic();

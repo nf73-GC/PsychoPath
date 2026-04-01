@@ -21,6 +21,6 @@ public:
 	void End() override;
 
 private:
-	void LoadTextures();
+	void LoadAssets();
 };
 

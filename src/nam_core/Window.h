@@ -1,4 +1,5 @@
 #pragma once
+#include <DirectXMath.h>
 
 namespace nam
 {
@@ -20,6 +21,9 @@ namespace nam
 
 		template<typename MsgProc>
 		bool Create(int clientWidth, int clientHeight, MsgProc&& func);
+
+		DirectX::XMFLOAT2 GetSize(bool startSize = false) const;
+		DirectX::XMFLOAT2 GetCenter(bool startSize = false) const;
 	};
 }
 

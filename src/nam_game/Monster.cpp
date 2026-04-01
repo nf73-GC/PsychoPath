@@ -3,6 +3,8 @@
 
 void Monster::OnInit()
 {
+	m_animTimer.Init(1.f);
+
 	m_name = "Monster";
 	SetBehavior();
 
@@ -18,8 +20,6 @@ void Monster::OnInit()
 
 	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 1, 1 });
 	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
-
-
 
 	MeshRendererComponent meshComp;
 	meshComp.SetMeshInstance(mp_mesh);
@@ -41,10 +41,29 @@ void Monster::OnInit()
 
 void Monster::OnStart()
 {
+	m_isPlayerCaught = false;
+	m_animTimer.ResetProgress();
+	GetComponent<PhysicComponent>().m_isKinematic = false;
+	mp_transform->SetWorldYPR({ 0, 0, 0 });
+	SetSeek(false);
 }
 
 void Monster::OnUpdate()
 {
+	if (m_isPlayerCaught)
+	{
+		if (m_animTimer.IsTargetReached())
+		{
+			SCENE_MANAGER.SetExclusiveActiveScene((int)TagScene::_GameOver);
+			return;
+		}
+
+		HandleJumpscareAnimation();
+
+		m_animTimer.Update(CHRONO.GetScaledDeltaTime());
+		return;
+	}
+
 	GameObject* p_player = GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Player);
 
 	if (p_player == nullptr)
@@ -83,6 +102,21 @@ void Monster::OnEnd()
 
 void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
 {
+	GameObject* gameObject = GetScene()->GetGameObject(other);
+	int tagOther = gameObject->GetTag();
+
+	if (m_isPlayerCaught == false)
+	{
+		if (tagOther == (int)TagObject::_Player)
+		{
+			AudioManager::PlaySound("Jumpscare2", 1.f);
+			MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
+			GetComponent<PhysicComponent>().m_isKinematic = true;
+			gameObject->SetActive(false);
+			m_isPlayerCaught = true;
+			return;
+		}
+	}
 }
 
 void Monster::OnDestroy()
@@ -96,11 +130,13 @@ void Monster::SetSeek(bool state)
 	if (m_seek)
 	{
 		Print("Monster seeks you ! You're in the merde");
-		AudioManager::PlaySound("Vine", 0.5f);
+		AudioManager::PlaySound("Laughs", 1.f, mp_transform->GetWorldPosition(), true);
+		AudioManager::PlayMusic("Seeking", 1.f, true, true);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 	}
 	else
 	{
+		AudioManager::PlayMusic("Ambient2", 1.f, true, true);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
 		m_afkTimer.ResetProgress();
 	}
@@ -165,4 +201,35 @@ bool Monster::IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player)
 	bool result = (dot >= minDot);
 
 	return result;
+}
+
+void Monster::HandleJumpscareAnimation()
+{
+	GameObject* p_cam = APP->GetCamera();
+
+	float ratio = m_animTimer.GetProgress() / m_animTimer.GetTargetTime();
+	float distanceFromPlayer = 0.5f + pow((1 - ratio), 4) * 0.5f;
+
+	float offsetY = -GetComponent<MeshRendererComponent>().mp_mesh->m_extend.y * 0.75f;
+
+	XMVECTOR toCamV = XMLoadFloat3(&p_cam->mp_transform->GetLocalAxis(_Forward));
+	XMVECTOR camUpV = XMLoadFloat3(&p_cam->mp_transform->GetLocalAxis(_Up));
+
+	XMFLOAT3 camPos = p_cam->mp_transform->GetWorldPosition();
+
+	float shakeIntensity = 0.05f;
+	XMFLOAT3 randomShake = { Rng::Float(-1.f, 1.f) * shakeIntensity, Rng::Float(-1.f, 1.f) * shakeIntensity, Rng::Float(-1.f, 1.f) * shakeIntensity };
+	XMVECTOR randomShakeV = XMLoadFloat3(&randomShake);
+
+	XMVECTOR monsterPosV = XMLoadFloat3(&camPos) + XMVectorScale(toCamV, distanceFromPlayer) + camUpV * offsetY + randomShakeV;
+
+	XMFLOAT3 monsterPos = {};
+	XMStoreFloat3(&monsterPos, monsterPosV);
+
+	toCamV *= -1;
+	XMFLOAT3 toCam = {};
+	XMStoreFloat3(&toCam, toCamV);
+
+	mp_transform->SetWorldPosition(monsterPos);
+	mp_transform->LookToWorld(toCam);
 }

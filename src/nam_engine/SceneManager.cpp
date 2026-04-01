@@ -42,6 +42,19 @@ namespace nam
 		Init();
 	}
 
+	void SceneManager::SetExclusiveActiveScene(size sceneTag)
+	{
+		for (auto& [key, scene] : m_scenes)
+		{
+			if (scene->IsActive() == false)
+				continue;
+
+			scene->SetActive(false);
+		}
+
+		GetScene(sceneTag)->SetActive(true);
+	}
+
 	void SceneManager::SetActiveScene(size sceneTag, bool state)
 	{
 		GetScene(sceneTag)->SetActive(state);

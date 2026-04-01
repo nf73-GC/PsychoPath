@@ -10,6 +10,8 @@ class Monster : public nam::GameObject
 
 	float m_height = 2.f;
 
+	bool m_isPlayerCaught = false;
+	Timer m_animTimer;
 public:
 	void OnInit() override;
 	void OnStart() override;
@@ -25,5 +27,7 @@ private:
 	bool IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange);
 
 	bool IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player);
+
+	void HandleJumpscareAnimation();
 };
 

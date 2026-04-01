@@ -64,8 +64,6 @@ namespace nam
 
 	void Scene::SetActive(bool active)
 	{
-		AudioManager::StopCurrentMusic();
-
 		if (m_isActive != active) // If the state changes
 		{
 			(active) ? Start() : End();

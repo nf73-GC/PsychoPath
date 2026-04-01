@@ -47,14 +47,16 @@ namespace nam
 
 			const Glyph& g = p_font->m_glyphs[c];
 
-			float px = (penX + g.xOffset) * m_characterSize.x;
-			float py = (penY + g.yOffset) * m_characterSize.y;
+			XMFLOAT2 finalScale = { m_characterSize.x * m_inScale, m_characterSize.y * m_inScale };
+
+			float px = (penX + g.xOffset) * finalScale.x;
+			float py = (penY + g.yOffset) * finalScale.y;
 
 			float x0 = px;
 			float y0 = py;
 
-			float x1 = px + g.width * m_characterSize.x;
-			float y1 = py + g.height * m_characterSize.y;
+			float x1 = px + g.width * finalScale.x;
+			float y1 = py + g.height * finalScale.y;
 
 			u32 indicesOffset = (u32)m_vertices.size();
 

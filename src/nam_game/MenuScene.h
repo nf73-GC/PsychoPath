@@ -5,6 +5,9 @@ class Button;
 
 class MenuScene : public nam::Scene
 {
+	//Background
+	GameObject* mp_bg = nullptr;
+	GameObject* mp_textTitle = nullptr;
 public:
 	void Init() override;
 
@@ -14,6 +17,6 @@ public:
 	void End() override;
 
 private:
-	void LoadTextures();
+	void LoadAssets();
 };
 

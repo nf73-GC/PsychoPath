@@ -5,16 +5,17 @@
 
 void GameOverScene::Init()
 {
-	LoadTextures();
+	LoadAssets();
 
-	m_animTextTimer.Init(7.f);
-	m_textsKeyframes.push_back({ 0.f, "You can't lose little sheet :3" });
-	m_textsKeyframes.push_back({ 2.5f, "So try again or skill issue >w<" });
-	m_textsKeyframes.push_back({ 5.f, "GO GO GO !!!" });
+	m_animTextTimer.Init(10.f);
+	m_textsKeyframes.push_back({ 0.f, " " });
+	m_textsKeyframes.push_back({ 3.f, "Tu ne peux pas abandonner." });
+	m_textsKeyframes.push_back({ 6.f, "Nous avons besoin de toi." });
+	m_textsKeyframes.push_back({ 9.f, "C'est pour cela que..." });
 
 	m_animFadingTimer.Init(2.f);
 
-	XMFLOAT2 middle = { APP->GetWindow().m_startWidth * 0.5f, APP->GetWindow().m_startHeight * 0.5f };
+	XMFLOAT2 middle = APP->GetWindow().GetCenter(true);
 
 	mp_bgFading = CreateGameObject<GameObject>();
 	{
@@ -42,6 +43,7 @@ void GameOverScene::Init()
 		XMFLOAT2 offsetsText = p_text->GetOffsetsToCenter();
 		middle.x -= offsetsText.x;
 		middle.y -= offsetsText.y;
+
 		mp_textGO->mp_transform->SetWorldPosition({middle.x, middle.y, 0});
 	}
 }
@@ -56,6 +58,8 @@ void GameOverScene::Start()
 	m_animFadingTimer.ResetProgress();
 
 	mp_bgFading->GetComponent<SpriteRendererComponent>().mp_sprite->SetColor({ 1, 1, 1, 0 });
+
+	AudioManager::PlayMusic("Calm2", 1.f, true, false);
 }
 
 void GameOverScene::Update()
@@ -81,6 +85,8 @@ void GameOverScene::Update()
 	if (m_animTextTimer.IsTargetReached())
 	{
 		m_animationBegin = false;
+		AudioManager::StopCurrentMusic();
+		AudioManager::PlaySound("Revive", 1.f);
 		return;
 	}
 
@@ -97,10 +103,14 @@ void GameOverScene::Update()
 
 	m_animTextTimer.Update(dt);
 
-	XMFLOAT2 pos = { APP->GetWindow().m_clientWidth * 0.5f, APP->GetWindow().m_clientHeight * 0.5f };
+	XMFLOAT2 pos = APP->GetWindow().GetCenter(false);
+
+	float shakeIntensity = 2.f;
+	XMFLOAT2 randomShake = { Rng::Float(-1.f, 1.f) * shakeIntensity, Rng::Float(-1.f, 1.f) * shakeIntensity };
+
 	XMFLOAT2 offsetsText = p_text->GetOffsetsToCenter();
-	pos.x -= offsetsText.x;
-	pos.y -= offsetsText.y;
+	pos.x -= offsetsText.x + randomShake.x;
+	pos.y -= offsetsText.y + randomShake.y;
 
 	mp_textGO->mp_transform->SetWorldPosition({ pos.x, pos.y, 0 });
 }
@@ -109,7 +119,10 @@ void GameOverScene::End()
 {
 }
 
-void GameOverScene::LoadTextures()
+void GameOverScene::LoadAssets()
 {
 	APP->LoadTexture(L"protoBG.dds", (int)TagTexture::_MenuBackground, true);
+
+	AudioManager::LoadMusic("Calm2", "../../res/Musics/calm2.mp3", 0.75f);
+	AudioManager::LoadSound("Revive", "../../res/Sfx/revive.wav", 1.5f);
 }

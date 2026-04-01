@@ -35,10 +35,7 @@ public:
 	void End() override;
 
 private:
-	void LoadTextures();
-	void CreateFloors();
-	void CreateEdges();
-	void CreateWalls();
+	void LoadAssets();
 
 	void CreateTestChunks();
 };

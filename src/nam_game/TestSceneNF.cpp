@@ -18,7 +18,7 @@ void TestSceneNF::Init()
 	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
 	p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });*/
 
-	LoadTextures();
+	LoadAssets();
 
 	AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
 	AudioManager::LoadSound("Oof", "../../res/Sfx/Oof.mp3", 1.f);
@@ -52,24 +52,24 @@ void TestSceneNF::Init()
 		p_test->AddBoxCollider();
 	}
 
-	mp_noise = CreateGameObject<NoiseObject>();
-	{
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildIcoSphere(0.25f, 5, { 1, 0.75f, 0, 1 });
-		mp_noise->AddComponent(meshComp);
-	
-		mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
-		mp_noise->AddSphereCollider();
+	//mp_noise = CreateGameObject<NoiseObject>();
+	//{
+	//	MeshRendererComponent meshComp;
+	//	Mesh* p_mesh = meshComp.CreateMeshInstance();
+	//	p_mesh->BuildIcoSphere(0.25f, 5, { 1, 0.75f, 0, 1 });
+	//	mp_noise->AddComponent(meshComp);
+	//
+	//	mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
+	//	mp_noise->AddSphereCollider();
 
-		mp_noise->SetNoiseComponent("Oof", 1.f, 100.f);
+	//	mp_noise->SetNoiseComponent("Oof", 1.f, 100.f);
 
-		PhysicComponent pc;
-		pc.m_mass = 1.;
-		pc.m_bounciness = 0.f;
-		//pc.AddImpulse({ Rng::Float(0, 10), Rng::Float(0, 10) , Rng::Float(0, 10) });
-		mp_noise->AddComponent(pc);
-	}
+	//	PhysicComponent pc;
+	//	pc.m_mass = 1.;
+	//	pc.m_bounciness = 0.f;
+	//	//pc.AddImpulse({ Rng::Float(0, 10), Rng::Float(0, 10) , Rng::Float(0, 10) });
+	//	mp_noise->AddComponent(pc);
+	//}
 
 	GameObject* p_o = CreateGameObject<GameObject>();
 	{
@@ -132,12 +132,14 @@ void TestSceneNF::Init()
 	//}
 
 	CreateTestChunks();
-
 }
 
 void TestSceneNF::Start()
 {
-	AudioManager::PlayMusic("SkyHigh", 0.15f, true, true);
+	AudioManager::PlayMusic("Ambient2", 1.f, true, true);
+
+	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
+	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -166,9 +168,10 @@ void TestSceneNF::Update()
 
 void TestSceneNF::End()
 {
+	AudioManager::StopCurrentMusic();
 }
 
-void TestSceneNF::LoadTextures()
+void TestSceneNF::LoadAssets()
 {
 	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
@@ -176,191 +179,13 @@ void TestSceneNF::LoadTextures()
 
 	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
 	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
-}
 
-void TestSceneNF::CreateFloors()
-{
-	const int halfR = m_rows / 2;
-	const int halfC = m_cols / 2;
+	AudioManager::LoadMusic("Seeking", "../../res/Musics/seeking.wav", 0.4f);
+	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.3f);
 
-	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	p_mesh->BuildBox({ m_size, 1, m_size }, { 1, 1, 1, 1 });
-	p_mesh->SetTexture((int)TagTexture::_Floor);
-
-	for (int row = -halfR; row < halfR + 1; row++)
-	{
-		for (int col = -halfC; col < halfC + 1; col++)
-		{
-			for (int height = -1; height < 2; height += 2)
-			{
-				GameObject* p_floor = CreateGameObject<GameObject>();
-				{
-					MeshRendererComponent meshComp;
-					meshComp.SetMeshInstance(p_mesh);
-
-					p_floor->AddComponent(meshComp);
-
-					p_floor->AddBoxCollider((int)TagCollision::_Decor);
-
-					PhysicComponent pc;
-					pc.m_useGravity = false;
-					pc.m_isKinematic = true;
-
-					p_floor->AddComponent(pc);
-
-					XMFLOAT3 pos = { row * m_size, height * 4.f, col * m_size };
-					p_floor->mp_transform->SetWorldPosition(pos);
-				}
-
-				p_floor->SetTag((int)TagObject::_Floor);
-			}
-		}
-	}
-}
-
-void TestSceneNF::CreateEdges()
-{
-	const int halfR = m_rows / 2;
-	const int halfC = m_cols / 2;
-
-	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	p_mesh->BuildBox({ m_size, m_size * m_cols, 0.25f }, { 1, 1, 1, 1 });
-	p_mesh->SetTexture((int)TagTexture::_Wall);
-
-	// Front / Behind
-	for (int row = -halfR; row <= halfR; row++)
-	{
-		for (int side = -1; side <= 1; side += 2)
-		{
-			GameObject* p_wall = CreateGameObject<GameObject>();
-
-			MeshRendererComponent meshComp;
-			meshComp.SetMeshInstance(p_mesh);
-			p_wall->AddComponent(meshComp);
-			p_wall->SetTag((int)TagObject::_WallPaper);
-
-			BoxColliderComponent bc;
-			bc.m_collisionTag = (int)TagCollision::_Decor;
-
-			p_wall->AddComponent(bc);
-
-			PhysicComponent pc;
-			pc.m_useGravity = false;
-			pc.m_isKinematic = true;
-
-			p_wall->AddComponent(pc);
-
-			float z = (halfC * m_size + m_size * 0.5f) * side;
-
-			XMFLOAT3 pos = { row * m_size, 0, z };
-			p_wall->mp_transform->SetWorldPosition(pos);
-		}
-	}
-
-	// Left Right
-	for (int col = -halfC; col <= halfC; col++)
-	{
-		for (int side = -1; side <= 1; side += 2)
-		{
-			GameObject* p_wall = CreateGameObject<GameObject>();
-
-			MeshRendererComponent meshComp;
-			meshComp.SetMeshInstance(p_mesh);
-			p_wall->AddComponent(meshComp);
-			p_wall->SetTag((int)TagObject::_WallPaper);
-
-			BoxColliderComponent bc;
-			bc.m_collisionTag = (int)TagCollision::_Decor;
-
-			p_wall->AddComponent(bc);
-
-			PhysicComponent pc;
-			pc.m_useGravity = false;
-			pc.m_isKinematic = true;
-
-			p_wall->AddComponent(pc);
-
-			float x = (halfR * m_size + m_size * 0.5f) * side;
-
-			XMFLOAT3 pos = { x, 0, col * m_size };
-
-			p_wall->mp_transform->SetWorldYPR(-XM_PIDIV2, 0, 0);
-			p_wall->mp_transform->SetWorldPosition(pos);
-		}
-	}
-}
-
-void TestSceneNF::CreateWalls()
-{
-	const int halfR = m_rows / 2;
-	const int halfC = m_cols / 2;
-
-	float density = 0.5f; //PROBA
-
-	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	p_mesh->BuildBox({ m_size, m_size, 0.1f }, { 1,1,1,1 });
-	p_mesh->SetTexture((int)TagTexture::_Wall);
-
-	for (int row = -halfR; row <= halfR; row++)
-	{
-		for (int col = -halfC; col <= halfC; col++)
-		{
-			float x = row * m_size;
-			float z = col * m_size;
-
-			if (Rng::Float(0.f, 1.f) <= density)
-			{
-				GameObject* p_wall = CreateGameObject<GameObject>();
-
-				MeshRendererComponent meshComp;
-				meshComp.SetMeshInstance(p_mesh);
-				p_wall->AddComponent(meshComp);
-
-				p_wall->SetTag((int)TagObject::_WallIsolate);
-
-				BoxColliderComponent bc;
-				bc.m_collisionTag = (int)TagCollision::_Decor;
-				p_wall->AddComponent(bc);
-
-				PhysicComponent pc;
-				pc.m_useGravity = false;
-				pc.m_isKinematic = false;
-
-				p_wall->AddComponent(pc);
-
-				XMFLOAT3 pos = { x + m_size * 0.5f, 0, z };
-
-				p_wall->mp_transform->SetWorldYPR(XM_PIDIV2, 0, 0);
-
-				p_wall->mp_transform->SetWorldPosition(pos);
-			}
-
-			if (Rng::Float(0.f, 1.f) <= density)
-			{
-				GameObject* p_wall = CreateGameObject<GameObject>();
-
-				MeshRendererComponent meshComp;
-				meshComp.SetMeshInstance(p_mesh);
-				p_wall->AddComponent(meshComp);
-
-				p_wall->SetTag((int)TagObject::_WallIsolate);
-
-				BoxColliderComponent bc;
-				bc.m_collisionTag = (int)TagCollision::_Decor;
-				p_wall->AddComponent(bc);
-
-				PhysicComponent pc;
-				pc.m_useGravity = false;
-				pc.m_isKinematic = false;
-
-				p_wall->AddComponent(pc);
-
-				XMFLOAT3 pos = { x, 0, z + m_size * 0.5f };
-
-				p_wall->mp_transform->SetWorldPosition(pos);
-			}
-		}
-	}
+	AudioManager::LoadSound("Flashlight", "../../res/Sfx/flashlight.wav", 1.5f);
+	AudioManager::LoadSound("Jumpscare2", "../../res/Sfx/jumpscare2.wav", 1.f);
+	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
 }
 
 void TestSceneNF::CreateTestChunks()

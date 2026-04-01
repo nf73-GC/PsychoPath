@@ -80,8 +80,20 @@ void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, in
 	AddComponent(spriteComp);
 
 	ButtonComponent buttonComp;
-	buttonComp.OnHovered = [this]() { m_hovered = true; mp_sprite->SetColor(SaturateColor(2.f)); mp_sprite->SetTexture(m_texturePressed); };
-	buttonComp.OnLeft = [this]() { m_hovered = false; mp_sprite->SetColor(SaturateColor(1.f)); mp_sprite->SetTexture(m_textureIdle); };
+	buttonComp.OnHovered = [this]()
+	{	
+		m_hovered = true;
+		mp_sprite->SetColor(SaturateColor(2.f));
+		mp_sprite->SetTexture(m_texturePressed);
+		AudioManager::PlaySound("ButtonHover", 1.f);
+	};
+	buttonComp.OnLeft = [this]()
+	{
+		m_hovered = false;
+		mp_sprite->SetColor(SaturateColor(1.f));
+		mp_sprite->SetTexture(m_textureIdle);
+		AudioManager::PlaySound("ButtonRelease", 1.f);
+	};
 	buttonComp.OnClick = [this]() { m_hovered = false; m_onClick(); };
 	AddComponent(buttonComp);
 }

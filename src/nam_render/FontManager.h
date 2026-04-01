@@ -23,6 +23,10 @@ namespace nam
 		UnMap<int, Glyph> m_glyphs;
 	};
 
+	//Download BMFont to create fonts
+	//Default Params in the engine
+	//Char size = 128 | Texture = 1024 X 1024
+	//Export to dds
 	struct FontManager
 	{
 		static UnMap<std::string, Font> m_fonts;

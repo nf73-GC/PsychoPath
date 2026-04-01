@@ -5,6 +5,9 @@ class Button;
 
 class GameOverScene : public nam::Scene
 {
+	//To not skip the monologue the first time you see it
+	bool m_firstTimeSeen = true;
+
 	bool m_animationBegin = false;
 	Timer m_animTextTimer;
 	GameObject* mp_textGO = nullptr;
@@ -22,5 +25,6 @@ public:
 
 private:
 	void LoadAssets();
+	void HandleTextDisplay();
 };
 

@@ -38,11 +38,16 @@ void Flashlight::OnInit()
 	AddComponent(lc);
 
 	mp_batteryCharge = GetScene()->CreateGameObject<UIBatteryCharge>();
-
 }
 
 void Flashlight::OnStart()
 {
+	m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
+	m_batteryLevel.ResetProgress();
+	m_strokingTimer.ResetProgress();
+	m_desactivateTimer.ResetProgress();
+	m_activateTimer.ResetProgress();
+	m_replaceTimer.ResetProgress();
 }
 
 void Flashlight::OnUpdate()

@@ -99,6 +99,6 @@ void MenuScene::LoadAssets()
 
 	AudioManager::LoadMusic("MainMenu", "../../res/Musics/mainmenu.wav", 0.3f);
 
-	AudioManager::LoadSound("ButtonHover", "../../res/Sfx/hover.wav", 0.6f);
-	AudioManager::LoadSound("ButtonRelease", "../../res/Sfx/release.wav", 0.6f);
+	AudioManager::LoadSound("ButtonHover", "../../res/Sfx/hover.wav", 0.5f);
+	AudioManager::LoadSound("ButtonRelease", "../../res/Sfx/release.wav", 0.5f);
 }

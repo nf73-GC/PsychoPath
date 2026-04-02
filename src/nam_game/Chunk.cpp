@@ -6,8 +6,8 @@
 Chunk::Chunk(Scene* p_owner)
 {
 	mp_owner = p_owner;
-	m_chunkMinIndex = {};
-	m_chunkMaxIndex = {};
+	m_chunkMin = {};
+	m_chunkMax = {};
 }
 
 Chunk::~Chunk()
@@ -110,35 +110,29 @@ UnMap<size, Room*>& Chunk::GetAllRooms()
 
 void Chunk::SetChunkIndex(GameObject* p_go)
 {
-	
-	
-	XMVECTOR minBounds = XMLoadFloat3(&p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_minBounds);
-
-	XMVECTOR maxBounds = XMLoadFloat3(&p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_maxBounds);
+	XMVECTOR minBoundsV = XMLoadFloat3(&p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_minBounds);
+	XMVECTOR maxBoundsV = XMLoadFloat3(&p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_maxBounds);
 
 	XMFLOAT3 position = p_go->mp_transform->GetWorldPosition();
-	XMVECTOR center = XMLoadFloat3(&position);
+	XMVECTOR centerV = XMLoadFloat3(&position);
 
-	XMVECTOR goMin = center + minBounds;
-	XMFLOAT3 goMinValue;
-	XMStoreFloat3(&goMinValue, goMin);
+	XMVECTOR goMinV = centerV + minBoundsV;
+	XMFLOAT3 goMin;
+	XMStoreFloat3(&goMin, goMinV);
 
-	XMVECTOR goMax = center + maxBounds;
-	XMFLOAT3 goMaxValue;
-	XMStoreFloat3(&goMaxValue, goMax);
+	XMVECTOR goMaxV = centerV + maxBoundsV;
+	XMFLOAT3 goMax;
+	XMStoreFloat3(&goMax, goMaxV);
 
-	Print("x : ", position.x, " z : ", position.z);
+	if (goMin.x < m_chunkMin.x)
+		m_chunkMin.x = goMin.x;
+	if (goMin.z < m_chunkMin.z)
+		m_chunkMin.z = goMin.z;
 
-	if (goMinValue.x < m_chunkMinIndex.x)
-		m_chunkMinIndex.x = goMinValue.x;
-	if (goMinValue.z < m_chunkMinIndex.z)
-		m_chunkMinIndex.z = goMinValue.z;
-
-	if (goMaxValue.x > m_chunkMaxIndex.x)
-		m_chunkMaxIndex.x = goMaxValue.x;
-	if (goMaxValue.z > m_chunkMaxIndex.z)
-		m_chunkMaxIndex.z = goMaxValue.z;
-
+	if (goMax.x > m_chunkMax.x)
+		m_chunkMax.x = goMax.x;
+	if (goMax.z > m_chunkMax.z)
+		m_chunkMax.z = goMax.z;
 }
 
 const size Chunk::GetRoomsCount() const
@@ -148,10 +142,10 @@ const size Chunk::GetRoomsCount() const
 
 const XMFLOAT3& Chunk::GetchunkMinIndex() const
 {
-	return m_chunkMinIndex;
+	return m_chunkMin;
 }
 
 const XMFLOAT3& Chunk::GetchunkMaxIndex() const
 {
-	return m_chunkMaxIndex;
+	return m_chunkMax;
 }

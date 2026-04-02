@@ -33,10 +33,10 @@ void TestSceneTeddy::Init()
 	object->AddBoxCollider();
 
 	object->mp_transform->SetWorldPosition({ 9,2,0 });
-	InteractComponent ic; 
+	InteractComponent ic;
 	ic.InitInteract(InteractionType::Inventory);
 	object->AddComponent(ic);
-	
+
 	CreateGridChunks();
 
 	StartGameObjects();
@@ -72,43 +72,32 @@ void TestSceneTeddy::LoadTextures()
 
 void TestSceneTeddy::CreateGridChunks()
 {
+	float roomSize = 10.f;
 
-		float roomSize = 10.f;
+	Chunk* c1 = new Chunk(this);
+	m_chunks.push_back(c1);
 
-		Chunk* c1 = new Chunk(this);
-		m_chunks.push_back(c1);
+	BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
 
-		BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
+	float scaleNode = 0.5f;
+	float halfScaleNode = scaleNode * 0.5f;
 
-		float scaleNode = 1.0f;
+	XMFLOAT3 chunkMin = c1->GetchunkMinIndex();
+	XMFLOAT3 chunkMax = c1->GetchunkMaxIndex();
 
-		float sizeX = c1->GetchunkMaxIndex().x - c1->GetchunkMinIndex().x;
-		float sizeZ = c1->GetchunkMaxIndex().z - c1->GetchunkMinIndex().z;
+	float sizeX = chunkMax.x - chunkMin.x;
+	float sizeZ = chunkMax.z - chunkMin.z;
 
-		int indexX = sizeX / scaleNode;
-		int indexZ = sizeZ / scaleNode;
+	int nodeAmountX = sizeX / scaleNode;
+	int nodeAmountZ = sizeZ / scaleNode;
 
-		float halfScaleNode = scaleNode * 0.5f;
-		DirectX::BoundingBox box;
-
-		box.Extents = { halfScaleNode,10,halfScaleNode };
-
-		Vector <GameObject*> chunkObjects;
-
-		Vector<Vector<std::pair<char, XMFLOAT3>>> grid;
-
-		for (auto& room : c1->GetAllRooms())
+	Vector <GameObject*> chunkObjects;
+	for (auto& room : c1->GetAllRooms())
+	{
+		for (GameObject* go : room.second->GetGameObjects())
 		{
-			for (GameObject* go : room.second->GetGameObjects())
-			{
-				if (!go->HasComponent<BoxColliderComponent>())
-					continue;
-				if (!go->IsTag((int)TagObject::_Floor))
-					continue;
-				chunkObjects.push_back(go);
-			}
-		}
-		XMFLOAT3 position = { c1->GetchunkMinIndex().x + halfScaleNode,1, c1->GetchunkMinIndex().z + halfScaleNode };
+			if (!go->IsTag((int)TagObject::_Floor))
+				continue;
 
 
 		for (int i = 0; i < indexX; i++)
@@ -120,8 +109,32 @@ void TestSceneTeddy::CreateGridChunks()
 				std::pair<char, XMFLOAT3> row;
 
 				box.Center = position;
+			chunkObjects.push_back(go);
+		}
+	}
 
-				bool found = false;
+	XMFLOAT3 position = { chunkMin.x + halfScaleNode, 0, chunkMin.z + halfScaleNode };
+
+	for (int x = 0; x < nodeAmountX; x++)
+	{
+		position.x = chunkMin.x + halfScaleNode + x * scaleNode;
+
+		for (int z = 0; z < nodeAmountZ; z++)
+		{
+			position.z = chunkMin.z + halfScaleNode + z * scaleNode;
+
+			DirectX::BoundingBox box;
+			box.Extents = { halfScaleNode, 2.f, halfScaleNode };
+			box.Center = position;
+
+			bool found = false;
+
+			for (GameObject* go : chunkObjects)
+			{
+				Mesh* p_mesh = go->GetComponent<MeshRendererComponent>().mp_mesh;
+
+				XMFLOAT3 goPos = go->mp_transform->GetWorldPosition();
+				XMVECTOR goPosV = XMLoadFloat3(&goPos);
 
 				for (GameObject* go : chunkObjects)
 				{
@@ -155,5 +168,31 @@ void TestSceneTeddy::CreateGridChunks()
 			position.z = c1->GetchunkMinIndex().z + halfScaleNode;
 			position.x += scaleNode;
 		}
+				XMVECTOR extentsV = (XMLoadFloat3(&p_mesh->m_maxBounds) - XMLoadFloat3(&p_mesh->m_minBounds)) * 0.5f;
+				XMFLOAT3 goExtents = {};
+				XMStoreFloat3(&goExtents, extentsV);
+
+				DirectX::BoundingBox goBox;
+				goBox.Center = goPos;
+				goBox.Extents = goExtents;
 		
+				auto result = box.Intersects(goBox);
+
+				if (result == true)
+				{
+					found = true;
+					break;
+				}
+			}
+
+			if (found)
+				std::cout << "[#]";
+			else
+				std::cout << "   ";
+		}
+
+		std::cout << std::endl;
+	}
+
+	system("pause");
 }

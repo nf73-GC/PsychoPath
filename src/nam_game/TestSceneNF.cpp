@@ -29,7 +29,7 @@ void TestSceneNF::Init()
 	mp_monster = CreateGameObject<Monster>();
 	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
 
-	mp_noise = CreateGameObject<NoiseObject>();
+	/*mp_noise = CreateGameObject<NoiseObject>();
 	{
 		MeshRendererComponent meshComp;
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
@@ -40,7 +40,7 @@ void TestSceneNF::Init()
 		mp_noise->AddSphereCollider();
 
 		mp_noise->SetNoiseComponent("Oof", 2.f, 15.f);
-	}
+	}*/
 
 	GameObject* p_o = CreateGameObject<GameObject>();
 	{
@@ -50,21 +50,40 @@ void TestSceneNF::Init()
 		p_mesh->SetTexture((int)TagTexture::_Floor);
 		p_mesh->SetToDynamic(100, 300);
 		p_o->AddComponent(meshComp);
-
 		p_o->SetTag((int)TagObject::_WallPaper);
 
 		p_o->AddBoxCollider();
+		p_o->m_name = "Cle rouge";
 
 		p_o->mp_transform->SetWorldPosition({ 3,1,0 });
 		InteractComponent ic;
-		ic.InitInteract(InteractionType::count);
+		ic.InitInteract(InteractionType::Inventory);
 		p_o->AddComponent(ic);
+	}
+
+	GameObject* o = CreateGameObject<GameObject>();
+	{
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Floor);
+		p_mesh->SetToDynamic(100, 300);
+		o->AddComponent(meshComp);
+		o->SetTag((int)TagObject::_WallPaper);
+
+		o->AddBoxCollider();
+		o->m_name = "Cle bleu";
+
+		o->mp_transform->SetWorldPosition({	20,1,15 });
+		InteractComponent ic;
+		ic.InitInteract(InteractionType::Inventory);
+		o->AddComponent(ic);
 	}
 
 	Door* p_door = CreateGameObject<Door>();
 	p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f);
-	p_door->mp_transform->SetWorldPosition({ 2.f, 1, 0 });
-	p_door->mp_transform->SetWorldYPR({ XM_PIDIV2, 0, 0 });
+	p_door->mp_transform->SetWorldPosition({ 14.f, 1, 5 });
+	p_door->mp_transform->SetWorldYPR({ 0, 0, 0 });
 
 	CreateTestChunks();
 }
@@ -127,5 +146,5 @@ void TestSceneNF::CreateTestChunks()
 	Chunk* c1 = new Chunk(this);
 	m_chunks[0] = c1;
 
-	BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
+	BlenderSceneCustom::Load(L"../../res/Blender/scene_testFlow.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
 }

@@ -91,6 +91,7 @@ void Player::OnUpdate()
 	if (CHRONO.IsFrozen())
 		return;
 
+
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
@@ -131,6 +132,9 @@ void Player::OnUpdate()
 		std::string txt = "Can Slide : " + state;
 		t->SetText(txt);
 	}
+
+	/*std::cout << "X: " << mp_transform->GetWorldPosition().x << std::endl;
+	std::cout << "Z: " << mp_transform->GetWorldPosition().z << std::endl;*/
 
 	m_isGrounded = false;
 	m_isClimbing = false;

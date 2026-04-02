@@ -95,6 +95,8 @@ void TestSceneTeddy::CreateGridChunks()
 
 		Vector <GameObject*> chunkObjects;
 
+		Vector<Vector<std::pair<char, XMFLOAT3>>> grid;
+
 		for (auto& room : c1->GetAllRooms())
 		{
 			for (GameObject* go : room.second->GetGameObjects())
@@ -108,10 +110,15 @@ void TestSceneTeddy::CreateGridChunks()
 		}
 		XMFLOAT3 position = { c1->GetchunkMinIndex().x + halfScaleNode,1, c1->GetchunkMinIndex().z + halfScaleNode };
 
+
 		for (int i = 0; i < indexX; i++)
 		{
+			Vector<std::pair<char, XMFLOAT3>> col;
+
 			for (int j = 0; j < indexZ; j++)
 			{
+				std::pair<char, XMFLOAT3> row;
+
 				box.Center = position;
 
 				bool found = false;
@@ -128,12 +135,23 @@ void TestSceneTeddy::CreateGridChunks()
 						continue;
 				}
 				if (found)
-						std::cout << " ";
-				else 
-					std::cout << "*";
+				{
+					row.first = ' ';
+					row.second = position;
+				}
+				else
+				{
+					row.first = '*';
+					row.second = position;
+				}
+
+				col.push_back(row);
+
 				position.z += scaleNode;
 			}
-			std::cout << std::endl;
+
+			grid.push_back(col);
+
 			position.z = c1->GetchunkMinIndex().z + halfScaleNode;
 			position.x += scaleNode;
 		}

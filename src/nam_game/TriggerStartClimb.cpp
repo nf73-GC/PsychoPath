@@ -4,7 +4,6 @@
 void TriggerStartClimb::OnInit()
 {
 	SetBehavior();
-	SetTag((int)TagObject::_Trigger_Start_Climb_Left_Side);
 
 	//To remove
 	Mesh* p_objectMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();

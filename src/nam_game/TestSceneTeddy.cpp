@@ -75,9 +75,13 @@ void TestSceneTeddy::CreateGridChunks()
 
 		BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
 
-		float scaleNode = 1.0f;
-		int indexX = (abs(c1->GetchunkMinIndex().x) + c1->GetchunkMaxIndex().x) / scaleNode;
-		int indexZ = (abs(c1->GetchunkMinIndex().z) + c1->GetchunkMaxIndex().z) / scaleNode;
+		float scaleNode = 0.1f;
+
+		float sizeX = c1->GetchunkMaxIndex().x - c1->GetchunkMinIndex().x;
+		float sizeZ = c1->GetchunkMaxIndex().z - c1->GetchunkMinIndex().z;
+
+		int indexX = sizeX / scaleNode;
+		int indexZ = sizeZ / scaleNode;
 
 		float halfScaleNode = scaleNode * 0.5f;
 		DirectX::BoundingBox box;

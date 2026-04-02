@@ -95,23 +95,33 @@ void TestSceneTeddy::CreateGridChunks()
 				chunkObjects.push_back(go);
 			}
 		}
-		XMFLOAT3 position = { halfScaleNode,0, halfScaleNode };
+		XMFLOAT3 position = { c1->GetchunkMinIndex().x + halfScaleNode,0, c1->GetchunkMinIndex().z + halfScaleNode };
 		for (int i = 0; i < indexX; i++)
 		{
 			for (int j = 0; j < indexZ; j++)
 			{
-				position.z += scaleNode;
 				box.Center = position;
+
+				bool found = false;
+
 				for (GameObject* go : chunkObjects)
 				{
 					if (box.Intersects(go->GetComponent<BoxColliderComponent>().m_box))
-						std::cout << " ";
+					{
+						found = true;
+						break;
+					}
 					else
-						std::cout << "*";
+						continue;
 				}
+				if (!found)
+						std::cout << "*";
+				else 
+					std::cout << " ";
+				position.z += scaleNode;
 			}
 			std::cout << " END " << std::endl;
-			position.z = halfScaleNode;
+			position.z = c1->GetchunkMinIndex().z + halfScaleNode;
 			position.x += scaleNode ;
 		}
 		

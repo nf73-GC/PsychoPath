@@ -14,7 +14,7 @@ void GameOverScene::Init()
 
 	m_animFadingTimer.Init(2.f);
 
-	XMFLOAT2 middle = APP->GetWindow().GetCenter(true);
+	XMFLOAT2 middle = WINDOW->GetCenter(true);
 
 	mp_bgFading = CreateGameObject<GameObject>();
 	{
@@ -134,7 +134,7 @@ void GameOverScene::HandleTextDisplay()
 		}
 	}
 
-	XMFLOAT2 pos = APP->GetWindow().GetCenter(false);
+	XMFLOAT2 pos = WINDOW->GetCenter(false);
 
 	float shakeIntensity = 2.f;
 	XMFLOAT2 randomShake = { Rng::Float(-1.f, 1.f) * shakeIntensity, Rng::Float(-1.f, 1.f) * shakeIntensity };

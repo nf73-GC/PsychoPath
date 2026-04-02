@@ -6,7 +6,7 @@ void InventoryScene::Init()
 {
 	LoadTextures();
 
-	XMFLOAT2 winSize = APP->GetWindow().GetSize(true);
+	XMFLOAT2 winSize = WINDOW->GetSize(true);
 
 	UIObject* menu = CreateGameObject<UIObject>();
 	menu->CreateSprite({ winSize.x * 0.5f, winSize.y * 0.5f }, { winSize.x * 0.75f, winSize.y * 0.75f }, (int)TagTexture::_Inventory);
@@ -27,7 +27,7 @@ void InventoryScene::Update()
 {
 	float value = 0.f;
 
-	XMFLOAT2 winStartCenter = APP->GetWindow().GetCenter(true);
+	XMFLOAT2 winStartCenter = WINDOW->GetCenter(true);
 
 	for (int i = 0; i < m_objectList.size(); i++)
 	{

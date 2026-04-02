@@ -7,7 +7,7 @@ void MenuScene::Init()
 {
 	LoadAssets();
 
-	XMFLOAT2 middle = APP->GetWindow().GetCenter(true);
+	XMFLOAT2 middle = WINDOW->GetCenter(true);
 	XMFLOAT2 txtScale = { 1.5f, 1.5f };
 
 	float alphaButton = 0.15f;
@@ -80,7 +80,7 @@ void MenuScene::Update()
 
 	Text* p_text = mp_textTitle->GetComponent<TextRendererComponent>().mp_text;
 
-	XMFLOAT2 pos = APP->GetWindow().GetCenter(false);
+	XMFLOAT2 pos = WINDOW->GetCenter(false);
 
 	XMFLOAT2 offsetsText = p_text->GetOffsetsToCenter();
 	pos.x -= offsetsText.x;

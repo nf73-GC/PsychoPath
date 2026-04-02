@@ -1,10 +1,13 @@
 #pragma once
 #include "GameObject.h"
+
+class UIObject;
+
 class UISprintBar : public GameObject
 {
 private : 
-	GameObject* mp_sprintBarRect = nullptr;
-	GameObject* mp_sprintBar = nullptr;
+	UIObject* mp_sprintBarRect = nullptr;
+	UIObject* mp_sprintBar = nullptr;
 
 public :
 	void OnInit() override;

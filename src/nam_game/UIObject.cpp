@@ -13,8 +13,8 @@ void UIObject::OnStart()
 
 void UIObject::OnUpdate()
 {
-	XMFLOAT2 windowStartSize = APP->GetWindow().GetSize(true);
-	XMFLOAT2 windowSize = APP->GetWindow().GetSize(false);
+	XMFLOAT2 windowStartSize = WINDOW->GetSize(true);
+	XMFLOAT2 windowSize = WINDOW->GetSize(false);
 
 	if ((int)m_currentWinSize.x == (int)windowSize.x && (int)m_currentWinSize.y == (int)windowSize.y)
 		return;

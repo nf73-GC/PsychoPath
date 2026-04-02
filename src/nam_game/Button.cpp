@@ -19,11 +19,11 @@ void Button::OnUpdate()
 {
 	Window& win = APP->GetWindow();
 
-	int start_width = APP->GetWindow().m_startWidth;
-	int start_height = APP->GetWindow().m_startHeight;
+	int start_width = WINDOW->m_startWidth;
+	int start_height = WINDOW->m_startHeight;
 
-	int win_width = APP->GetWindow().m_clientWidth;
-	int win_height = APP->GetWindow().m_clientHeight;
+	int win_width = WINDOW->m_clientWidth;
+	int win_height = WINDOW->m_clientHeight;
 
 	if (m_currWindowWidth == win_width && m_currWindowHeight == win_height)
 		return;

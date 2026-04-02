@@ -74,7 +74,7 @@ void TestSceneTeddy::CreateGridChunks()
 
 		BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
 
-		float scaleNode = 0.1f;
+		float scaleNode = 0.5f;
 
 		float sizeX = c1->GetchunkMaxIndex().x - c1->GetchunkMinIndex().x;
 		float sizeZ = c1->GetchunkMaxIndex().z - c1->GetchunkMinIndex().z;

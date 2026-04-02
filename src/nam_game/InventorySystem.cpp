@@ -50,8 +50,8 @@ namespace nam
 			}
 			else
 			{
-				float widht = APP->GetWindow().m_clientWidth * 0.5f;
-				float height = APP->GetWindow().m_clientHeight * 0.5f;
+				float widht = WINDOW->m_clientWidth * 0.5f;
+				float height = WINDOW->m_clientHeight * 0.5f;
 				Input::SetMousePosition({ widht, height });
 				CHRONO.SetFreezeState(false);
 				SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);

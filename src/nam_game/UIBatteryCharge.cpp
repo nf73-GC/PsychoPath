@@ -24,10 +24,22 @@ void UIBatteryCharge::OnInit()
 		spriteComp.CreateSpriteInstance();
 		spriteComp.mp_sprite->BuildRect({ 100,50 }, { 1.f,1.f,1.f,1.f });
 		mp_batteryCharge->AddComponent(spriteComp);
-		mp_batteryCharge->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.065f, WINDOW->m_clientHeight * 0.825f, 0 });
 		spriteComp.mp_sprite->SetDrawLayer(5);
+		mp_batteryCharge->mp_transform->SetWorldPosition({ m_basePosX, WINDOW->m_clientHeight * 0.825f, 0 });
 	}
+	m_batteryCount = 0;
 
+	mp_batteryCountText = GetScene()->CreateGameObject<GameObject>();
+	{
+		TextRendererComponent textComp;
+		Text* t = textComp.CreateTextInstance();
+		t->SetDatas({ 32.f,32.f }, { 1.f,1.f,1.f,1.f });
+		std::string txt = std::to_string(m_batteryCount);
+		t->SetText(txt);
+		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		mp_batteryCountText->AddComponent(textComp);
+		mp_batteryCountText->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.065f, WINDOW->m_clientHeight * 0.75f, 0 });
+	}
 	
 }
 
@@ -35,6 +47,7 @@ void UIBatteryCharge::OnStart()
 {
 	mp_batteryChargeRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.075f, WINDOW->m_clientHeight * 0.825f, 0 });
 	mp_batteryCharge->mp_transform->SetWorldPosition({ m_basePosX, WINDOW->m_clientHeight * 0.825f, 0 });
+	mp_batteryCountText->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.06f, WINDOW->m_clientHeight * 0.75f, 0 });
 }
 
 void UIBatteryCharge::OnUpdate()
@@ -46,6 +59,14 @@ void UIBatteryCharge::OnUpdate()
 		
 	}
 	mp_batteryChargeRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.07f, WINDOW->m_clientHeight * 0.825f, 0 });
+
+	Player* player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
+	m_batteryCount = player->GetBatteryCount();
+
+	Text* t = mp_batteryCountText->GetComponent<TextRendererComponent>().mp_text;
+	std::string txt = std::to_string(m_batteryCount);
+	t->SetText(txt);
+	mp_batteryCountText->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.06f, WINDOW->m_clientHeight * 0.75f, 0 });
 }
 
 void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
@@ -54,9 +75,10 @@ void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& coll
 
 void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 {
-	float percentRemaining = (currentCharge / maxCharge) * 100.f;
-	if (percentRemaining <= m_percent && m_percent >= 0)
+	float percentRemaining = (currentCharge / maxCharge);
+	if (percentRemaining <= m_batteryremaining && m_percent > 0)
 	{
+		m_batteryremaining -= 0.1f;
 		m_percent -= 10.f;
 		float newScaleX = m_percent / 100.f;
 		mp_batteryCharge->mp_transform->SetWorldScale({ newScaleX, 1.f, 1.f });
@@ -71,7 +93,8 @@ void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 
 void UIBatteryCharge::ResetUI()
 {
-	m_percent = 90.f;
+	m_batteryremaining = 0.9f;
+	m_percent = 100.f;
 	mp_batteryCharge->mp_transform->SetWorldScale({ 1.f, 1.f, 1.f });
 	mp_batteryCharge->mp_transform->SetWorldPosition({ m_basePosX, WINDOW->m_clientHeight * 0.825f, 0 });
 }

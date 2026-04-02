@@ -38,6 +38,7 @@ enum class TagCollision : size
 enum class TagObject : size
 {
 	_Player,
+	_Flashlight,
 	_Camera,
 	_Floor,
 	_WallPaper,
@@ -48,6 +49,11 @@ enum class TagObject : size
 	
 	_Button,
 	_Box,
+
+	_Locker,
+	_Battery,
+
+	_ClimbObject,
 };
 
 enum class TagScene : size
@@ -57,8 +63,6 @@ enum class TagScene : size
 	_GameOver,
 	_Inventory
 };
-
-//PlayerConditions
 
 #include "FrameworkGame.h"
 

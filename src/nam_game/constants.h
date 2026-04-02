@@ -23,3 +23,6 @@ constexpr float SPRINT_BAR_RECT_RATIO_X = 0.00286458340f;
 constexpr float SPRINT_BAR_RATIO_X = 0.002604166666f;
 
 
+constexpr float XM_PIDIV6 = 0.523598f;
+
+

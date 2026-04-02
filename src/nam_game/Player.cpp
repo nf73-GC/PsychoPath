@@ -2,9 +2,10 @@
 #include "Player.h"
 #include "constants.h"
 #include "UISprintBar.h"
-using namespace DirectX;
-
 #include "MeshRendererComponent.h"
+#include "ClimbingObject.h"
+
+using namespace DirectX;
 
 void Player::OnInit()
 {
@@ -47,8 +48,10 @@ void Player::OnInit()
 	
 	m_speed = PLAYER_SPEED;
 	m_sprintLimit = PLAYER_RUN_LIMIT;
+
 	m_slideTimer.Init(PLAYER_SLIDE_DURATION, false, true);
 	m_timeBeforeSlide.Init(PLAYER_PAUSE_BETWEEN_SLIDE, false, true);
+	m_timerBeforeClimb.Init(3.f);
 
 	mp_textCanJump = GetScene()->CreateGameObject<GameObject>();
 	{
@@ -91,9 +94,10 @@ void Player::OnUpdate()
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
-
 	HandleInputs();
-	CheckState(dt);
+	CheckStates(dt);
+
+	m_timerBeforeClimb.Update(dt);
 
 	//Time Before Slide Again
 	if (m_doSlide == true)
@@ -129,6 +133,7 @@ void Player::OnUpdate()
 	}
 
 	m_isGrounded = false;
+	m_isClimbing = false;
 }
 
 void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
@@ -140,6 +145,29 @@ void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo
 	{
 		m_isGrounded = true;
 	}
+	else if(tagOther == (int)TagObject::_ClimbObject )
+	{
+		m_isClimbing = true;
+		if(m_enterCollideClimb == false && m_timerBeforeClimb.IsTargetReached() == true)
+		{
+			ClimbingObject* co = (ClimbingObject*)GetScene()->GetGameObject(other);
+			XMFLOAT3 size = co->GetSize();
+			if (size.x > size.z)
+			{
+				m_currentClimbNormal = { 0,0,1 };
+			}
+			else
+			{
+				m_currentClimbNormal = { 1,0,0 };
+			}
+
+			Climb();
+			m_enterCollideClimb = true;
+			m_timerBeforeClimb.Pause();
+		}
+	
+	}
+
 }
 
 void Player::OnDestroy()
@@ -147,7 +175,7 @@ void Player::OnDestroy()
 	GetComponent<MeshRendererComponent>().DeleteMeshInstance();
 }
 
-void Player::CheckState(float dt)
+void Player::CheckStates(float dt)
 {
 	if (m_stateManager.IsActiveState(States::_IDLE) == true)
 	{
@@ -199,7 +227,11 @@ void Player::CheckState(float dt)
 	}
 	if (m_stateManager.IsActiveState(States::_CLIMB) == true)
 	{
-
+		m_speed = (PLAYER_SPEED * 0.5f) * dt;
+		if (m_isClimbing == false)
+		{
+			DownClimb();
+		}
 	}
 	if (m_stateManager.IsActiveState(States::_DEATH) == true)
 	{
@@ -227,7 +259,6 @@ void Player::CheckState(float dt)
 		std::string txt = "Can Jump : " + state;
 		t->SetText(txt);
 	}
-
 	{
 		Text* t = mp_textCanSlide->GetComponent<TextRendererComponent>().mp_text;
 		std::string state = !m_doSlide && m_isGrounded && m_stateManager.IsActiveState(States::_RUN) ? std::string("Yes") : std::string("No");
@@ -244,6 +275,15 @@ void Player::HandleInputs()
 
 	GamePad* p_0 = Input::GetGamePad(0);
 	HandleCamera(p_0);
+
+	if (m_stateManager.IsActiveState(States::_HIDE) == true)
+	{
+		if (Input::IsKeyDown('E'))
+		{
+			SwitchHideState();
+		}
+		return;
+	}	
 
 	//-----WALK-----//
 	if (m_stateManager.IsActiveState(States::_CLIMB) == false)
@@ -268,37 +308,56 @@ void Player::HandleInputs()
 	//-----IDLE-----//
 	if (m_localMoveDir.x == m_localMoveDir.z && m_localMoveDir.z == 0)
 	{
-		m_stateManager.SetExclusiveActiveState(States::_IDLE);
+		if(m_stateManager.IsActiveState(States::_CLIMB) == false 
+			&& m_stateManager.IsActiveState(States::_HIDE) == false)
+			m_stateManager.SetExclusiveActiveState(States::_IDLE);
 	}
-	//-----JUMP-----//
-	if ((Input::IsKeyDown(VK_SPACE) || p_0->IsButtonDown(KeyButton::A)) && m_isGrounded == true)
+	
+	if (m_stateManager.IsActiveState(States::_CLIMB) == false)
 	{
-		Jump(5.f);
+		//-----RUN-----//
+		if (Input::IsKeyDown(VK_LSHIFT) || p_0->IsButtonDown(KeyButton::LThumb))
+		{
+			//std::cout << "PLAYER : RUN" << std::endl;
+			m_stateManager.ToggleState(States::_RUN);
+			if (m_sprintLimit <= 0.f)
+				m_stateManager.DesactivateState(States::_RUN);
+		}
+
+		//-----JUMP-----//
+		if ((Input::IsKeyDown(VK_SPACE) || p_0->IsButtonDown(KeyButton::A)) && m_isGrounded == true)
+		{
+			Jump(5.f);
+		}
+
+		//-----CROUCH-----//
+		if (Input::IsKeyDown(VK_LCONTROL) || p_0->IsButtonDown(KeyButton::RThumb))
+		{
+			Crouch();
+		}
+		else if (Input::IsKeyUp(VK_LCONTROL) || p_0->IsButtonUp(KeyButton::RThumb))
+		{
+			StandUp();
+		}
+
+		//-----INTERACTION-----//
+		if (Input::IsKeyDown('F') || p_0->IsButtonDown(KeyButton::B))
+		{
+			mp_flashlight->SwitchLight();
+		}
+		if (Input::IsKeyDown('R') && m_batteryCount >= 1 || p_0->IsButtonDown(KeyButton::X) && m_batteryCount >= 1)
+		{
+			DecreaseBatteryCount();
+			mp_flashlight->StartReplaceTimer();
+		}
 	}
-	//-----RUN-----//
-	if (Input::IsKeyDown(VK_LSHIFT) || p_0->IsButtonDown(KeyButton::LThumb))
+
+	if (m_stateManager.IsActiveState(States::_CLIMB) == true)
 	{
-		//std::cout << "PLAYER : RUN" << std::endl;
-		m_stateManager.ToggleState(States::_RUN);
-		if (m_sprintLimit <= 0.f)
-			m_stateManager.DesactivateState(States::_RUN);
-	}
-	//-----CROUCH-----//
-	if (Input::IsKeyDown(VK_LCONTROL) || p_0->IsButtonDown(KeyButton::RThumb))
-	{
-		Crouch();
-	}
-	else if (Input::IsKeyUp(VK_LCONTROL) || p_0->IsButtonUp(KeyButton::RThumb))
-	{
-		StandUp();
-	}
-	if (Input::IsKeyDown('F') || p_0->IsButtonDown(KeyButton::B))
-	{
-		mp_flashlight->SwitchLight();
-	}
-	if (Input::IsKeyDown('R') || p_0->IsButtonDown(KeyButton::X))
-	{
-		mp_flashlight->StartReplaceTimer();
+		if (Input::IsKeyDown(VK_SPACE))
+		{
+			DownClimb();
+		}
 	}
 }
 
@@ -318,7 +377,7 @@ void Player::HandleCamera(GamePad* p_0)
 
 	if (Input::IsKeyDown(VK_ESCAPE)) { m_freeCam = !m_freeCam; }
 
-	if (m_freeCam == false)
+	else if (m_freeCam == false)
 	{
 		Input::HideMouse();
 
@@ -343,12 +402,31 @@ void Player::HandleCamera(GamePad* p_0)
 			m_camYPR.y += -p_0->GetRightStickY() * SENSITIVITY_CAMERA * 5.f;
 		}
 
-		m_camYPR.y = std::clamp(m_camYPR.y, -XM_PIDIV2, XM_PIDIV2);
+		if (m_stateManager.IsActiveState(States::_CLIMB) == true)
+		{
+			m_camYPR.y = std::clamp(m_camYPR.y, -XM_PIDIV2, XM_PIDIV2);
+			m_camYPR.x = std::clamp(m_camYPR.x, -XM_PIDIV2, XM_PIDIV2);
+		}
+		else
+		{
+			m_camYPR.y = std::clamp(m_camYPR.y, -XM_PIDIV2, XM_PIDIV2);
+		}
 		mp_transform->SetWorldYPR(m_camYPR.x, 0, 0);
 		appCamera->mp_transform->SetWorldYPR(m_camYPR.x, m_camYPR.y, 0);
 	}
 	else
 		Input::ShowMouse();
+}
+
+void Player::SwitchHideState()
+{
+	if (m_stateManager.IsActiveState(States::_HIDE) == false)
+	{
+		m_stateManager.SetExclusiveActiveState(States::_HIDE);
+		return;
+	}
+		
+	m_stateManager.DesactivateState(States::_HIDE);
 }
 
 void Player::Move(float speed)
@@ -363,19 +441,38 @@ void Player::Move(float speed)
 	XMVECTOR localMove = XMLoadFloat3(&m_localMoveDir);
 	localMove = XMVector3Normalize(localMove);
 
-	XMFLOAT3 f = mp_transform->GetLocalAxis(_Forward);
-	XMVECTOR forward = XMLoadFloat3(&f);
+	if (m_stateManager.IsActiveState(States::_CLIMB) == true)
+	{
+		XMVECTOR wallNormal = XMVectorSet(m_currentClimbNormal.x, m_currentClimbNormal.y, m_currentClimbNormal.z,0);
+		XMVECTOR worldUp = XMVectorSet(0, 1, 0, 0);
 
-	XMFLOAT3 r = mp_transform->GetLocalAxis(_Right);
-	XMVECTOR right = XMLoadFloat3(&r);
+		XMVECTOR ledgeSideDir = XMVector3Cross(wallNormal, worldUp);
+		ledgeSideDir = XMVector3Normalize(ledgeSideDir);
 
-	XMVECTOR moveDir = XMVectorScale(forward, XMVectorGetZ(localMove)) + XMVectorScale(right, XMVectorGetX(localMove));
-	moveDir = XMVector3Normalize(moveDir);
+		float horizontalInput = XMVectorGetX(localMove); 
+		XMVECTOR moveDir = XMVectorScale(ledgeSideDir, horizontalInput);
 
-	XMFLOAT3 t = {};
-	XMStoreFloat3(&t, XMVectorScale(moveDir, speed));
+		XMFLOAT3 t = {};
+		XMStoreFloat3(&t, XMVectorScale(moveDir, speed));
+		mp_transform->TranslateWorld(t);
+	}
+	else
+	{
+		XMFLOAT3 f = mp_transform->GetLocalAxis(_Forward);
+		XMVECTOR forward = XMLoadFloat3(&f);
 
-	mp_transform->TranslateWorld(t);
+		XMFLOAT3 r = mp_transform->GetLocalAxis(_Right);
+		XMVECTOR right = XMLoadFloat3(&r);
+
+		XMVECTOR moveDir = XMVectorScale(forward, XMVectorGetZ(localMove)) + XMVectorScale(right, XMVectorGetX(localMove));
+		moveDir = XMVector3Normalize(moveDir);
+
+		XMFLOAT3 t = {};
+		XMStoreFloat3(&t, XMVectorScale(moveDir, speed));
+		mp_transform->TranslateWorld(t);
+	}
+	
+	
 }
 
 void Player::Jump(float _impulse)
@@ -415,6 +512,60 @@ void Player::StandUp()
 	mp_transform->SetWorldPosition(pos);
 	XMFLOAT3 scale = { 1.f, 2.f, 1.f };
 	mp_transform->SetWorldScale(m_size);
+}
+
+void Player::Climb()
+{
+	m_stateManager.SetExclusiveActiveState(States::_CLIMB);
+	GetComponent<PhysicComponent>().m_useGravity = false;
+	mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x
+		, mp_transform->GetWorldPosition().y, mp_transform->GetWorldPosition().z });
+
+	//Rotate Camera
+	/*App* app = App::Get();
+	GameObject* appCamera = app->GetCamera();
+	XMVECTOR vectRotation = XMQuaternionRotationAxis(XMVectorSet(0, 1, 0, 0), XM_PIDIV6);
+	XMFLOAT4 rotation;
+	XMStoreFloat4(&rotation, vectRotation);
+	appCamera->mp_transform->SetWorldRotation(rotation);*/
+
+	
+}
+
+void Player::DownClimb()
+{
+	m_stateManager.DesactivateState(States::_CLIMB);
+	GetComponent<PhysicComponent>().m_useGravity = true;
+	m_enterCollideClimb = false;
+	m_timerBeforeClimb.ResetProgress();
+	m_timerBeforeClimb.Resume();
+	//mp_transform->SetWorldPosition({ mp_transform->GetWorldPosition().x + 0.25f
+	//	, mp_transform->GetWorldPosition().y, mp_transform->GetWorldPosition().z });
+	/*App* app = App::Get();
+	GameObject* appCamera = app->GetCamera();
+	XMVECTOR vectRotation = XMQuaternionRotationAxis(XMVectorSet(0, 1, 0, 0), -XM_PIDIV6);
+	XMFLOAT4 rotation;
+	XMStoreFloat4(&rotation, vectRotation);
+	appCamera->mp_transform->SetWorldRotation(rotation);*/
+
+	
+}
+
+int Player::GetBatteryCount()
+{
+	return m_batteryCount;
+}
+
+void Player::IncreaseBatteryCount()
+{
+	m_batteryCount++;
+}
+
+void Player::DecreaseBatteryCount()
+{
+	m_batteryCount--;
+	if (m_batteryCount <= 0)
+		m_batteryCount = 0;
 }
 
 void Player::UpdateChilds()

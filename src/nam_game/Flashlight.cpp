@@ -2,10 +2,11 @@
 #include "Flashlight.h"
 #include "constants.h"
 #include "UIBatteryCharge.h"
+
 void Flashlight::OnInit()
 {
 	SetBehavior();
-
+	SetTag((int)TagObject::_Flashlight);
 	m_stateManager.Init({ StatesFlashlight::_ON, StatesFlashlight::_OFF, StatesFlashlight::_RELOAD, StatesFlashlight::_BATTERY_DOWN, StatesFlashlight::_STROKING});
 	m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
 	
@@ -38,6 +39,8 @@ void Flashlight::OnInit()
 	AddComponent(lc);
 
 	mp_batteryCharge = GetScene()->CreateGameObject<UIBatteryCharge>();
+	
+	m_playerSwitch = false;
 }
 
 void Flashlight::OnStart()
@@ -69,9 +72,8 @@ void Flashlight::OnUpdate()
 		m_batteryLevel.Pause();
 	}
 
-	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime()) * 100.f;
-
-	if (timeRemaining <= 50.f)
+	float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime());
+	if (timeRemaining <= 0.3f && m_playerSwitch == false)
 	{
 		m_stateManager.ActivateState(StatesFlashlight::_STROKING);
 	}
@@ -119,6 +121,7 @@ void Flashlight::ReplaceBattery()
 {
 	if (m_replaceTimer.IsTargetReached() == true)
 	{
+		m_playerSwitch = false;
 		m_replaceTimer.ResetProgress();
 		m_replaceTimer.Pause();
 		m_batteryLevel.ResetProgress();
@@ -162,12 +165,25 @@ void Flashlight::SwitchLight()
 		AudioManager::PlaySound("Flashlight", 1.f);
 		m_stateManager.ActivateState(StatesFlashlight::_OFF);
 		m_stateManager.DesactivateState(StatesFlashlight::_ON);
+		if (m_stateManager.IsActiveState(StatesFlashlight::_STROKING) == true)
+		{
+			m_playerSwitch = true;
+			m_stateManager.DesactivateState(StatesFlashlight::_STROKING);
+		}
 	}
-	else if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true && m_stateManager.IsActiveState(StatesFlashlight::_STROKING) == false)
+	else if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true)
 	{
 		AudioManager::PlaySound("Flashlight", 1.f);
 		m_stateManager.ActivateState(StatesFlashlight::_ON);
 		m_stateManager.DesactivateState(StatesFlashlight::_OFF);
+		float timeRemaining = (m_batteryLevel.GetProgress() / m_batteryLevel.GetTargetTime());
+		if (timeRemaining <= 0.3f)
+		{
+			m_playerSwitch = false;
+			m_stateManager.ActivateState(StatesFlashlight::_STROKING);
+		}
+		
+		
 	}
 }
 
@@ -216,4 +232,10 @@ void Flashlight::StrokingLight(float dt)
 		m_activateTimer.Pause(); 
 	}
 }
+
+void Flashlight::SetFlashLightOff()
+{
+	m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
+}
+
 

@@ -9,6 +9,7 @@ void UISprintBar::OnInit()
 		SpriteRendererComponent spriteComp;
 		spriteComp.CreateSpriteInstance();
 		spriteComp.mp_sprite->BuildRect({ 100,23 }, { 1.f,1.f,1.f,1.f });
+		spriteComp.mp_sprite->SetDrawLayer(5);
 		mp_sprintBar->AddComponent(spriteComp);
 		mp_sprintBar->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.15f, WINDOW->m_clientHeight * 0.9f, 0 });
 		mp_sprintBar->mp_transform->SetWorldScale({ WINDOW->m_clientWidth * SPRINT_BAR_RATIO_X, 1.f, 0.f });
@@ -20,6 +21,7 @@ void UISprintBar::OnInit()
 		spriteComp.CreateSpriteInstance();
 		spriteComp.mp_sprite->BuildRect({ 100,50 }, { 1.f,1.f,1.f,1.f });
 		spriteComp.mp_sprite->SetTexture((int)TagTexture::_SprintBar);
+		spriteComp.mp_sprite->SetDrawLayer(5);
 		mp_sprintBarRect->AddComponent(spriteComp);
 		mp_sprintBarRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.15f, WINDOW->m_clientHeight * 0.9f, 0 });
 		mp_sprintBarRect->mp_transform->SetWorldScale({ WINDOW->m_clientWidth * SPRINT_BAR_RECT_RATIO_X, 1.f, 0.f });

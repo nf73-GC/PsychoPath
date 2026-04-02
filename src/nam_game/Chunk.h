@@ -12,7 +12,8 @@ class Chunk
 {
 protected:
 	Scene* mp_owner = nullptr;
-
+	XMFLOAT3 m_chunkMinIndex;
+	XMFLOAT3 m_chunkMaxIndex;
 	UnMap<size, Room*> m_rooms;
 
 	void UnLoad();
@@ -33,7 +34,12 @@ public:
 	void ToggleRoom(size roomTag);
 
 	Room* GetRoom(size roomTag);
+	UnMap<size, Room*>& GetAllRooms();
+
+	void  SetChunkIndex(GameObject* p_go);
 
 	const size GetRoomsCount() const;
+	const XMFLOAT3& GetchunkMinIndex() const;
+	const XMFLOAT3& GetchunkMaxIndex() const;
 };
 

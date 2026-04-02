@@ -6,6 +6,8 @@
 Chunk::Chunk(Scene* p_owner)
 {
 	mp_owner = p_owner;
+	m_chunkMinIndex = {};
+	m_chunkMaxIndex = {};
 }
 
 Chunk::~Chunk()
@@ -100,7 +102,42 @@ Room* Chunk::GetRoom(size roomTag)
 	return it->second;
 }
 
+UnMap<size, Room*>& Chunk::GetAllRooms()
+{
+	
+	return m_rooms;
+}
+
+void Chunk::SetChunkIndex(GameObject* p_go)
+{
+	XMFLOAT3 goMinIndex = p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_minBounds;
+	XMFLOAT3 goMaxIndex = p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_maxBounds;
+
+	Print("Min : ",goMinIndex.x, "   ", goMinIndex.z);
+	Print("Max : ", goMaxIndex.x, "   ", goMaxIndex.z);
+	if (goMinIndex.x < m_chunkMinIndex.x)
+		m_chunkMinIndex.x = goMinIndex.x;
+	if (goMinIndex.z < m_chunkMinIndex.z)
+		m_chunkMinIndex.z = goMinIndex.z;
+
+	if (goMaxIndex.x > m_chunkMaxIndex.x)
+		m_chunkMaxIndex.x = goMaxIndex.x;
+	if (goMaxIndex.z > m_chunkMaxIndex.z)
+		m_chunkMaxIndex.z = goMaxIndex.z;
+
+}
+
 const size Chunk::GetRoomsCount() const
 {
 	return m_rooms.size();
+}
+
+const XMFLOAT3& Chunk::GetchunkMinIndex() const
+{
+	return m_chunkMinIndex;
+}
+
+const XMFLOAT3& Chunk::GetchunkMaxIndex() const
+{
+	return m_chunkMaxIndex;
 }

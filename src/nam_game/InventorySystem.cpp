@@ -22,8 +22,10 @@ namespace nam
 				if (c.m_inventoryInteraction != true)
 					return;
 
-				SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(e)->SetActive(false);
-
+				GameObject * g = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(e);
+				InventoryScene* scene = (InventoryScene *)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
+				scene->AddItems(g->m_name);
+				g->SetActive(false);
 
 			}
 		);

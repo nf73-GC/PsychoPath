@@ -58,6 +58,7 @@ void Player::OnInit()
 		std::string txt = "Can Jump : ";
 		t->SetText(txt);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		t->SetDrawLayer(5);
 		mp_textCanJump->AddComponent(textComp);
 		mp_textCanJump->mp_transform->SetWorldPosition({ 10, 30, 0 });
 	}
@@ -70,6 +71,7 @@ void Player::OnInit()
 		std::string txt = "Can Slide : ";
 		t->SetText(txt);
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		t->SetDrawLayer(5);
 		mp_textCanSlide->AddComponent(textComp);
 		mp_textCanSlide->mp_transform->SetWorldPosition({ 10, 50, 0 });
 	}

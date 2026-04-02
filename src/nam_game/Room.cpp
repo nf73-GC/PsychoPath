@@ -34,6 +34,11 @@ void Room::AddGameObjects(Vector<GameObject*> p_GOs)
 	}
 }
 
+Vector<GameObject*>& Room::GetGameObjects()
+{
+	return m_roomObjects;
+}
+
 void Room::Activate()
 {
 	for (GameObject* p_go : m_roomObjects)

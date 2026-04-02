@@ -2,6 +2,11 @@
 #include "TestSceneTeddy.h"
 #include "InteractComponent.h"
 
+#include "BlenderSceneCustom.h"
+
+#include "Chunk.h"
+#include "Room.h"
+
 void TestSceneTeddy::Init()
 {
 	APP->SetAmbientLightColor({ 1, 1, 1 });
@@ -24,30 +29,15 @@ void TestSceneTeddy::Init()
 	ObjectMeshComp.SetMeshInstance(p_objectMesh);
 	object->AddComponent(ObjectMeshComp);
 	object->SetTag((int)TagObject::_WallPaper);
-
+	object->m_name = "cube";
 	object->AddBoxCollider();
 
-	object->mp_transform->SetWorldPosition({ 0,1,0 });
+	object->mp_transform->SetWorldPosition({ 9,2,0 });
 	InteractComponent ic; 
 	ic.InitInteract(InteractionType::Inventory);
 	object->AddComponent(ic);
-
-	GameObject* pFloor = CreateGameObject<GameObject>();
-	pFloor->mp_transform->SetWorldScale({ 5,1,5 });
-	pFloor->mp_transform->SetWorldPosition({ 0,0,0 });
-
-	MeshRendererComponent FloorMeshComp;
-	FloorMeshComp.SetMeshInstance(p_mesh);
-	pFloor->AddComponent(FloorMeshComp);
-	pFloor->SetTag((int)TagObject::_Floor);
-
-	pFloor->AddBoxCollider((int)TagCollision::_Decor);
-
-	PhysicComponent floorPC;
-	floorPC.m_isKinematic = true;
-	floorPC.m_useGravity = false;
-
-	pFloor->AddComponent(floorPC);
+	
+	CreateGridChunks();
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -72,4 +62,70 @@ void TestSceneTeddy::LoadTextures()
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
 
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
+}
+
+void TestSceneTeddy::CreateGridChunks()
+{
+
+		float roomSize = 10.f;
+
+		Chunk* c1 = new Chunk(this);
+		m_chunks.push_back(c1);
+
+		BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
+
+		float scaleNode = 0.1f;
+
+		float sizeX = c1->GetchunkMaxIndex().x - c1->GetchunkMinIndex().x;
+		float sizeZ = c1->GetchunkMaxIndex().z - c1->GetchunkMinIndex().z;
+
+		int indexX = sizeX / scaleNode;
+		int indexZ = sizeZ / scaleNode;
+
+		float halfScaleNode = scaleNode * 0.5f;
+		DirectX::BoundingBox box;
+
+		box.Extents = { halfScaleNode,0,halfScaleNode };
+
+		Vector <GameObject*> chunkObjects;
+
+		for (auto& room : c1->GetAllRooms())
+		{
+			for (GameObject* go : room.second->GetGameObjects())
+			{
+				if (!go->HasComponent<BoxColliderComponent>())
+					continue;
+				chunkObjects.push_back(go);
+			}
+		}
+		XMFLOAT3 position = { c1->GetchunkMinIndex().x + halfScaleNode,0, c1->GetchunkMinIndex().z + halfScaleNode };
+		for (int i = 0; i < indexX; i++)
+		{
+			for (int j = 0; j < indexZ; j++)
+			{
+				box.Center = position;
+
+				bool found = false;
+
+				for (GameObject* go : chunkObjects)
+				{
+					if (box.Intersects(go->GetComponent<BoxColliderComponent>().m_box))
+					{
+						found = true;
+						break;
+					}
+					else
+						continue;
+				}
+				if (!found)
+						std::cout << "*";
+				else 
+					std::cout << " ";
+				position.z += scaleNode;
+			}
+			std::cout << " END " << std::endl;
+			position.z = c1->GetchunkMinIndex().z + halfScaleNode;
+			position.x += scaleNode ;
+		}
+		
 }

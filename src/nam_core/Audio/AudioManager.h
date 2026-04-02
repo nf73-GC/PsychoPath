@@ -31,6 +31,8 @@ namespace nam
 
 		static float m_globalVolume;
 
+		static float m_sfxVolume;
+		static float m_musicVolume;
 	public:
 		static void Init();
 		static void UpdateSoundsPool();

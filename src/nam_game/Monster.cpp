@@ -3,15 +3,14 @@
 
 void Monster::OnInit()
 {
-	m_animTimer.Init(1.f);
-
 	m_name = "Monster";
 	SetBehavior();
+	SetTag((int)TagObject::_Monster);
 
+	m_animTimer.Init(1.f);
 	mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 
 	float eyeHeight = m_height * 0.5f - 0.25f;
-
 	for (int x = -1; x < 2; x += 2)
 	{
 		mp_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, { (float)x * 0.15f, eyeHeight, 0.25f });
@@ -23,11 +22,7 @@ void Monster::OnInit()
 
 	MeshRendererComponent meshComp;
 	meshComp.SetMeshInstance(mp_mesh);
-
 	AddComponent(meshComp);
-
-	SetTag((int)TagObject::_Monster);
-
 	AddBoxCollider();
 
 	PhysicComponent pc;
@@ -36,11 +31,15 @@ void Monster::OnInit()
 	pc.m_isKinematic = false;
 	AddComponent(pc);
 
+	m_dontSeePlayerTimer.Init(5.f);
 	m_afkTimer.Init(2.f);
 }
 
 void Monster::OnStart()
 {
+	m_afkTimer.ResetProgress();
+	m_dontSeePlayerTimer.ResetProgress();
+
 	m_isPlayerCaught = false;
 	m_animTimer.ResetProgress();
 	GetComponent<PhysicComponent>().m_isKinematic = false;
@@ -81,19 +80,30 @@ void Monster::OnUpdate()
 
 	if (m_seek)
 	{
+		if (m_dontSeePlayerTimer.IsTargetReached())
+		{
+			SetSeek(false);
+			return;
+		}
+
 		mp_transform->LookToWorld(lookDir);
-		mp_transform->MoveWorld(dt, _Forward, { 1, 0, 1 });
+		mp_transform->MoveWorld(dt * m_speed, _Forward, { 1, 0, 1 });
+
+		if (IsSeeingPlayer(m, p, p_player, m_visionRange))
+			m_dontSeePlayerTimer.ResetProgress();
+		else
+			m_dontSeePlayerTimer.Update(dt);
+
+		return;
+	}
+
+	if (m_afkTimer.IsTargetReached())
+	{
+		if (IsSeeingPlayer(m, p, p_player, m_visionRange))
+			SetSeek(true);
 	}
 	else
-	{
-		if (m_afkTimer.IsTargetReached())
-		{
-			if (IsSeeingPlayer(m, p, p_player, 10.f))
-				SetSeek(true);
-		}
-		else
-			m_afkTimer.Update(dt);
-	}
+		m_afkTimer.Update(dt);
 }
 
 void Monster::OnEnd()
@@ -109,6 +119,15 @@ void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInf
 	{
 		if (tagOther == (int)TagObject::_Player)
 		{
+			GameObject* p_cam = APP->GetCamera();
+
+			XMVECTOR toMonsterV = XMLoadFloat3(&mp_transform->GetLocalAxis(_Forward));
+			toMonsterV *= -1;
+
+			XMFLOAT3 toMonster = {};
+			XMStoreFloat3(&toMonster, toMonsterV);
+			p_cam->mp_transform->LookToWorld(toMonster);
+
 			AudioManager::PlaySound("Jumpscare2", 1.f);
 			MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 			GetComponent<PhysicComponent>().m_isKinematic = true;
@@ -140,6 +159,8 @@ void Monster::SetSeek(bool state)
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
 		m_afkTimer.ResetProgress();
 	}
+
+	m_dontSeePlayerTimer.ResetProgress();
 }
 
 bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange)
@@ -206,7 +227,6 @@ bool Monster::IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player)
 void Monster::HandleJumpscareAnimation()
 {
 	GameObject* p_cam = APP->GetCamera();
-
 	float ratio = m_animTimer.GetProgress() / m_animTimer.GetTargetTime();
 	float distanceFromPlayer = 0.5f + pow((1 - ratio), 4) * 0.5f;
 
@@ -222,14 +242,8 @@ void Monster::HandleJumpscareAnimation()
 	XMVECTOR randomShakeV = XMLoadFloat3(&randomShake);
 
 	XMVECTOR monsterPosV = XMLoadFloat3(&camPos) + XMVectorScale(toCamV, distanceFromPlayer) + camUpV * offsetY + randomShakeV;
-
 	XMFLOAT3 monsterPos = {};
 	XMStoreFloat3(&monsterPos, monsterPosV);
 
-	toCamV *= -1;
-	XMFLOAT3 toCam = {};
-	XMStoreFloat3(&toCam, toCamV);
-
 	mp_transform->SetWorldPosition(monsterPos);
-	mp_transform->LookToWorld(toCam);
 }

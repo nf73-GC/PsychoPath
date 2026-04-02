@@ -14,6 +14,8 @@ namespace nam
 	Vector<ma_sound*> AudioManager::m_activeSounds = {};
 
 	float AudioManager::m_globalVolume = 1.f;
+	float AudioManager::m_sfxVolume = 1.f;
+	float AudioManager::m_musicVolume = 1.f;
 
 	void AudioManager::Init()
 	{
@@ -142,7 +144,7 @@ namespace nam
 		ma_sound* newSound = m_activeSounds.back();
 
 		ma_sound_init_copy(&m_engine, &it->second.m_soundRef, 0, nullptr, newSound);
-		ma_sound_set_volume(newSound, m_globalVolume * it->second.m_refVolume * volumeScale);
+		ma_sound_set_volume(newSound, m_globalVolume * it->second.m_refVolume * volumeScale * m_sfxVolume);
 
 		if (spatialized)
 		{
@@ -175,7 +177,7 @@ namespace nam
 
 		m_currentMusic = &it->second.m_musicRef;
 	
-		SetCurrentMusicVolume(m_globalVolume * it->second.m_refVolume * volumeScale);
+		SetCurrentMusicVolume(m_globalVolume * it->second.m_refVolume * volumeScale * m_musicVolume);
 		ma_sound_set_looping(m_currentMusic, (ma_bool32)looped);
 		ResumeCurrentMusic();
 	}
@@ -229,12 +231,12 @@ namespace nam
 
 		for (auto& [key, sound] : m_sounds)
 		{
-			ma_sound_set_volume(m_currentMusic, m_globalVolume * sound.m_refVolume);
+			ma_sound_set_volume(m_currentMusic, m_globalVolume * sound.m_refVolume * m_sfxVolume);
 		}
 
 		for (auto& [key, music] : m_musics)
 		{
-			ma_sound_set_volume(m_currentMusic, m_globalVolume * music.m_refVolume);
+			ma_sound_set_volume(m_currentMusic, m_globalVolume * music.m_refVolume * m_musicVolume);
 		}
 	}
 }

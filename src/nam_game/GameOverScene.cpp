@@ -8,9 +8,9 @@ void GameOverScene::Init()
 	LoadAssets();
 
 	m_textsKeyframes.push_back({ 0.f, " " });
-	m_textsKeyframes.push_back({ 2.f, "Tu ne peux pas abandonner." });
-	m_textsKeyframes.push_back({ 5.f, "Nous avons besoin de toi." });
-	m_textsKeyframes.push_back({ 8.f, "C'est pour cela que..." });
+	m_textsKeyframes.push_back({ 3.f, "Tu ne peux pas abandonner." });
+	m_textsKeyframes.push_back({ 6.f, "Nous avons besoin de toi." });
+	m_textsKeyframes.push_back({ 9.f, "C'est pour cela que..." });
 
 	m_animFadingTimer.Init(2.f);
 
@@ -52,7 +52,7 @@ void GameOverScene::Start()
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 
-	m_animTextTimer.Init(9.f);
+	m_animTextTimer.Init(10.f);
 
 	m_animationBegin = true;
 	m_animTextTimer.ResetProgress();

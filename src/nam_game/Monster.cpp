@@ -133,6 +133,7 @@ void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInf
 			GetComponent<PhysicComponent>().m_isKinematic = true;
 			gameObject->SetActive(false);
 			m_isPlayerCaught = true;
+
 			return;
 		}
 	}

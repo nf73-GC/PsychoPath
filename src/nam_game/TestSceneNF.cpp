@@ -12,12 +12,6 @@
 
 void TestSceneNF::Init()
 {
-	float intensity = 0.f;
-	APP->SetAmbientLightColor({ intensity, intensity, intensity });
-
-	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
-	p_sun->SetToDirectionalLight(1.f, { 0, -1, 0 }, { 1, 1, 1 });*/
-
 	LoadAssets();
 
 	AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
@@ -77,6 +71,9 @@ void TestSceneNF::Init()
 
 void TestSceneNF::Start()
 {
+	float intensity = 0.f;
+	APP->SetAmbientLightColor({ intensity, intensity, intensity });
+
 	AudioManager::PlayMusic("Ambient2", 1.f, true, true);
 
 	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });

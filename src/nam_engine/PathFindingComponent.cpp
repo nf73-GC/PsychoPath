@@ -31,12 +31,14 @@ namespace nam
 		}
 	}
 
-	void PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
+	XMFLOAT3& PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
 	{
 		Node * n = mp_grid->GetNode(floor, col, row);
 		n->m_id = m_id;
 		mp_position = n;
 		StartNewCheckpoint();
+
+		return n->m_pos;
 	}
 
 	void PathFindingComponent::SetPosition(size_t floor, size_t col, size_t row)

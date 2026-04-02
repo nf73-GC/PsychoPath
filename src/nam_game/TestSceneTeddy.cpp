@@ -6,6 +6,7 @@
 
 #include "Chunk.h"
 #include "Room.h"
+#include "PathFinding.h"
 
 void TestSceneTeddy::Init()
 {
@@ -23,6 +24,8 @@ void TestSceneTeddy::Init()
 	p_objectMesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);
 
+	CreateGridChunks();
+
 	GameObject* object = CreateGameObject<GameObject>();
 
 	MeshRendererComponent ObjectMeshComp;
@@ -33,12 +36,16 @@ void TestSceneTeddy::Init()
 	object->AddBoxCollider();
 
 	object->mp_transform->SetWorldPosition({ 9,2,0 });
+
 	InteractComponent ic;
 	ic.InitInteract(InteractionType::Inventory);
 	object->AddComponent(ic);
 
-	CreateGridChunks();
-
+	PathFindingComponent pc;
+	pc.InitPathfinding(m_Grid, 1);
+	XMFLOAT3 position = pc.SetStartPosition(0, 36, 0);
+	object->mp_transform->SetWorldPosition({ position.x,1,position .z});
+	object->AddComponent(pc);
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 }
@@ -92,107 +99,97 @@ void TestSceneTeddy::CreateGridChunks()
 	int nodeAmountZ = sizeZ / scaleNode;
 
 	Vector <GameObject*> chunkObjects;
-	for (auto& room : c1->GetAllRooms())
-	{
-		for (GameObject* go : room.second->GetGameObjects())
+		for (auto& room : c1->GetAllRooms())
 		{
-			if (!go->IsTag((int)TagObject::_Floor))
-				continue;
+			for (GameObject* go : room.second->GetGameObjects())
+			{
+				if (!go->IsTag((int)TagObject::_Floor))
+					continue;
+
+				chunkObjects.push_back(go);
+			}
+		}
+
+		XMFLOAT3 position = { chunkMin.x + halfScaleNode, 0, chunkMin.z + halfScaleNode };
+
+		Vector<Vector<std::pair<char, XMFLOAT3>>> grid;
 
 
-		for (int i = 0; i < indexX; i++)
+		for (int x = 0; x < nodeAmountX; x++)
 		{
 			Vector<std::pair<char, XMFLOAT3>> col;
 
-			for (int j = 0; j < indexZ; j++)
+			position.x = chunkMin.x + halfScaleNode + x * scaleNode;
+
+			for (int z = 0; z < nodeAmountZ; z++)
 			{
 				std::pair<char, XMFLOAT3> row;
 
+				position.z = chunkMin.z + halfScaleNode + z * scaleNode;
+
+				DirectX::BoundingBox box;
+				box.Extents = { halfScaleNode, 2.f, halfScaleNode };
 				box.Center = position;
-			chunkObjects.push_back(go);
-		}
-	}
 
-	XMFLOAT3 position = { chunkMin.x + halfScaleNode, 0, chunkMin.z + halfScaleNode };
-
-	for (int x = 0; x < nodeAmountX; x++)
-	{
-		position.x = chunkMin.x + halfScaleNode + x * scaleNode;
-
-		for (int z = 0; z < nodeAmountZ; z++)
-		{
-			position.z = chunkMin.z + halfScaleNode + z * scaleNode;
-
-			DirectX::BoundingBox box;
-			box.Extents = { halfScaleNode, 2.f, halfScaleNode };
-			box.Center = position;
-
-			bool found = false;
-
-			for (GameObject* go : chunkObjects)
-			{
-				Mesh* p_mesh = go->GetComponent<MeshRendererComponent>().mp_mesh;
-
-				XMFLOAT3 goPos = go->mp_transform->GetWorldPosition();
-				XMVECTOR goPosV = XMLoadFloat3(&goPos);
+				bool found = false;
 
 				for (GameObject* go : chunkObjects)
 				{
-					if (box.Intersects(go->GetComponent<BoxColliderComponent>().m_box))
+					Mesh* p_mesh = go->GetComponent<MeshRendererComponent>().mp_mesh;
+
+					XMFLOAT3 goPos = go->mp_transform->GetWorldPosition();
+					XMVECTOR goPosV = XMLoadFloat3(&goPos);
+
+					XMVECTOR extentsV = (XMLoadFloat3(&p_mesh->m_maxBounds) - XMLoadFloat3(&p_mesh->m_minBounds)) * 0.5f;
+					XMFLOAT3 goExtents = {};
+					XMStoreFloat3(&goExtents, extentsV);
+
+					DirectX::BoundingBox goBox;
+					goBox.Center = goPos;
+					goBox.Extents = goExtents;
+
+					auto result = box.Intersects(goBox);
+
+					if (result == true)
 					{
 						found = true;
-						Print("position de la box : x : " , go->GetComponent<BoxColliderComponent>().m_box.Center.x," z : " , go->GetComponent<BoxColliderComponent>().m_box.Center.z);
 						break;
 					}
-					else
-						continue;
 				}
+
 				if (found)
 				{
+					std::cout << "[ ]";
 					row.first = ' ';
+
 					row.second = position;
 				}
 				else
 				{
+					std::cout << "[*]";
 					row.first = '*';
 					row.second = position;
 				}
-
 				col.push_back(row);
 
-				position.z += scaleNode;
 			}
-
 			grid.push_back(col);
-
-			position.z = c1->GetchunkMinIndex().z + halfScaleNode;
-			position.x += scaleNode;
+			std::cout << std::endl;
 		}
-				XMVECTOR extentsV = (XMLoadFloat3(&p_mesh->m_maxBounds) - XMLoadFloat3(&p_mesh->m_minBounds)) * 0.5f;
-				XMFLOAT3 goExtents = {};
-				XMStoreFloat3(&goExtents, extentsV);
+		//system("pause");
+		InitGridAndCheckPoint(grid);
+}
 
-				DirectX::BoundingBox goBox;
-				goBox.Center = goPos;
-				goBox.Extents = goExtents;
-		
-				auto result = box.Intersects(goBox);
+void TestSceneTeddy::InitGridAndCheckPoint(Vector<Vector<std::pair<char, XMFLOAT3>>>& grid)
+{
+	m_Grid = new Grid;
 
-				if (result == true)
-				{
-					found = true;
-					break;
-				}
-			}
+	m_Grid->InitGrid(grid);
 
-			if (found)
-				std::cout << "[#]";
-			else
-				std::cout << "   ";
-		}
-
-		std::cout << std::endl;
-	}
-
-	system("pause");
+	if (m_Grid->GetNode(0, 0, 26)->m_isWalkable )
+		m_Grid->GetNode(0, 0, 26)->m_isACheckPoint = true;
+	if (m_Grid->GetNode(0, 14, 68)->m_isWalkable)
+		m_Grid->GetNode(0, 14, 68)->m_isACheckPoint = true;
+	if (m_Grid->GetNode(0, 36, 12)->m_isWalkable)
+		m_Grid->GetNode(0, 36, 12)->m_isACheckPoint = true;
 }

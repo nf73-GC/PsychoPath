@@ -22,7 +22,7 @@ namespace nam
 		void setPatrol(bool choice);
 
 		void StartNewCheckpoint();
-		void SetStartPosition(size_t floor, size_t col, size_t row);
+		XMFLOAT3& SetStartPosition(size_t floor, size_t col, size_t row);
 		void SetPosition(size_t floor , size_t col ,size_t row);
 		void GoToNextPath();
 		bool SetNewPosition();

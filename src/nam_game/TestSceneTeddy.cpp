@@ -50,6 +50,11 @@ void TestSceneTeddy::Start()
 
 void TestSceneTeddy::Update()
 {
+
+	if (Input::IsKeyDown('P'))
+	{
+		Print("x : ", mp_player->mp_transform->GetWorldPosition().x, " z : ", mp_player->mp_transform->GetWorldPosition().z);
+	}
 }
 
 void TestSceneTeddy::End()
@@ -75,7 +80,7 @@ void TestSceneTeddy::CreateGridChunks()
 
 		BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
 
-		float scaleNode = 0.1f;
+		float scaleNode = 1.0f;
 
 		float sizeX = c1->GetchunkMaxIndex().x - c1->GetchunkMinIndex().x;
 		float sizeZ = c1->GetchunkMaxIndex().z - c1->GetchunkMinIndex().z;
@@ -86,7 +91,7 @@ void TestSceneTeddy::CreateGridChunks()
 		float halfScaleNode = scaleNode * 0.5f;
 		DirectX::BoundingBox box;
 
-		box.Extents = { halfScaleNode,0,halfScaleNode };
+		box.Extents = { halfScaleNode,10,halfScaleNode };
 
 		Vector <GameObject*> chunkObjects;
 
@@ -96,10 +101,13 @@ void TestSceneTeddy::CreateGridChunks()
 			{
 				if (!go->HasComponent<BoxColliderComponent>())
 					continue;
+				if (!go->IsTag((int)TagObject::_Floor))
+					continue;
 				chunkObjects.push_back(go);
 			}
 		}
-		XMFLOAT3 position = { c1->GetchunkMinIndex().x + halfScaleNode,0, c1->GetchunkMinIndex().z + halfScaleNode };
+		XMFLOAT3 position = { c1->GetchunkMinIndex().x + halfScaleNode,1, c1->GetchunkMinIndex().z + halfScaleNode };
+
 		for (int i = 0; i < indexX; i++)
 		{
 			for (int j = 0; j < indexZ; j++)
@@ -113,20 +121,21 @@ void TestSceneTeddy::CreateGridChunks()
 					if (box.Intersects(go->GetComponent<BoxColliderComponent>().m_box))
 					{
 						found = true;
+						Print("position de la box : x : " , go->GetComponent<BoxColliderComponent>().m_box.Center.x," z : " , go->GetComponent<BoxColliderComponent>().m_box.Center.z);
 						break;
 					}
 					else
 						continue;
 				}
-				if (!found)
-						std::cout << "*";
+				if (found)
+						std::cout << " ";
 				else 
-					std::cout << " ";
+					std::cout << "*";
 				position.z += scaleNode;
 			}
-			std::cout << " END " << std::endl;
+			std::cout << std::endl;
 			position.z = c1->GetchunkMinIndex().z + halfScaleNode;
-			position.x += scaleNode ;
+			position.x += scaleNode;
 		}
 		
 }

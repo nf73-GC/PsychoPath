@@ -110,20 +110,34 @@ UnMap<size, Room*>& Chunk::GetAllRooms()
 
 void Chunk::SetChunkIndex(GameObject* p_go)
 {
-	XMFLOAT3 goMinIndex = p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_minBounds;
-	XMFLOAT3 goMaxIndex = p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_maxBounds;
+	
+	
+	XMVECTOR minBounds = XMLoadFloat3(&p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_minBounds);
 
-	Print("Min : ",goMinIndex.x, "   ", goMinIndex.z);
-	Print("Max : ", goMaxIndex.x, "   ", goMaxIndex.z);
-	if (goMinIndex.x < m_chunkMinIndex.x)
-		m_chunkMinIndex.x = goMinIndex.x;
-	if (goMinIndex.z < m_chunkMinIndex.z)
-		m_chunkMinIndex.z = goMinIndex.z;
+	XMVECTOR maxBounds = XMLoadFloat3(&p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_maxBounds);
 
-	if (goMaxIndex.x > m_chunkMaxIndex.x)
-		m_chunkMaxIndex.x = goMaxIndex.x;
-	if (goMaxIndex.z > m_chunkMaxIndex.z)
-		m_chunkMaxIndex.z = goMaxIndex.z;
+	XMFLOAT3 position = p_go->mp_transform->GetWorldPosition();
+	XMVECTOR center = XMLoadFloat3(&position);
+
+	XMVECTOR goMin = center + minBounds;
+	XMFLOAT3 goMinValue;
+	XMStoreFloat3(&goMinValue, goMin);
+
+	XMVECTOR goMax = center + maxBounds;
+	XMFLOAT3 goMaxValue;
+	XMStoreFloat3(&goMaxValue, goMax);
+
+	Print("x : ", position.x, " z : ", position.z);
+
+	if (goMinValue.x < m_chunkMinIndex.x)
+		m_chunkMinIndex.x = goMinValue.x;
+	if (goMinValue.z < m_chunkMinIndex.z)
+		m_chunkMinIndex.z = goMinValue.z;
+
+	if (goMaxValue.x > m_chunkMaxIndex.x)
+		m_chunkMaxIndex.x = goMaxValue.x;
+	if (goMaxValue.z > m_chunkMaxIndex.z)
+		m_chunkMaxIndex.z = goMaxValue.z;
 
 }
 

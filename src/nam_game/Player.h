@@ -29,6 +29,7 @@ private :
 	GameObject* mp_ambientLight = nullptr;
 
 	bool m_isGrounded;
+	bool m_isClimbing;
 	bool m_doSlide;
 
 	float m_speed;
@@ -36,6 +37,7 @@ private :
 
 	Timer m_slideTimer;
 	Timer m_timeBeforeSlide;
+	Timer m_timerBeforeClimb;
 
 	GameObject* mp_textCanJump = nullptr;
 	GameObject* mp_textCanSlide = nullptr;
@@ -43,9 +45,13 @@ private :
 	XMFLOAT3 m_localMoveDir = { 0, 0, 0 };
 
 	bool m_freeCam = false;
-	DirectX::XMFLOAT3 m_camYPR = {};
+	XMFLOAT3 m_camYPR = {};
 
 	int m_batteryCount = 0;
+
+	XMFLOAT3 m_currentClimbNormal;
+
+	bool m_enterCollideClimb = false;
 
 public:
 	void OnInit() override;
@@ -65,11 +71,9 @@ public:
 	void Jump(float _impulse);
 	void Crouch();
 	void StandUp();
-	void ClimbLeftSide();
-	void DownClimbLeftSide();
-	void ClimbRightSide();
-	void DownClimbRightSide();
-	
+	void Climb();
+	void DownClimb();
+
 	int GetBatteryCount();
 	void IncreaseBatteryCount();
 	void DecreaseBatteryCount();

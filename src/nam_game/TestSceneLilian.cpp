@@ -41,7 +41,7 @@ void TestSceneLilian::Init()
 	}
 
 	mp_climbingObject = CreateGameObject<ClimbingObject>();
-	mp_climbingObject->mp_transform->SetWorldPosition({ -3.f, 1.5, 3.f });
+	mp_climbingObject->mp_transform->SetWorldPosition({ -3.f, 1.1f, 3.f });
 
 	GameObject* pFloor = CreateGameObject<GameObject>();
 	pFloor->mp_transform->SetWorldScale({ 5,1,5 });

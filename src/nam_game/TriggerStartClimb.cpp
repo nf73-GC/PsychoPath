@@ -29,12 +29,5 @@ void TriggerStartClimb::OnUpdate()
 
 void TriggerStartClimb::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
 {
-	GameObject* gameObject = GetScene()->GetGameObject(other);
-	int tagOther = gameObject->GetTag();
 
-	if (tagOther == (int)TagObject::_Player)
-	{
-		SetActive(false);
-	}
-	
 }

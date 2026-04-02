@@ -45,6 +45,7 @@ void TestSceneTeddy::Init()
 
 void TestSceneTeddy::Start()
 {
+
 }
 
 void TestSceneTeddy::Update()

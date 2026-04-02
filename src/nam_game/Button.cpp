@@ -1,0 +1,140 @@
+#include "pch.h"
+#include "Button.h"
+
+#include <Sprite.h>
+#include <SpriteRendererComponent.h>
+#include <ButtonComponent.h>
+
+void Button::OnInit()
+{
+	SetBehavior();
+	SetTag((int)TagObject::_Button);
+}
+
+void Button::OnStart()
+{
+}
+
+void Button::OnUpdate()
+{
+	Window& win = APP->GetWindow();
+
+	int start_width = APP->GetWindow().m_startWidth;
+	int start_height = APP->GetWindow().m_startHeight;
+
+	int win_width = APP->GetWindow().m_clientWidth;
+	int win_height = APP->GetWindow().m_clientHeight;
+
+	if (m_currWindowWidth == win_width && m_currWindowHeight == win_height)
+		return;
+
+	m_currWindowWidth = win_width;
+	m_currWindowHeight = win_height;
+
+	XMFLOAT2 half = { win_width * 0.5f, win_height * 0.5f };
+	XMFLOAT2 ratio = { (float)win_width / (float)start_width, (float)win_height / (float)start_height};
+
+	XMFLOAT3 newPos = { m_startPos.x * ratio.x, m_startPos.y * ratio.y, 0.f };
+	XMFLOAT2 newScale = { m_size.x * ratio.x, m_size.y * ratio.y };
+
+	mp_sprite->BuildRect(newScale, m_color, true);
+	mp_transform->SetWorldPosition(newPos);
+
+	if (mp_textGO == nullptr)
+		return;
+
+	if (mp_textGO->HasComponent<TextRendererComponent>() == false)
+		return;
+
+	Text* p_text = mp_textGO->GetComponent<TextRendererComponent>().mp_text;
+	p_text->SetCharacterSize({ ratio.x * m_textScale.x, ratio.y * m_textScale.y });
+
+	XMFLOAT2 offsetsText = p_text->GetOffsetsToCenter();
+	newPos.x -= offsetsText.x;
+	newPos.y -= offsetsText.y;
+	mp_textGO->mp_transform->SetWorldPosition(newPos);
+}
+
+void Button::OnDestroy()
+{
+}
+
+void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, int textureIdle, int texturePressed, std::function<void()> onClick)
+{
+	if (HasComponent<SpriteRendererComponent>())
+		return;
+
+	m_color = color;
+	m_startPos = pos;
+	m_size = dimensions;
+	m_textureIdle = textureIdle;
+	m_texturePressed = texturePressed;
+	m_onClick = onClick;
+
+	SpriteRendererComponent spriteComp;
+	mp_sprite = spriteComp.CreateSpriteInstance();
+	mp_sprite->BuildRect({ dimensions.x, dimensions.y }, m_color);
+	mp_sprite->SetToDynamic(4, 6);
+	mp_sprite->SetDrawLayer(1);
+	mp_sprite->SetTexture(m_textureIdle);
+	AddComponent(spriteComp);
+
+	ButtonComponent buttonComp;
+	buttonComp.OnHovered = [this]()
+	{	
+		m_hovered = true;
+		mp_sprite->SetColor(SaturateColor(2.f));
+		mp_sprite->SetTexture(m_texturePressed);
+		AudioManager::PlaySound("ButtonHover", 1.f);
+	};
+	buttonComp.OnLeft = [this]()
+	{
+		m_hovered = false;
+		mp_sprite->SetColor(SaturateColor(1.f));
+		mp_sprite->SetTexture(m_textureIdle);
+		AudioManager::PlaySound("ButtonRelease", 1.f);
+	};
+	buttonComp.OnClick = [this]() { m_hovered = false; m_onClick(); };
+	AddComponent(buttonComp);
+}
+
+void Button::AddText(std::string txt, XMFLOAT2 scale, XMFLOAT4 color)
+{
+	if (mp_textGO != nullptr)
+		return;
+
+	m_textScale = scale;
+
+	mp_textGO = GetScene()->CreateGameObject<GameObject>();
+	{
+		TextRendererComponent textComp;
+		Text* p_text = textComp.CreateTextInstance();
+		p_text->SetDatas({ 1.f, 1.f }, color, (int)TagTexture::_FontSen, "Sen");
+		p_text->SetText(txt);
+		p_text->SetDrawLayer(0);
+		p_text->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		mp_textGO->AddComponent(textComp);
+	}
+}
+
+void Button::SetColor(DirectX::XMFLOAT4 color)
+{
+	if (mp_sprite == nullptr)
+		return;
+
+	m_color = color;
+	mp_sprite->SetColor(m_color);
+}
+
+XMFLOAT4 Button::SaturateColor(float scale)
+{
+	XMVECTOR color = XMLoadFloat4(&m_color);
+
+	color *= scale;
+	XMFLOAT4 finalColor = {};
+	XMStoreFloat4(&finalColor, color);
+
+	finalColor.w = m_color.w;
+
+	return finalColor;
+}

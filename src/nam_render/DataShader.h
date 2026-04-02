@@ -11,6 +11,7 @@ namespace nam
         DirectX::XMFLOAT4X4 m_world = MathHelper::Identity4x4();
         DirectX::XMFLOAT4X4 m_invWorld = MathHelper::Identity4x4(); // Inverse Matrix
         int m_hasTexture = 0;
+        int m_isSkinned = 0;
     };
 
     struct CBufferViewProj3D
@@ -36,6 +37,11 @@ namespace nam
         DirectX::XMFLOAT3 m_albedo = { 1, 1, 1 };
         float m_roughness = 1.f;
         float m_metalness = 0;
+    };
+
+    struct CBUfferSkinning
+    {
+        DirectX::XMFLOAT4X4 m_boneTransforms[256];
     };
 
     struct CBufferSprite2D

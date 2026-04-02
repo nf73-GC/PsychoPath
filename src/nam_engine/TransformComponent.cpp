@@ -499,9 +499,11 @@ namespace nam
 
     // ==================== VECTEURS DE DIRECTION ====================
 
-    XMFLOAT3 TransformComponent::GetLocalAxis(LocalAxis axis)
+    const XMFLOAT3& TransformComponent::GetLocalAxis(LocalAxis axis)
     {
         UpdateDirectionVectors();
+
+        XMFLOAT3 error = {};
 
         switch (axis)
         {
@@ -513,7 +515,7 @@ namespace nam
             return m_right;
 
         default:
-            return { 0, 0, 0 };
+            return error;
         }
     }
 

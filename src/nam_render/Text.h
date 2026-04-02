@@ -26,7 +26,10 @@ namespace nam
 		bool m_dataSetted = false;
 		float m_kerning = 1.f;
 
-		DirectX::XMFLOAT2 m_characterSize = { 24, 24 };
+		DirectX::XMFLOAT2 m_characterSize = { 1, 1 };
+
+		//To make a default 32px character size
+		float m_inScale = 0.25f;
 	public:
 		Text();
 
@@ -41,6 +44,8 @@ namespace nam
 
 		const DirectX::XMFLOAT2& GetCharacterSize() const;
 		const float& GetKerning() const;
+
+		XMFLOAT2 GetOffsetsToCenter() const;
 
 		void SetKerning(float kerning);
 		void SetCharacterSize(DirectX::XMFLOAT2 size);

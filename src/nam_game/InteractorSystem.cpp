@@ -10,7 +10,7 @@ namespace nam
 		mp_text = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<GameObject>();
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 40.f,40.F }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
+		t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
 		t->SetText("E");
 		mp_text->AddComponent(textComp);
 	}
@@ -35,9 +35,13 @@ namespace nam
 		XMFLOAT3 screenPos;
 		XMStoreFloat3(&screenPos, projected);
 
-		XMFLOAT2 WorldToScreen = { screenPos.x, screenPos.y };
+		XMFLOAT2 worldToScreen = { screenPos.x, screenPos.y };
 
-		mp_text->mp_transform->SetWorldPosition({ screenPos.x , screenPos.y,0 });
+		XMFLOAT2 offsetsToCenter = mp_text->GetComponent<TextRendererComponent>().mp_text->GetOffsetsToCenter();
+		worldToScreen.x -= offsetsToCenter.x;
+		worldToScreen.y -= offsetsToCenter.y;
+
+		mp_text->mp_transform->SetWorldPosition({ worldToScreen.x , worldToScreen.y,0 });
 		mp_text->SetActive(true);
 	}
 
@@ -60,10 +64,13 @@ namespace nam
 					{
 						SetPositiontoInteract(t);
 						if (Input::IsKeyDown('E'))
+						{
 							c.ActivateInteraction(e);
+
+							if (c.OnTrigger != nullptr)
+								c.OnTrigger();
+						}
 					}
-
-
 			}
 		);
 	}

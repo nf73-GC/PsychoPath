@@ -70,6 +70,9 @@ namespace nam
 			adress = mp_matCB->Resource()->GetGPUVirtualAddress();
 			break;
 
+		case _Skinning:
+			adress = mp_skinningCB->Resource()->GetGPUVirtualAddress();
+
 		case _Sprite2D:
 			adress = mp_Sprite2D_CB->Resource()->GetGPUVirtualAddress();
 			break;
@@ -110,5 +113,7 @@ namespace nam
 
 		mp_Obj3D_CB = new UploadBuffer<CBufferObj3D>(p_device, 1024, true);
 		mp_lightCB = new UploadBuffer<CBufferLights>(p_device, 1, true);
+
+		mp_skinningCB = new UploadBuffer<CBUfferSkinning>(p_device, 1024, true);
 	}
 }

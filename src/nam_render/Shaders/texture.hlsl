@@ -37,6 +37,7 @@ cbuffer cbPerObject : register(b0)
 	float4x4 gWorld;
     float4x4 invGWorld;
     int hasTexture;
+    int isSkinned;
 };
 
 cbuffer cbViewProj : register(b1)
@@ -64,6 +65,11 @@ cbuffer cbMaterial : register(b3)
     float metalness;
 }
 
+cbuffer cbSkinning : register(b4)
+{
+    float4x4 BoneTransforms[256];
+};
+
 Texture2D gTexture : register(t0);
 SamplerState gSampler : register(s0);
 
@@ -73,6 +79,8 @@ struct VertexIn
     float4 Color : COLOR;
     float2 UV : TEXCOORDS;
     float3 NormalL : NORMAL;
+    uint4 BoneIndices : BLENDINDICES;
+    float4 BoneWeights : BLENDWEIGHTS;
 };
 
 struct VertexOut
@@ -87,26 +95,56 @@ struct VertexOut
 VertexOut VS(VertexIn vin)
 {
 	VertexOut vout;
+   
+    float4 worldPos = float4(0, 0, 0, 0);
     
-    float4 worldPos = mul(float4(vin.PosL, 1), gWorld);
+    if(false)
+    {
+        float4 pos = float4(vin.PosL, 1.0f);
+
+        float totalWeight = vin.BoneWeights.x + vin.BoneWeights.y + vin.BoneWeights.z + vin.BoneWeights.w;
+        if (totalWeight > 0.0f)
+        {
+            vin.BoneWeights /= totalWeight;
+        }
+        
+        float4 skinnedPos =
+        vin.BoneWeights.x * mul(pos, BoneTransforms[vin.BoneIndices.x]) +
+        vin.BoneWeights.y * mul(pos, BoneTransforms[vin.BoneIndices.y]) +
+        vin.BoneWeights.z * mul(pos, BoneTransforms[vin.BoneIndices.z]) +
+        vin.BoneWeights.w * mul(pos, BoneTransforms[vin.BoneIndices.w]);
+        
+        worldPos = mul(skinnedPos, gWorld);
+        vout.PosH = mul(worldPos, mul(view, proj));
+
+        float3 skinnedNormal = pos;
+        //vin.BoneWeights.x * mul(vin.NormalL, (float3x3) BoneTransforms[vin.BoneIndices.x]) +
+        //vin.BoneWeights.y * mul(vin.NormalL, (float3x3) BoneTransforms[vin.BoneIndices.y]) +
+        //vin.BoneWeights.z * mul(vin.NormalL, (float3x3) BoneTransforms[vin.BoneIndices.z]) +
+        //vin.BoneWeights.w * mul(vin.NormalL, (float3x3) BoneTransforms[vin.BoneIndices.w]);
+        
+        float3 worldNormal = mul(skinnedNormal, (float3x3) gWorld);
+        worldNormal = normalize(worldNormal);
+        vout.NormalH = worldNormal;
+        vout.Color = float4(vin.BoneIndices.x / 100.0f, 0, 0, 1);
+    }
+    else
+    {
+        worldPos = mul(float4(vin.PosL, 1), gWorld);
+        vout.PosH = mul(worldPos, mul(view, proj));
+        vout.NormalH = normalize(mul(vin.NormalL, (float3x3) gWorld));
+        vout.Color = vin.Color;
+    }
+   
+  
     vout.WorldPos = worldPos.xyz;
-
-    vout.PosH = mul(worldPos, mul(view, proj));
-
-    vout.Color = vin.Color;
-
     vout.UV = vin.UV;
-
-    // Transform normal to world space
-    vout.NormalH = normalize(mul(vin.NormalL, (float3x3) gWorld));
     
     return vout;
 }
 
 float4 PS(VertexOut pin) : SV_Target
 {
-    //return float4(normalize(pin.NormalH) * 0.5 + 0.5, 1);
-    
     float3 pixNormal = normalize(pin.NormalH);
     float3 pixToView = normalize(cameraPos - pin.WorldPos);
 

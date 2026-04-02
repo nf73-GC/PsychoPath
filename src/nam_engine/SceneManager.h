@@ -18,6 +18,8 @@ namespace nam
 
 		void Reset();
 
+		//Active this scene and desactivate the others
+		void SetExclusiveActiveScene(size sceneTag);
 		void SetActiveScene(size sceneTag, bool state);
 
 		Scene* CreateScene(size sceneTag);

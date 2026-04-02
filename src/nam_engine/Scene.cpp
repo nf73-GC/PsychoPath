@@ -64,12 +64,12 @@ namespace nam
 
 	void Scene::SetActive(bool active)
 	{
-		m_isActive = active;
-
 		if (m_isActive != active) // If the state changes
 		{
-			(m_isActive) ? Start() : End();
+			(active) ? Start() : End();
 		}
+
+		m_isActive = active;
 
 		SetActiveAllGameObjects(active);
 	}

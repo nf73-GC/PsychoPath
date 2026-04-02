@@ -12,6 +12,8 @@ namespace nam
 		_Lights,
 		_Material,
 
+		_Skinning,
+
 		_Sprite2D,
 		_Color2DOrtho,
 
@@ -26,6 +28,8 @@ namespace nam
 
 		UploadBuffer<CBufferLights>* mp_lightCB = nullptr;
 		UploadBuffer<CBufferMaterial>* mp_matCB = nullptr;
+
+		UploadBuffer<CBUfferSkinning>* mp_skinningCB = nullptr;
 
 		UploadBuffer<CBufferSprite2D>* mp_Sprite2D_CB = nullptr;
 		UploadBuffer<CBufferOrtho2D>* mp_orthoCB = nullptr;

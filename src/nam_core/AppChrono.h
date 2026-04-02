@@ -39,6 +39,8 @@ namespace nam
 		void Update();
 
 		void SetTimeWarp(float value); // Time Multiplier
+
+		//Pause the scaled time and real dt
 		void SetPauseState(bool state);
 		void TogglePause();
 

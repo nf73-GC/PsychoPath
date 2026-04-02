@@ -8,7 +8,6 @@ namespace nam
 	{
 		mp_grid = grid;
 		m_id = id;
-
 	}
 
 	void PathFindingComponent::setPatrol(bool choice)

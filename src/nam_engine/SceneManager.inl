@@ -19,7 +19,6 @@ namespace nam
 		m_scenes[sceneTag] = t;
 
 		t->Init();
-		t->Start();
 
 		return t;
 	}

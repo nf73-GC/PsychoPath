@@ -1001,6 +1001,11 @@ namespace nam
 		return m_materialTag;
 	}
 
+	void Mesh::SetAnimData(MeshAnimationModel* m)
+	{
+		mp_animModel = m;
+	}
+
 	void Mesh::UpdateMinMaxBounds()
 	{
 		if (m_vertices.size() == 0)

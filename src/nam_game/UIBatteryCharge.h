@@ -6,8 +6,12 @@ class UIBatteryCharge : public GameObject
 private:
 	GameObject* mp_batteryChargeRect = nullptr;
 	GameObject* mp_batteryCharge = nullptr;
-	float m_percent = 90.f;
+	float m_batteryremaining = 0.9f;
+	float m_percent = 100.f;
 	float m_basePosX = 0.f;
+
+	GameObject* mp_batteryCountText = nullptr;
+	int m_batteryCount = 0;
 
 public:
 	void OnInit() override;

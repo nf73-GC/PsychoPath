@@ -5,6 +5,7 @@ class NoiseObject;
 class Monster;
 
 class Door;
+class Locker;
 
 class TestScene : public Scene
 {
@@ -19,6 +20,8 @@ class TestScene : public Scene
 	NoiseObject* mp_vase = nullptr;
 
 	Door* mp_door = nullptr;
+
+	GameObject* mp_locker = nullptr;
 public:
 	void Init() override;
 

@@ -13,6 +13,10 @@ namespace nam
 
 	Vector<ma_sound*> AudioManager::m_activeSounds = {};
 
+	float AudioManager::m_globalVolume = 1.f;
+	float AudioManager::m_sfxVolume = 1.f;
+	float AudioManager::m_musicVolume = 1.f;
+
 	void AudioManager::Init()
 	{
 		if (ma_engine_init(nullptr, &m_engine) != MA_SUCCESS)
@@ -98,7 +102,7 @@ namespace nam
 		ma_sound_set_spatialization_enabled(&sfx.m_soundRef, MA_FALSE);
 	}
 
-	void AudioManager::LoadMusic(std::string name, std::string path)
+	void AudioManager::LoadMusic(std::string name, std::string path, float defaultVolume)
 	{
 		auto it = m_musics.find(name);
 
@@ -111,6 +115,7 @@ namespace nam
 		m_musics[name] = {};
 		MusicData& music = m_musics[name];
 		music.m_path = path;
+		music.m_refVolume = defaultVolume;
 
 		if (ma_sound_init_from_file(&m_engine, path.c_str(), MA_SOUND_FLAG_STREAM, nullptr, nullptr, &music.m_musicRef) != MA_SUCCESS)
 		{
@@ -139,7 +144,7 @@ namespace nam
 		ma_sound* newSound = m_activeSounds.back();
 
 		ma_sound_init_copy(&m_engine, &it->second.m_soundRef, 0, nullptr, newSound);
-		ma_sound_set_volume(newSound, it->second.m_refVolume * volumeScale);
+		ma_sound_set_volume(newSound, m_globalVolume * it->second.m_refVolume * volumeScale * m_sfxVolume);
 
 		if (spatialized)
 		{
@@ -153,7 +158,7 @@ namespace nam
 
 		ma_sound_start(newSound);
 	}
-	void AudioManager::PlayMusic(std::string name, float volume, bool looped, bool resetMusicIfSame)
+	void AudioManager::PlayMusic(std::string name, float volumeScale, bool looped, bool resetMusicIfSame)
 	{
 		auto it = m_musics.find(name);
 
@@ -172,7 +177,7 @@ namespace nam
 
 		m_currentMusic = &it->second.m_musicRef;
 	
-		SetCurrentMusicVolume(volume);
+		SetCurrentMusicVolume(m_globalVolume * it->second.m_refVolume * volumeScale * m_musicVolume);
 		ma_sound_set_looping(m_currentMusic, (ma_bool32)looped);
 		ResumeCurrentMusic();
 	}
@@ -218,5 +223,20 @@ namespace nam
 		ma_engine_listener_set_position(&m_engine, 0, pos.x, pos.y, pos.z);
 		ma_engine_listener_set_direction(&m_engine, 0, forward.x, forward.y, forward.z); // forward vers +Z
 		ma_engine_listener_set_world_up(&m_engine, 0, up.x, up.y, up.z);   // up = +Y ou +Z selon ton axe vertical
+	}
+
+	void AudioManager::SetGlobalVolume(float val)
+	{
+		m_globalVolume = val;
+
+		for (auto& [key, sound] : m_sounds)
+		{
+			ma_sound_set_volume(m_currentMusic, m_globalVolume * sound.m_refVolume * m_sfxVolume);
+		}
+
+		for (auto& [key, music] : m_musics)
+		{
+			ma_sound_set_volume(m_currentMusic, m_globalVolume * music.m_refVolume * m_musicVolume);
+		}
 	}
 }

@@ -53,6 +53,8 @@ namespace nam
         void SetMaterialTag(int tag);
         const int GetMaterialTag() const override;
 
+        void SetAnimData(MeshAnimationModel* m);
+
         //Doesn't copy GPU datas
         //The target mesh will receive This mesh data
         //Can be risky to use 

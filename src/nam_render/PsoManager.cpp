@@ -15,7 +15,7 @@ namespace nam
 	{
 		if (mp_rootSign3D == nullptr)
 			mp_rootSign3D = RootSignature::Create(
-				{ ConstantBufferView, ConstantBufferView, ConstantBufferView, ConstantBufferView },
+				{ ConstantBufferView, ConstantBufferView, ConstantBufferView, ConstantBufferView, ConstantBufferView },
 				{ DescriptorTableDesc(ShaderResourceView, MAX_TEXTURES, 0) });
 
 		if (mp_rootSignDrawParticle == nullptr)
@@ -121,6 +121,9 @@ namespace nam
 		p_IL->Add("COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 12);
 		p_IL->Add("TEXCOORDS", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 28);
 		p_IL->Add("NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 36);
+
+		p_IL->Add("BLENDINDICES", 0, DXGI_FORMAT_R32G32B32A32_UINT, 0, 48);
+		p_IL->Add("BLENDWEIGHTS", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 0, 64);
 
 		p_IL->Build();
 

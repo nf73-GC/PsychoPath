@@ -19,7 +19,7 @@ namespace nam
 			{
 				if (c.m_interaction != InteractionType::Inventory)
 					return;
-				if (c.m_isPlayerInteract != true)
+				if (c.m_inventoryInteraction != true)
 					return;
 
 				GameObject * g = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(e);

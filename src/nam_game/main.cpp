@@ -12,29 +12,43 @@
 
 #include "TestSceneNF.h"
 #include "TestSceneTeddy.h"
+#include "MenuScene.h"
+#include "GameOverScene.h"
+#include "TestSceneLilian.h"
 
 using namespace nam;
+
+inline void LoadFontSheets(App* p_app)
+{
+	FontManager::LoadFnt("Sen", "../../res/Font Sheets/sen.fnt");
+	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
+
+	FontManager::LoadFnt("Spooky", "../../res/Font Sheets/spooky.fnt");
+	APP->LoadTexture(L"../../res/Font Sheets/spooky.dds", (int)TagTexture::_FontSpooky, false);
+}
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, int cmdShow)
 {
 	App* app = App::Get(hInstance, 1280, 720);
 
-	/*Light* p_sun = LIGHT_MANAGER.CreateLight();
-	p_sun->SetToDirectionalLight(1.f, { 1, -1, 0 }, { 1, 1, 1 });*/
-
-	FontManager::LoadFnt("Sen", "../../res/Font Sheets/sen.fnt");
-
+	LoadFontSheets(app);
+	
 	ColliderSystem* cs = ECS.AddSystem<ColliderSystem>();
 	cs->AddRestriction((int)TagCollision::_Decor, (int)TagCollision::_Decor);
 
-	/*NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
-	ns->SetMonsterTag((int)TagObject::_Monster);*/
-
+	NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
+	ns->SetMonsterTag((int)TagObject::_Monster);
 
 	//ECS.AddSystem<PathFindingSystem>();
 
-	SCENE_MANAGER.CreateScene<TestSceneTeddy>((int)TagScene::_Main);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true);
+	SCENE_MANAGER.CreateScene<MenuScene>((int)TagScene::_MainMenu);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, true);
+
+	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, false);
+
+	SCENE_MANAGER.CreateScene<GameOverScene>((int)TagScene::_GameOver);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_GameOver, false);
 
 	InventorySystem* ivs = ECS.AddSystem<InventorySystem>();
 	ivs->InitMenuScene();

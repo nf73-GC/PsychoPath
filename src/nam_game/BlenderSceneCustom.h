@@ -24,6 +24,7 @@ private:
 
 	static void HandleCollider(std::string name, GameObject* p_go);
 	static void HandleTagFloor(std::string name, GameObject* p_go);
+	static void HandleTagWall(std::string name, GameObject* p_go);
 
 	static void HandleChunkRoom(Chunk* p_chunk, Scene* p_scene, std::string name, GameObject* p_go);
 };

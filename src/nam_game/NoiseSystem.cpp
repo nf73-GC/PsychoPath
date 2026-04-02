@@ -40,6 +40,8 @@ void NoiseSystem::Update(Ecs& ecs)
 			XMFLOAT3 soundPos = transform.GetWorldPosition();
 			AudioManager::PlaySound(nc.m_soundName, nc.m_soundScale, soundPos, true);
 			
+			p_scene->GetGameObject(entity)->SetActive(false);
+
 			if (p_monster == nullptr)
 				return;
 

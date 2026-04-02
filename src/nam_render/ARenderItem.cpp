@@ -98,9 +98,13 @@ namespace nam
 
 		m_dirty = true;
 	}
-	void ARenderItem::SetTexture(size textureTag)
+	void ARenderItem::SetTexture(int textureTag)
 	{
-		m_useTexture = true;
+		if (textureTag < 0)
+			m_useTexture = false;
+		else
+			m_useTexture = true;
+
 		m_textureTag = textureTag;
 	}
 	const int ARenderItem::IsUsingTexture() const
@@ -222,6 +226,11 @@ namespace nam
 	void ARenderItem::SetVisibilty(bool state)
 	{
 		m_visibility = state;
+	}
+
+	MeshAnimationModel* ARenderItem::GetAnimModel() const
+	{
+		return mp_animModel;
 	}
 
 	void ARenderItem::AddToGlobalMesh(Vector<Vertex>& vertices, Vector<u32>& indices, DirectX::XMFLOAT3 offset, DirectX::XMFLOAT3 ypr)

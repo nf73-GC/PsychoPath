@@ -96,6 +96,7 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
         HandleCollider(name, p_go);
    
         HandleTagFloor(name, p_go);
+        HandleTagWall(name, p_go);
 
         HandleChunkRoom(p_chunk, p_scene, name, p_go);
 
@@ -225,6 +226,16 @@ void BlenderSceneCustom::HandleTagFloor(std::string name, GameObject* p_go)
     if (std::regex_search(name, patternTagFloor))
     {
         p_go->SetTag((int)TagObject::_Floor);
+    }
+}
+
+void BlenderSceneCustom::HandleTagWall(std::string name, GameObject* p_go)
+{
+    std::regex patternTagWall("wall");
+
+    if (std::regex_search(name, patternTagWall))
+    {
+        p_go->SetTag((int)TagObject::_WallPaper);
     }
 }
 

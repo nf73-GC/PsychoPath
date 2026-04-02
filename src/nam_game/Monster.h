@@ -4,11 +4,21 @@
 class Monster : public nam::GameObject
 {
 	Mesh* mp_mesh = nullptr;
-	bool m_seek = false;
-	float m_fov = XM_PIDIV4;
-	Timer m_afkTimer;
 
+	//Stats
 	float m_height = 2.f;
+	float m_speed = 1.f;
+	float m_fov = XM_PIDIV4;
+	float m_visionRange = 15.f;
+
+	//Seeking
+	Timer m_afkTimer; 
+	Timer m_dontSeePlayerTimer;
+	bool m_seek = false;
+
+	//Animation
+	bool m_isPlayerCaught = false;
+	Timer m_animTimer;
 
 public:
 	void OnInit() override;
@@ -25,5 +35,7 @@ private:
 	bool IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange);
 
 	bool IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player);
+
+	void HandleJumpscareAnimation();
 };
 

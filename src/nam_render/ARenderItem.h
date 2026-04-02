@@ -18,6 +18,8 @@ namespace nam
 		_Text
 	};
 
+    struct MeshAnimationModel;
+
 	struct ARenderItem
 	{
     public:
@@ -65,6 +67,8 @@ namespace nam
         u32 m_id = INVALID_ID;
 
         bool m_visibility = true;
+
+        MeshAnimationModel* mp_animModel = nullptr;
     public:
         ~ARenderItem();
 
@@ -77,7 +81,7 @@ namespace nam
         void BindBuffers();
 
         void SetColor(DirectX::XMFLOAT4 color);
-        void SetTexture(size textureTag);
+        void SetTexture(int textureTag);
         const int IsUsingTexture() const;
         const UINT GetTextureTag() const;
 
@@ -97,6 +101,8 @@ namespace nam
 
         const bool IsVisible() const;
         void SetVisibilty(bool state);
+
+        MeshAnimationModel* GetAnimModel() const;
 
     protected:
         void AddToGlobalMesh(Vector<Vertex>& vertices, Vector<u32>& indices, DirectX::XMFLOAT3 offset, DirectX::XMFLOAT3 ypr);

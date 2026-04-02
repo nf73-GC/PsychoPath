@@ -4,15 +4,6 @@
 void Door::OnInit()
 {
 	SetBehavior();
-
-	Mesh* mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	mp_mesh->BuildBox(m_dimensions, { 1, 1, 1, 1 });
-	mp_mesh->SetTexture((int)TagTexture::_Wood);
-
-	MeshRendererComponent meshComp;
-	meshComp.SetMeshInstance(mp_mesh);
-	AddComponent(meshComp);
-
 	SetTag((int)TagObject::_WallIsolate);
 
 	AddBoxCollider((int)TagCollision::_Decor);
@@ -32,7 +23,12 @@ void Door::OnStart()
 	int pivotSens = m_rightPivot ? 1 : -1;
 
 	m_pivotPoint = mp_transform->GetWorldPosition();
-	m_pivotPoint.x += pivotSens * m_dimensions.x * 0.5f;
+
+	XMFLOAT3 right = (mp_transform->GetLocalAxis(LocalAxis::_Right));
+
+	m_pivotPoint.x += right.x * pivotSens * m_dims.width * 0.5f;
+	m_pivotPoint.y += right.y * pivotSens * m_dims.width * 0.5f;
+	m_pivotPoint.z += right.z * pivotSens * m_dims.width * 0.5f;
 }
 
 void Door::OnUpdate()
@@ -94,8 +90,12 @@ void Door::OnDestroy()
 {
 }
 
-void Door::SetProperties(bool rightPivot, bool inner, float maxAngle, float animDuration)
+void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, float maxAngle, float animDuration)
 {
+	_ASSERT(!HasComponent<MeshRendererComponent>() && "Door Already Setted");
+
+	m_dims = dimensions;
+
 	m_rightPivot = rightPivot;
 	m_inner = inner;
 	m_maxAngle = maxAngle;
@@ -103,7 +103,14 @@ void Door::SetProperties(bool rightPivot, bool inner, float maxAngle, float anim
 	if (animDuration > 0)
 		m_animTimer.SetTargetTime(animDuration);
 
-	OnStart();
+	Mesh* mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	mp_mesh->BuildBox({ m_dims.width, m_dims.height, m_dims.depth }, { 1, 1, 1, 1 });
+	mp_mesh->SetTexture((int)TagTexture::_Wood);
+
+	MeshRendererComponent meshComp;
+	meshComp.SetMeshInstance(mp_mesh);
+	AddComponent(meshComp);
+
 }
 
 void Door::HandleAnimation()
@@ -117,7 +124,12 @@ void Door::HandleAnimation()
 
 	float dtheta = (m_maxAngle * dt) / m_animTimer.GetTargetTime();
 
-	mp_transform->RotateAroundWorld(m_pivotPoint, { 0, 1, 0 }, sens * pivotSens * inner * dtheta);
+	XMFLOAT3 up = mp_transform->GetLocalAxis(_Up);
+
+	if(up.x + up.y + up.z == 0.f)
+		up = { 1, 0, 0 };
+
+	mp_transform->RotateAroundWorld(m_pivotPoint, up, sens * pivotSens * inner * dtheta);
 	m_animTimer.Update(CHRONO.GetScaledDeltaTime());
 
 	if (m_animTimer.IsTargetReached())

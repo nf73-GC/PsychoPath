@@ -3,10 +3,6 @@
 
 void UIObject::OnInit()
 {
-	m_sizeScale = { 0,0 };
-	m_posScale = { -1,-1 };
-	m_windowSize = { 0,0 };
-
 	SetBehavior();
 }
 
@@ -17,72 +13,78 @@ void UIObject::OnStart()
 
 void UIObject::OnUpdate()
 {
+	XMFLOAT2 windowStartSize = APP->GetWindow().GetSize(true);
+	XMFLOAT2 windowSize = APP->GetWindow().GetSize(false);
 
-	if ((int)m_windowSize.x == (int)APP->GetWindow().m_clientWidth && (int)m_windowSize.y == (int)APP->GetWindow().m_clientHeight)
+	if ((int)m_currentWinSize.x == (int)windowSize.x && (int)m_currentWinSize.y == (int)windowSize.y)
 		return;
 
-	m_windowSize = { (float)APP->GetWindow().m_clientWidth ,(float)APP->GetWindow().m_clientHeight };
+	m_currentWinSize = windowSize;
+	XMFLOAT2 ratio = { m_currentWinSize.x / windowStartSize.x, m_currentWinSize.y / windowStartSize.y };
 
-	if (HasComponent<SpriteRendererComponent>())
+	if (mp_sprite)
 	{
-		GetComponent<SpriteRendererComponent>().mp_sprite->BuildRect({ m_windowSize.x * m_sizeScale.x,m_windowSize.y * m_sizeScale.y }, XMFLOAT4{ 1,1,1,1 }, true);
+		mp_sprite->BuildRect({ m_defaultScale.x * ratio.x, m_defaultScale.y * ratio.y }, XMFLOAT4{ 1,1,1,1 }, true);
+		mp_transform->SetWorldPosition({ m_defaultPos.x * ratio.x ,m_defaultPos.y * ratio.y ,0 });
+	}
+	else if(mp_text)
+	{
+		mp_text->SetCharacterSize({ m_defaultScale.x * ratio.x, m_defaultScale.y * ratio.y });
+
+		XMFLOAT2 offset = mp_text->GetOffsetsToCenter();
+		mp_transform->SetWorldPosition({ m_defaultPos.x * ratio.x  - offset.x, m_defaultPos.y * ratio.y - offset.y ,0 });
 	}
 
-	mp_transform->SetWorldPosition({ m_windowSize.x * m_posScale.x ,m_windowSize.y * m_posScale.y ,0 });
 }
 
-void UIObject::SetSizeScale(XMFLOAT2 scale)
+void UIObject::CreateSprite(XMFLOAT2 pos, XMFLOAT2 size, int textureTag)
 {
-	m_sizeScale = scale;
-}
+	if (mp_sprite || mp_text)
+	{
+		_ASSERT(false && "Already Init");
+		return;
+	}
 
-void UIObject::SetPosScale(XMFLOAT2 scale)
-{
-	m_posScale = scale;
-	mp_transform->SetWorldPosition({ m_windowSize.x * m_posScale.x ,m_windowSize.y * m_posScale.y ,0 });
-}
+	SpriteRendererComponent spriteComp;
+	mp_sprite = spriteComp.CreateSpriteInstance();
+	mp_sprite->SetTexture(textureTag);
 
-void UIObject::SetPosScaleWithValue(XMFLOAT2 pos)
-{
-	m_posScale.x = pos.x / (float)APP->GetWindow().m_clientWidth;
-	m_posScale.y = pos.y / (int)APP->GetWindow().m_clientHeight;
-}
+	m_defaultPos = pos;
+	m_defaultScale = size;
 
-void UIObject::SetSpriteLayer(int layer)
-{
-	GetComponent<SpriteRendererComponent>().mp_sprite->SetDrawLayer(layer);
-}
+	mp_sprite->BuildRect(size, XMFLOAT4{ 1,1,1,1 });
+	mp_sprite->SetToDynamic(4, 6);
 
-void UIObject::SetText(std::string name)
-{
-	GetComponent<TextRendererComponent>().mp_text->SetText(name);
-}
-void UIObject::SetTextLayer(int layer)
-{
-	GetComponent<TextRendererComponent>().mp_text->SetDrawLayer(layer);
-}
-
-void UIObject::CreateSprite(TagTexture tag)
-{
-	SpriteRendererComponent  spriteComp;
-
-	Sprite* s = spriteComp.CreateSpriteInstance();
-	s->SetTexture((int)TagTexture::_Inventory);
-
-	s->BuildRect({ m_windowSize.x * 0.75f,m_windowSize.y * 0.75f }, XMFLOAT4{ 1,1,1,1 });
-	s->SetToDynamic(4, 6);
 	AddComponent(spriteComp);
-
 }
 
-void UIObject::CreateText(std::string name)
+void UIObject::CreateText(XMFLOAT2 pos, std::string txt, float scale, XMFLOAT4 color, size textureTag, std::string fontName)
 {
+	if (mp_sprite || mp_text)
+	{
+		_ASSERT(false && "Already Init");
+		return;
+	}
+
+	m_name = txt;
+
+	m_defaultPos = pos;
+	m_defaultScale = { scale, scale };
+
 	TextRendererComponent textComp;
-	Text* t = textComp.CreateTextInstance();
-	t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
-	t->SetText(name);
-	t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-	m_name = name;
+	mp_text = textComp.CreateTextInstance();
+	mp_text->SetDatas(m_defaultScale, color, textureTag, fontName);
+	mp_text->SetText(txt);
+	mp_text->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
 	AddComponent(textComp);
 }
 
+void UIObject::SetPosition(XMFLOAT2 pos)
+{
+	m_defaultPos = pos;
+}
+
+void UIObject::SetScale(XMFLOAT2 scale)
+{
+	m_defaultScale = scale;
+}

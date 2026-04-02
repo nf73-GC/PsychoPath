@@ -16,15 +16,21 @@ void UIObject::OnUpdate()
 	XMFLOAT2 windowStartSize = WINDOW->GetSize(true);
 	XMFLOAT2 windowSize = WINDOW->GetSize(false);
 
-	if ((int)m_currentWinSize.x == (int)windowSize.x && (int)m_currentWinSize.y == (int)windowSize.y)
-		return;
+	if (m_forceReplacement == false)
+	{
+		if ((int)m_currentWinSize.x == (int)windowSize.x && (int)m_currentWinSize.y == (int)windowSize.y)
+			return;
+	}
+	else
+		m_forceReplacement = false;
+
 
 	m_currentWinSize = windowSize;
 	XMFLOAT2 ratio = { m_currentWinSize.x / windowStartSize.x, m_currentWinSize.y / windowStartSize.y };
 
 	if (mp_sprite)
 	{
-		mp_sprite->BuildRect({ m_defaultScale.x * ratio.x, m_defaultScale.y * ratio.y }, XMFLOAT4{ 1,1,1,1 }, true);
+		mp_sprite->BuildRect({ m_defaultScale.x * ratio.x, m_defaultScale.y * ratio.y }, mp_sprite->m_color, true);
 		mp_transform->SetWorldPosition({ m_defaultPos.x * ratio.x ,m_defaultPos.y * ratio.y ,0 });
 	}
 	else if(mp_text)
@@ -34,10 +40,9 @@ void UIObject::OnUpdate()
 		XMFLOAT2 offset = mp_text->GetOffsetsToCenter();
 		mp_transform->SetWorldPosition({ m_defaultPos.x * ratio.x  - offset.x, m_defaultPos.y * ratio.y - offset.y ,0 });
 	}
-
 }
 
-void UIObject::CreateSprite(XMFLOAT2 pos, XMFLOAT2 size, int textureTag)
+void UIObject::CreateSprite(XMFLOAT2 pos, XMFLOAT2 size, XMFLOAT4 color, int textureTag)
 {
 	if (mp_sprite || mp_text)
 	{
@@ -52,7 +57,7 @@ void UIObject::CreateSprite(XMFLOAT2 pos, XMFLOAT2 size, int textureTag)
 	m_defaultPos = pos;
 	m_defaultScale = size;
 
-	mp_sprite->BuildRect(size, XMFLOAT4{ 1,1,1,1 });
+	mp_sprite->BuildRect(size, color);
 	mp_sprite->SetToDynamic(4, 6);
 
 	AddComponent(spriteComp);
@@ -79,12 +84,14 @@ void UIObject::CreateText(XMFLOAT2 pos, std::string txt, float scale, XMFLOAT4 c
 	AddComponent(textComp);
 }
 
-void UIObject::SetPosition(XMFLOAT2 pos)
+void UIObject::SetUiPosition(XMFLOAT2 pos)
 {
+	m_forceReplacement = true;
 	m_defaultPos = pos;
 }
 
-void UIObject::SetScale(XMFLOAT2 scale)
+void UIObject::SetUiScale(XMFLOAT2 scale)
 {
+	m_forceReplacement = true;
 	m_defaultScale = scale;
 }

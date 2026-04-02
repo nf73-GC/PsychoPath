@@ -1,51 +1,37 @@
 #include "pch.h"
 #include "UIBatteryCharge.h"
 
+#include "UIObject.h"
+
 void UIBatteryCharge::OnInit()
 {
 	SetBehavior();
 
+	XMFLOAT2 winStartSize = WINDOW->GetSize(true);
+	m_uiPos = { winStartSize.x - 125.f, winStartSize.y - 75.f };
+
 	m_basePosX = WINDOW->m_clientWidth * 0.065f;
 	
-	mp_batteryChargeRect = GetScene()->CreateGameObject<GameObject>();
+	mp_batterySprite = GetScene()->CreateGameObject<UIObject>();
 	{
-		SpriteRendererComponent spriteComp;
-		spriteComp.CreateSpriteInstance();
-		spriteComp.mp_sprite->BuildRect({ 150,75 }, { 1.f,1.f,1.f,0.85f });
-		spriteComp.mp_sprite->SetTexture((int)TagTexture::_BatteryCharge);
-		mp_batteryChargeRect->AddComponent(spriteComp);
-		mp_batteryChargeRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.075f, WINDOW->m_clientHeight * 0.825f, 0 });
-		spriteComp.mp_sprite->SetDrawLayer(5);
+		mp_batterySprite->CreateSprite({ 0, 0 }, { m_batterySize.x * 1.4f, m_batterySize.y * 1.8f }, { 1, 1, 1, 1 }, (int)TagTexture::_BatteryCharge);
+		mp_batterySprite->mp_sprite->SetDrawLayer(5);
 	}
 
-	mp_batteryCharge = GetScene()->CreateGameObject<GameObject>();
+	mp_batteryCharge = GetScene()->CreateGameObject<UIObject>();
 	{
-		SpriteRendererComponent spriteComp;
-		spriteComp.CreateSpriteInstance();
-		spriteComp.mp_sprite->BuildRect({ 100,50 }, { 1.f,1.f,1.f,1.f });
-		mp_batteryCharge->AddComponent(spriteComp);
-		mp_batteryCharge->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.065f, WINDOW->m_clientHeight * 0.825f, 0 });
-		spriteComp.mp_sprite->SetDrawLayer(5);
+		mp_batteryCharge->CreateSprite({ 0, 0 }, m_batterySize, {1, 1, 1, 1}, - 1);
+		mp_batteryCharge->mp_sprite->SetDrawLayer(5);
 	}
-
-	
 }
 
 void UIBatteryCharge::OnStart()
 {
-	mp_batteryChargeRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.075f, WINDOW->m_clientHeight * 0.825f, 0 });
-	mp_batteryCharge->mp_transform->SetWorldPosition({ m_basePosX, WINDOW->m_clientHeight * 0.825f, 0 });
+	ResetUI();
 }
 
 void UIBatteryCharge::OnUpdate()
 {
-	if (Input::IsKeyDown('N'))
-	{
-		
-		SpriteRendererComponent spriteComp = mp_batteryChargeRect->GetComponent<SpriteRendererComponent>();
-		
-	}
-	mp_batteryChargeRect->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.07f, WINDOW->m_clientHeight * 0.825f, 0 });
 }
 
 void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
@@ -54,24 +40,27 @@ void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& coll
 
 void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 {
+	XMFLOAT2 winStartSize = WINDOW->GetSize(true);
+
 	float percentRemaining = (currentCharge / maxCharge) * 100.f;
 	if (percentRemaining <= m_percent && m_percent >= 0)
 	{
-		m_percent -= 10.f;
 		float newScaleX = m_percent / 100.f;
-		mp_batteryCharge->mp_transform->SetWorldScale({ newScaleX, 1.f, 1.f });
-		float baseWidth = 100.0f;
-		float offset = (baseWidth * (1.f - newScaleX)) * 0.5f;
-		float startPosX = WINDOW->m_clientWidth * 0.065f;
-		float newPosX = (startPosX - offset);
-		mp_batteryCharge->mp_transform->SetWorldPosition({ newPosX, WINDOW->m_clientHeight * 0.825f, 0 });
-	}
+		mp_batteryCharge->SetUiScale({m_batterySize.x * newScaleX, m_batterySize.y});
+		float offset = (m_batterySize.x * (1.f - newScaleX));
+		float newPosX = (m_uiPos.x - offset * 0.5f);
 
+		mp_batteryCharge->SetUiPosition({ newPosX, m_uiPos.y});
+		m_percent -= 10.f;
+	}
 }
 
 void UIBatteryCharge::ResetUI()
 {
-	m_percent = 90.f;
-	mp_batteryCharge->mp_transform->SetWorldScale({ 1.f, 1.f, 1.f });
-	mp_batteryCharge->mp_transform->SetWorldPosition({ m_basePosX, WINDOW->m_clientHeight * 0.825f, 0 });
+	XMFLOAT2 winStartSize = WINDOW->GetSize(true);
+
+	m_percent = 100.f;
+	mp_batteryCharge->SetUiScale(m_batterySize);
+	mp_batterySprite->SetUiPosition({ m_uiPos.x + 5.f, m_uiPos.y });
+	mp_batteryCharge->SetUiPosition(m_uiPos);
 }

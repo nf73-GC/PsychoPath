@@ -9,7 +9,7 @@ void InventoryScene::Init()
 	XMFLOAT2 winSize = WINDOW->GetSize(true);
 
 	UIObject* menu = CreateGameObject<UIObject>();
-	menu->CreateSprite({ winSize.x * 0.5f, winSize.y * 0.5f }, { winSize.x * 0.75f, winSize.y * 0.75f }, (int)TagTexture::_Inventory);
+	menu->CreateSprite({ winSize.x * 0.5f, winSize.y * 0.5f }, { winSize.x * 0.75f, winSize.y * 0.75f }, { 1 ,1, 1, 1 }, (int)TagTexture::_Inventory);
 	menu->mp_sprite->SetDrawLayer(2);
 
 	UIObject* inventoryText = CreateGameObject<UIObject>();
@@ -40,7 +40,7 @@ void InventoryScene::Update()
 			if (name == m_objectList[i]->m_name)
 			{
 				std::string message = (m_objectList[i]->m_name + " : X " + std::to_string(number));
-				m_objectList[i]->SetPosition(pos);
+				m_objectList[i]->SetUiPosition(pos);
 				m_objectList[i]->mp_text->SetText(message);
 			}
 		}

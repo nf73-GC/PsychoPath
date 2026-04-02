@@ -2,6 +2,7 @@
 #include <Scene.h>
 
 class Button;
+class UIObject;
 
 class GameOverScene : public nam::Scene
 {
@@ -10,11 +11,11 @@ class GameOverScene : public nam::Scene
 
 	bool m_animationBegin = false;
 	Timer m_animTextTimer;
-	GameObject* mp_textGO = nullptr;
+	UIObject* mp_textGO = nullptr;
 	Vector<std::pair<float, std::string>> m_textsKeyframes;
 
 	Timer m_animFadingTimer;
-	GameObject* mp_bgFading = nullptr;
+	UIObject* mp_bgFading = nullptr;
 public:
 	void Init() override;
 

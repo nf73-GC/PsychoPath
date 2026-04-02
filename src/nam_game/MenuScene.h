@@ -2,12 +2,13 @@
 #include <Scene.h>
 
 class Button;
+class UIObject;
 
 class MenuScene : public nam::Scene
 {
 	//Background
-	GameObject* mp_bg = nullptr;
-	GameObject* mp_textTitle = nullptr;
+	UIObject* mp_bg = nullptr;
+	UIObject* mp_textTitle = nullptr;
 public:
 	void Init() override;
 

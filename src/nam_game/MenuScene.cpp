@@ -3,6 +3,8 @@
 
 #include "Button.h"
 
+#include "UIObject.h"
+
 void MenuScene::Init()
 {
 	LoadAssets();
@@ -35,29 +37,16 @@ void MenuScene::Init()
 		exit->AddText("Quitter", txtScale, { 1, 1, 1, alphaTxt });
 	}
 
-	mp_bg = CreateGameObject<GameObject>();
+	mp_bg = CreateGameObject<UIObject>();
 	{
-		SpriteRendererComponent spriteComp;
-		Sprite* p_sprite = spriteComp.CreateSpriteInstance();
-		p_sprite->BuildRect({ middle.x * 2.f, middle.y * 2.f }, { 0, 0, 0, 1 });
-		p_sprite->SetTexture((int)TagTexture::_MenuBackground);
-		p_sprite->SetDrawLayer(2);
-		p_sprite->SetToDynamic(4, 6);
-		mp_bg->AddComponent(spriteComp);
-
-		mp_bg->mp_transform->SetWorldPosition({ middle.x, middle.y, 0.f });
+		mp_bg->CreateSprite(middle, { middle.x * 2.f, middle.y * 2.f }, { 1, 1, 1 ,1 }, (int)TagTexture::_MenuBackground);
+		mp_bg->mp_sprite->SetDrawLayer(2);
 	}
 
-	mp_textTitle = CreateGameObject<GameObject>();
+	mp_textTitle = CreateGameObject<UIObject>();
 	{
-		TextRendererComponent textComp;
-		Text* p_text = textComp.CreateTextInstance();
-		p_text->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		p_text->SetDatas({ 4.f, 4.f }, { 0.4f, 0, 0, 0.5f }, (int)TagTexture::_FontSpooky, "Spooky");
-		p_text->SetText("Psycho Paths");
-		p_text->SetDrawLayer(0);
-		mp_textTitle->AddComponent(textComp);
-		mp_textTitle->mp_transform->SetWorldPosition({ 0, 0, 0 });
+		mp_textTitle->CreateText({ middle.x, middle.y * 0.4f }, "Psycho Paths", 4.f, { 0.5f, 0, 0, 0.5f }, (int)TagTexture::_FontSpooky, "Spooky");
+		mp_textTitle->mp_text->SetDrawLayer(0);
 	}
 }
 
@@ -75,18 +64,7 @@ void MenuScene::Update()
 
 	float intensity = 0.25f;
 	float factor = 1 + cos(total) * intensity;
-
 	mp_bg->GetComponent<SpriteRendererComponent>().mp_sprite->SetColor({ 0.8f * factor, 0.9f * factor, 1.f * factor, 0.5f });
-
-	Text* p_text = mp_textTitle->GetComponent<TextRendererComponent>().mp_text;
-
-	XMFLOAT2 pos = WINDOW->GetCenter(false);
-
-	XMFLOAT2 offsetsText = p_text->GetOffsetsToCenter();
-	pos.x -= offsetsText.x;
-	pos.y -= offsetsText.y;
-
-	mp_textTitle->mp_transform->SetWorldPosition({ pos.x, pos.y * 0.35f, 0 });
 }
 
 void MenuScene::End()

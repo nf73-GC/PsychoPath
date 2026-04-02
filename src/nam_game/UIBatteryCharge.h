@@ -1,11 +1,17 @@
 #pragma once
 #include "UISprintBar.h"
 #include "constants.h"
-class UIBatteryCharge : public GameObject
+
+class UIObject;
+
+class UIBatteryCharge : public nam::GameObject
 {
 private:
-	GameObject* mp_batteryChargeRect = nullptr;
-	GameObject* mp_batteryCharge = nullptr;
+	XMFLOAT2 m_uiPos = { 0, 0 };
+	XMFLOAT2 m_batterySize = { 110.f, 40.f };
+
+	UIObject* mp_batterySprite = nullptr;
+	UIObject* mp_batteryCharge = nullptr;
 	float m_percent = 90.f;
 	float m_basePosX = 0.f;
 

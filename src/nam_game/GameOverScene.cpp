@@ -3,6 +3,8 @@
 
 #include "Button.h"
 
+#include "UIObject.h"
+
 void GameOverScene::Init()
 {
 	LoadAssets();
@@ -16,34 +18,16 @@ void GameOverScene::Init()
 
 	XMFLOAT2 middle = WINDOW->GetCenter(true);
 
-	mp_bgFading = CreateGameObject<GameObject>();
+	mp_bgFading = CreateGameObject<UIObject>();
 	{
-		SpriteRendererComponent spriteComp;
-		Sprite* p_sprite = spriteComp.CreateSpriteInstance();
-		p_sprite->SetToDynamic(4, 6);
-		p_sprite->BuildRect({ middle.x * 2.f, middle.y * 2.f }, { 1, 1, 1 , 1 });
-		p_sprite->SetDrawLayer(0);
-
-		mp_bgFading->AddComponent(spriteComp);
-		mp_bgFading->mp_transform->SetWorldPosition({ middle.x, middle.y, 0 });
+		mp_bgFading->CreateSprite(middle, { middle.x * 2.f, middle.y * 2.f }, {0, 0, 0, 0}, - 1);
+		mp_bgFading->mp_sprite->SetDrawLayer(0);
 	}
 
-	mp_textGO = CreateGameObject<GameObject>();
+	mp_textGO = CreateGameObject<UIObject>();
 	{
-		TextRendererComponent textComp;
-		Text* p_text = textComp.CreateTextInstance();
-		p_text->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		p_text->SetDatas({ 2.f, 2.f }, { 1, 1, 1, 1 }, (int)TagTexture::_FontSen, "Sen");
-		p_text->SetText(" ");
-		p_text->SetDrawLayer(1);
-
-		mp_textGO->AddComponent(textComp);
-
-		XMFLOAT2 offsetsText = p_text->GetOffsetsToCenter();
-		middle.x -= offsetsText.x;
-		middle.y -= offsetsText.y;
-
-		mp_textGO->mp_transform->SetWorldPosition({ middle.x, middle.y, 0 });
+		mp_textGO->CreateText(middle, " ", 2.f, { 1, 1, 1, 1 }, (int)TagTexture::_FontSen, "Sen");
+		mp_textGO->mp_text->SetDrawLayer(1);
 	}
 }
 
@@ -57,8 +41,7 @@ void GameOverScene::Start()
 	m_animationBegin = true;
 	m_animTextTimer.ResetProgress();
 	m_animFadingTimer.ResetProgress();
-
-	mp_bgFading->GetComponent<SpriteRendererComponent>().mp_sprite->SetColor({ 1, 1, 1, 0 });
+	mp_bgFading->mp_sprite->SetColor({ 1, 1, 1, 0.f });
 
 	AudioManager::PlayMusic("Calm2", 1.f, true, false);
 }
@@ -90,8 +73,8 @@ void GameOverScene::Update()
 
 		m_animFadingTimer.Update(dt);
 		float ratio = m_animFadingTimer.GetProgress() / m_animFadingTimer.GetTargetTime();
+		mp_bgFading->mp_sprite->SetColor({ 1, 1, 1, ratio });
 
-		mp_bgFading->GetComponent<SpriteRendererComponent>().mp_sprite->SetColor({ 1, 1, 1, ratio });
 		return;
 	}
 
@@ -134,14 +117,10 @@ void GameOverScene::HandleTextDisplay()
 		}
 	}
 
-	XMFLOAT2 pos = WINDOW->GetCenter(false);
-
 	float shakeIntensity = 2.f;
+
+	XMFLOAT2 middle = WINDOW->GetCenter(true);
 	XMFLOAT2 randomShake = { Rng::Float(-1.f, 1.f) * shakeIntensity, Rng::Float(-1.f, 1.f) * shakeIntensity };
 
-	XMFLOAT2 offsetsText = p_text->GetOffsetsToCenter();
-	pos.x -= offsetsText.x + randomShake.x;
-	pos.y -= offsetsText.y + randomShake.y;
-
-	mp_textGO->mp_transform->SetWorldPosition({ pos.x, pos.y, 0 });
+	mp_textGO->SetUiPosition({ middle.x + randomShake.x, middle.y + randomShake.y });
 }

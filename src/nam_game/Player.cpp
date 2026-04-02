@@ -161,7 +161,7 @@ void Player::CheckState(float dt)
 	{
 		m_speed = PLAYER_RUN_SPEED * dt;
 		m_sprintLimit -= dt;
-		mp_sprintBar->Increase(m_sprintLimit);
+		mp_sprintBar->UpdateBar(m_sprintLimit);
 		if (m_sprintLimit <= 0.f)
 		{
 			m_stateManager.DesactivateState(States::_RUN);
@@ -170,7 +170,7 @@ void Player::CheckState(float dt)
 	if (m_stateManager.IsActiveState(States::_RUN) == false)
 	{
 		m_sprintLimit += dt;
-		mp_sprintBar->Decrease(m_sprintLimit);
+		mp_sprintBar->UpdateBar(m_sprintLimit);
 		if (m_sprintLimit >= PLAYER_RUN_LIMIT)
 			m_sprintLimit = PLAYER_RUN_LIMIT;
 	}

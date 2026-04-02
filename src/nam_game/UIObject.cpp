@@ -79,7 +79,7 @@ void UIObject::CreateText(std::string name)
 {
 	TextRendererComponent textComp;
 	Text* t = textComp.CreateTextInstance();
-	t->SetDatas({ 40.f,40.F }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
+	t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
 	t->SetText(name);
 	t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
 	m_name = name;

@@ -9,6 +9,7 @@
 #include "Room.h"
 
 #include "InteractComponent.h"
+#include "SaveManager.h"
 
 void TestSceneNF::Init()
 {
@@ -76,7 +77,9 @@ void TestSceneNF::Start()
 
 	AudioManager::PlayMusic("Ambient2", 1.f, true, true);
 
-	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
+	XMFLOAT3 pos = SaveManager::GetDatas(DataType::_Save).playerPos;
+
+	mp_player->mp_transform->SetWorldPosition(pos);
 	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
 
 	StartGameObjects();
@@ -101,6 +104,11 @@ void TestSceneNF::Update()
 		int rdm = Rng::Int(0, m_chunks[0]->GetRoomsCount() - 1);
 
 		m_chunks[0]->ToggleRoom(rdm);
+	}
+
+	if (Input::IsKeyDown('P'))
+	{
+		SaveManager::WriteDatas(DataType::_Save);
 	}
 }
 

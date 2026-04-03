@@ -113,8 +113,6 @@ void Chunk::SetChunkIndex(GameObject* p_go)
 	XMFLOAT3 goMinIndex = p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_minBounds;
 	XMFLOAT3 goMaxIndex = p_go->GetComponent<MeshRendererComponent>().mp_mesh->m_maxBounds;
 
-	Print("Min : ",goMinIndex.x, "   ", goMinIndex.z);
-	Print("Max : ", goMaxIndex.x, "   ", goMaxIndex.z);
 	if (goMinIndex.x < m_chunkMinIndex.x)
 		m_chunkMinIndex.x = goMinIndex.x;
 	if (goMinIndex.z < m_chunkMinIndex.z)

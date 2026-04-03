@@ -9,8 +9,9 @@ void MenuScene::Init()
 {
 	LoadAssets();
 
+	XMFLOAT2 buttonSize = { 200, 75.f };
 	XMFLOAT2 middle = WINDOW->GetCenter(true);
-	XMFLOAT2 txtScale = { 1.5f, 1.5f };
+	XMFLOAT2 txtScale = { 1.25f, 1.25f };
 
 	float alphaButton = 0.15f;
 	float alphaTxt = 0.75f;
@@ -18,22 +19,31 @@ void MenuScene::Init()
 	XMFLOAT4 color = { 0.7f, 0.8f, 1.f, alphaButton };
 	Button* play = CreateGameObject<Button>();
 	{
-		play->SetProperties({ middle.x, middle.y * 1.f }, { 200, 100 }, color, -1, -1,
+		play->SetProperties({ middle.x, middle.y * 0.9f }, buttonSize, color, -1, -1,
 			[&]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
 					SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true); });
 
-		play->AddText("Jouer", txtScale, { 1, 1, 1, alphaTxt });
+		play->AddText("Commencer", txtScale, { 1, 1, 1, alphaTxt });
+	}
+
+	Button* load = CreateGameObject<Button>();
+	{
+		load->SetProperties({ middle.x, middle.y * 1.2f }, buttonSize, color, -1, -1,
+			[&]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+		SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true); });
+
+		load->AddText("Continuer", txtScale, { 1, 1, 1, alphaTxt });
 	}
 
 	Button* settings = CreateGameObject<Button>();
 	{
-		settings->SetProperties({ middle.x, middle.y * 1.375f }, { 200, 100 }, color, -1, -1, [&]() {Print("Check la team :3"); });
+		settings->SetProperties({ middle.x, middle.y * 1.5f }, buttonSize, color, -1, -1, [&]() {Print("Check la team :3"); });
 		settings->AddText("Options", txtScale, { 1, 1, 1, alphaTxt });
 	}
 
 	Button* exit = CreateGameObject<Button>();
 	{
-		exit->SetProperties({ middle.x, middle.y * 1.75f }, { 200, 100 }, color, -1, -1, [&]() {Print("Bye la team :3"); });
+		exit->SetProperties({ middle.x, middle.y * 1.8f }, buttonSize, color, -1, -1, [&]() {Print("Bye la team :3"); });
 		exit->AddText("Quitter", txtScale, { 1, 1, 1, alphaTxt });
 	}
 

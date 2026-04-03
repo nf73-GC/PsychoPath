@@ -12,9 +12,19 @@ void TestSceneTeddy::Init()
 {
 	APP->SetAmbientLightColor({ 1, 1, 1 });
 
-	LoadTextures();
+	LoadAsset();
+
+	AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
+	AudioManager::LoadSound("Oof", "../../res/Sfx/Oof.mp3", 1.f);
+
+	AudioManager::LoadMusic("Windfall", "../../res/Musics/Windfall.mp3");
+	AudioManager::LoadMusic("SkyHigh", "../../res/Musics/Skyhigh.mp3");
+
+	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);
+	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
+
 	mp_player = CreateGameObject<Player>();
-	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
+	
 
 	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	p_mesh->BuildBox({ 5, 1, 5 }, { 1, 1, 1, 1 });
@@ -35,24 +45,33 @@ void TestSceneTeddy::Init()
 	object->m_name = "cube";
 	object->AddBoxCollider();
 
+
 	object->mp_transform->SetWorldPosition({ 9,2,0 });
 
 	InteractComponent ic;
 	ic.InitInteract(InteractionType::Inventory);
 	object->AddComponent(ic);
 
+	mp_monster = CreateGameObject<Monster>();
+	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
 	PathFindingComponent pc;
+
 	pc.InitPathfinding(m_Grid, 1);
-	XMFLOAT3 position = pc.SetStartPosition(0, 36, 0);
-	object->mp_transform->SetWorldPosition({ position.x,1,position .z});
-	object->AddComponent(pc);
-	StartGameObjects();
-	SetActiveAllGameObjects(true);
+	mp_monster->AddComponent(pc);
+	
+	
 }
 
 void TestSceneTeddy::Start()
 {
+	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
 
+	PathFindingComponent* pc = &mp_monster->GetComponent<PathFindingComponent>();
+	XMFLOAT3 position = pc->SetStartPosition(0, 36, 1);
+	mp_monster->mp_transform->SetWorldPosition({ position.x,1,position.z });
+
+	StartGameObjects();
+	SetActiveAllGameObjects(true);
 }
 
 void TestSceneTeddy::Update()
@@ -68,11 +87,21 @@ void TestSceneTeddy::End()
 {
 }
 
-void TestSceneTeddy::LoadTextures()
+void TestSceneTeddy::LoadAsset()
 {
 	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+
+	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
+	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
+
+	AudioManager::LoadMusic("Seeking", "../../res/Musics/seeking.wav", 0.4f);
+	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.3f);
+
+	AudioManager::LoadSound("Flashlight", "../../res/Sfx/flashlight.wav", 1.5f);
+	AudioManager::LoadSound("Jumpscare2", "../../res/Sfx/jumpscare2.wav", 1.f);
+	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
 
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
 }
@@ -103,8 +132,8 @@ void TestSceneTeddy::CreateGridChunks()
 		{
 			for (GameObject* go : room.second->GetGameObjects())
 			{
-				if (!go->IsTag((int)TagObject::_Floor))
-					continue;
+				/*if (!go->IsTag((int)TagObject::_Floor))
+					continue;*/
 
 				chunkObjects.push_back(go);
 			}
@@ -152,8 +181,10 @@ void TestSceneTeddy::CreateGridChunks()
 
 					if (result == true)
 					{
-						found = true;
-						break;
+						if (!go->IsTag((int)TagObject::_Floor))
+							found = false;
+						else
+							found = true;
 					}
 				}
 
@@ -186,10 +217,10 @@ void TestSceneTeddy::InitGridAndCheckPoint(Vector<Vector<std::pair<char, XMFLOAT
 
 	m_Grid->InitGrid(grid);
 
-	if (m_Grid->GetNode(0, 0, 26)->m_isWalkable )
-		m_Grid->GetNode(0, 0, 26)->m_isACheckPoint = true;
-	if (m_Grid->GetNode(0, 14, 68)->m_isWalkable)
-		m_Grid->GetNode(0, 14, 68)->m_isACheckPoint = true;
+	if (m_Grid->GetNode(0, 1, 26)->m_isWalkable )
+		m_Grid->GetNode(0, 1, 26)->m_isACheckPoint = true;
+	if (m_Grid->GetNode(0, 21, 68)->m_isWalkable)
+		m_Grid->GetNode(0, 21, 68)->m_isACheckPoint = true;
 	if (m_Grid->GetNode(0, 36, 12)->m_isWalkable)
 		m_Grid->GetNode(0, 36, 12)->m_isACheckPoint = true;
 }

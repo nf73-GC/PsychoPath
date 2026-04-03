@@ -40,6 +40,40 @@ namespace nam
             return nullptr;
     }
 
+    Node* Grid::GetNearestNode(XMFLOAT3 pos)
+    {
+        float smallestSquaredDist = INT_MAX;
+
+        Node* nearest = nullptr;
+
+        for (Floor& f : m_grid)
+        {
+            for (Vector<Node*>& v : f.m_floorGrid)
+            {
+                for (Node* n : v)
+                {
+                    if (!n->m_isWalkable)
+                        continue;
+
+                    float dx = abs(n->m_pos.x - pos.x);
+                    float dz = abs(n->m_pos.z - pos.z);
+
+                    float squaredDist = dx * dx + dz * dz;
+
+                    if (squaredDist < smallestSquaredDist)
+                    {
+                        nearest = n;
+
+                        smallestSquaredDist = squaredDist;
+                    }
+                        
+                }
+            }
+        }
+          return nearest;
+    }
+
+
     Node* Grid::GetNodesFromID(int id)
     {
         for (Floor& f : m_grid)

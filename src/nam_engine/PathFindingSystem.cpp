@@ -10,6 +10,9 @@ namespace nam
 		ecs.ForEach<PathFindingComponent, TransformComponent>(
 			[&](u32 e, PathFindingComponent& c, TransformComponent& t)
 			{
+
+				if (!c.m_isInPatrol)
+					return;
 			/*	if (c.m_PosToGo == nullptr)
 					return;*/
 				if (!c.IsArrived(t))
@@ -19,6 +22,7 @@ namespace nam
 						c.LookToCheckPoint(t);
 						t.MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
 					}
+
 				}
 				else
 				{
@@ -27,7 +31,8 @@ namespace nam
 
 					if (c.m_path.empty())
 					{
-						c.StartNewCheckpoint();
+						if (!c.m_isFollowingPlayer)
+							c.StartNewCheckpoint();
 					}
 					else
 					{

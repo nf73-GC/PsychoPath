@@ -6,6 +6,7 @@ class TestSceneTeddy : public Scene
 {
 	Grid* m_Grid = nullptr;
 	Player* mp_player = nullptr;
+	Monster* mp_monster = nullptr;
 	Camera* mp_cam = nullptr;
 	Vector<Chunk*> m_chunks ;
 public:
@@ -14,7 +15,7 @@ public:
 	void Start() override;
 	void Update() override;
 	void End() override;
-	void LoadTextures();
+	void LoadAsset();
 	void CreateGridChunks();
 	void InitGridAndCheckPoint(Vector<Vector<std::pair<char, XMFLOAT3>>>& grid);
 };

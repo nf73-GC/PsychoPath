@@ -81,7 +81,8 @@ void TestSceneNF::Init()
 	}
 
 	Door* p_door = CreateGameObject<Door>();
-	p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f);
+	p_door->SetTag((int)TagObject::_Door_Closed);
+	p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f, false);
 	p_door->mp_transform->SetWorldPosition({ 14.f, 1, 5 });
 	p_door->mp_transform->SetWorldYPR({ 0, 0, 0 });
 

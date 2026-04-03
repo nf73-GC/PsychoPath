@@ -1,8 +1,10 @@
 #pragma once
 #include "GameObject.h"
+#include "Inventory.h"
 
 class Flashlight;
 class UISprintBar;
+
 
 class Player : public GameObject
 {
@@ -27,6 +29,8 @@ private :
 	Flashlight* mp_flashlight = nullptr;
 	UISprintBar* mp_sprintBar = nullptr;
 	GameObject* mp_ambientLight = nullptr;
+
+	Inventory m_inventory;
 
 	bool m_isGrounded;
 	bool m_isClimbing;

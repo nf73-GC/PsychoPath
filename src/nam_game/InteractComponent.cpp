@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "InteractComponent.h"
+#include "InventoryScene.h"
 
 namespace nam
 {
@@ -14,8 +15,13 @@ namespace nam
 		switch (m_interaction)
 		{
 		case InteractionType::Inventory:
-			m_inventoryInteraction = true;
+		{
+			GameObject* g = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(id);
+			InventoryScene* scene = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
+			scene->AddItems(g->m_name);
+			g->SetActive(false);
 			break;
+		}
 	
 		case InteractionType::Locker:
 		{

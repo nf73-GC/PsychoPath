@@ -78,6 +78,8 @@ void Player::OnInit()
 		mp_textCanSlide->AddComponent(textComp);
 		mp_textCanSlide->mp_transform->SetWorldPosition({ 10, 50, 0 });
 	}
+
+	m_inventory.InitMenuScene();
 }
 
 void Player::OnStart()
@@ -138,6 +140,15 @@ void Player::OnUpdate()
 
 	m_isGrounded = false;
 	m_isClimbing = false;
+
+	
+	std::string tkr = "Cle rouge";
+	std::string tkb = "Cle bleu";
+	if (m_inventory.CheckItem(tkr) == true && m_inventory.CheckItem(tkb) == true)
+	{
+		Door* d = (Door*)GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Door_Closed);
+		d->CanOpen(true);
+	}
 }
 
 void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
@@ -362,6 +373,11 @@ void Player::HandleInputs()
 		{
 			DownClimb();
 		}
+	}
+
+	if (Input::IsKeyDown('I'))
+	{
+		m_inventory.OpenInventory();
 	}
 }
 

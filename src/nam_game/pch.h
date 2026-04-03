@@ -54,6 +54,8 @@ enum class TagObject : size
 	_Battery,
 
 	_ClimbObject,
+
+	_Door_Closed,
 };
 
 enum class TagScene : size

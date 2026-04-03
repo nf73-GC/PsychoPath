@@ -90,6 +90,11 @@ void Player::OnStart()
 void Player::OnUpdate()
 {
 
+	if (Input::IsKeyDown('I'))
+	{
+		m_inventory.SwitchInventory();
+	}
+
 	if (CHRONO.IsFrozen())
 		return;
 
@@ -375,10 +380,7 @@ void Player::HandleInputs()
 		}
 	}
 
-	if (Input::IsKeyDown('I'))
-	{
-		m_inventory.OpenInventory();
-	}
+	
 }
 
 void Player::HandleCamera(GamePad* p_0)

@@ -9,11 +9,23 @@ void Inventory::InitMenuScene()
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
 }
 
-void Inventory::OpenInventory()
+void Inventory::SwitchInventory()
 {
+	m_isInInventory =  !m_isInInventory;
+	if (m_isInInventory == true)
+	{
 		CHRONO.SetFreezeState(true);
 		SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, true);
 		Input::ShowMouse();
+	}
+	else
+	{
+		float widht = APP->GetWindow().m_clientWidth * 0.5f;
+		float height = APP->GetWindow().m_clientHeight * 0.5f;
+		Input::SetMousePosition({ widht, height });
+		CHRONO.SetFreezeState(false);
+		SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
+	}
 }
 
 bool Inventory::CheckItem(std::string name)

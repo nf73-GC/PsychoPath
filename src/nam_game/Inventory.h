@@ -7,7 +7,7 @@ private :
 
 public : 
 	void InitMenuScene();
-	void OpenInventory();
+	void SwitchInventory();
 	bool CheckItem(std::string name);
 };
 

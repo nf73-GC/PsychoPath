@@ -37,9 +37,6 @@ void Door::OnUpdate()
 
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 
-	if (m_canOpen == false)
-		return;
-
 	if (m_isOnAnimation)
 	{
 		HandleAnimation();
@@ -70,6 +67,9 @@ void Door::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
 		XMVECTOR doorFV = XMLoadFloat3(&doorF);
 
 		float dot = XMVectorGetX(XMVector3Dot(playerFV, doorFV));
+
+		if (m_canOpen == false)
+			return;
 
 		if (Input::IsKeyDown('E'))
 		{

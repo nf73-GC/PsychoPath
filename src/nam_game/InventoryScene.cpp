@@ -47,11 +47,6 @@ void InventoryScene::Update()
 
 		value += 50.f;
 	}
-
-	if (Input::IsKeyDown('O'))
-	{
-		CloseInventory();
-	}
 }
 
 void InventoryScene::End()
@@ -77,15 +72,6 @@ void InventoryScene::AddItems(std::string t)
 		inventoryText->mp_text->SetDrawLayer(1);
 		m_objectList.push_back(inventoryText);
 	}
-}
-
-void InventoryScene::CloseInventory()
-{
-	float widht = APP->GetWindow().m_clientWidth * 0.5f;
-	float height = APP->GetWindow().m_clientHeight * 0.5f;
-	Input::SetMousePosition({ widht, height });
-	CHRONO.SetFreezeState(false);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
 }
 
 

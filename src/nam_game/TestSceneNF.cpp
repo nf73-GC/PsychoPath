@@ -77,7 +77,7 @@ void TestSceneNF::Start()
 
 	AudioManager::PlayMusic("Ambient2", 1.f, true, true);
 
-	XMFLOAT3 pos = SaveManager::GetDatas(DataType::_Save).playerPos;
+	XMFLOAT3 pos = SaveManager::GetDatas().playerPos;
 
 	mp_player->mp_transform->SetWorldPosition(pos);
 	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
@@ -88,6 +88,8 @@ void TestSceneNF::Start()
 
 void TestSceneNF::Update()
 {
+	SaveManager::UpdateDisplay(CHRONO.GetScaledDeltaTime());
+
 	if (Input::IsKey('A'))
 		CHRONO.SetTimeWarp(4.f);
 	else

@@ -5,6 +5,8 @@
 
 #include "UIObject.h"
 
+#include "SaveManager.h"
+
 void GameOverScene::Init()
 {
 	LoadAssets();
@@ -33,6 +35,8 @@ void GameOverScene::Init()
 
 void GameOverScene::Start()
 {
+	SaveManager::FillDatasFromFile(DataType::_Save);
+
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 

@@ -19,5 +19,7 @@ public:
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 
 	void UpdateBar(float currentSprintLimit);
+
+	void SetActiveUI(bool state);
 };
 

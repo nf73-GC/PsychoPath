@@ -46,6 +46,16 @@ namespace nam
 		m_isPaused = false;
 	}
 
+	const bool Timer::IsPaused() const
+	{
+		return m_isPaused;
+	}
+
+	void Timer::SetProgress(float value)
+	{
+		m_progress = std::clamp(value, 0.f, GetTargetTime());
+	}
+
 	const float Timer::GetProgress() const
 	{
 		return m_progress;

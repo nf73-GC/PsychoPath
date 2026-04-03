@@ -22,6 +22,9 @@ namespace nam
 		void Pause();
 		void Resume();
 
+		const bool IsPaused() const;
+
+		void SetProgress(float value);
 		const float GetProgress() const;
 		void ResetProgress();
 

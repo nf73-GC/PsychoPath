@@ -119,8 +119,12 @@ void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInf
 	{
 		if (tagOther == (int)TagObject::_Player)
 		{
-			GameObject* p_cam = APP->GetCamera();
+			APP->SetAmbientLightColor({ 0.2f, 0, 0 });
 
+			Player* p_player = (Player*)gameObject;
+			p_player->SetActiveUI(false);
+
+			GameObject* p_cam = APP->GetCamera();
 			XMVECTOR toMonsterV = XMLoadFloat3(&mp_transform->GetLocalAxis(_Forward));
 			toMonsterV *= -1;
 
@@ -149,7 +153,6 @@ void Monster::SetSeek(bool state)
 
 	if (m_seek)
 	{
-		Print("Monster seeks you ! You're in the merde");
 		AudioManager::PlaySound("Laughs", 1.f, mp_transform->GetWorldPosition(), true);
 		AudioManager::PlayMusic("Seeking", 1.f, true, true);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });

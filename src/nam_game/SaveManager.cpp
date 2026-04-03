@@ -4,10 +4,10 @@
 #include <fstream>
 
 UIObject* SaveManager::mp_savingText = nullptr;
-SaveDatas SaveManager::m_datas = {};
+SaveDatas SaveManager::m_currentDatas = {};
 Timer SaveManager::m_displayTimer = {};
 
-SaveDatas& SaveManager::GetDatas(DataType type)
+void SaveManager::FillDatasFromFile(DataType type)
 {
 	const char* currentPath = "";
 	switch (type)
@@ -22,7 +22,7 @@ SaveDatas& SaveManager::GetDatas(DataType type)
 
 	default:
 		_ASSERT(false && "Invalid Type Save");
-		return m_datas;
+		return;
 	}
 
 	std::ifstream file(currentPath);
@@ -30,7 +30,7 @@ SaveDatas& SaveManager::GetDatas(DataType type)
 	if (!file.is_open())
 	{
 		_ASSERT(false && "File can't be open !\n");
-		return m_datas;
+		return;
 	}
 
 	std::string line;
@@ -41,21 +41,44 @@ SaveDatas& SaveManager::GetDatas(DataType type)
 
 		ss >> prefix;
 
-		if (prefix == "Position")
+		if (prefix == "Playtime")
+		{
+			ss >> m_currentDatas.playtime;
+		}
+		else if (prefix == "Position")
 		{
 			XMFLOAT3 pos = {};
-;			ss >> pos.x; ss >> pos.y; ss >> pos.z;
+			ss >> pos.x; ss >> pos.y; ss >> pos.z;
 
-			m_datas.playerPos = pos;
+			m_currentDatas.playerPos = pos;
 		}
 	}
 
 	Print("Loading Save !");
-	return m_datas;
+}
+
+const SaveDatas& SaveManager::GetDatas()
+{
+	return m_currentDatas;
 }
 
 void SaveManager::WriteDatas(DataType type)
 {
+	if (mp_savingText == nullptr)
+	{
+		XMFLOAT2 winPos = WINDOW->GetCenter(true);
+
+		mp_savingText = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<UIObject>();
+		mp_savingText->CreateText({ winPos.x, winPos.y }, "Saving...", 1.5f, { 1, 1, 1 , 0.5f });
+		mp_savingText->SetActive(false);
+
+		m_displayTimer.Init(1.5f);
+		m_displayTimer.Pause();
+	}
+
+	m_displayTimer.ResetProgress();
+	m_displayTimer.Resume();
+
 	const char* currentPath = "";
 
 	switch (type)
@@ -85,10 +108,33 @@ void SaveManager::WriteDatas(DataType type)
 		return;
 	}
 
-	XMFLOAT3 pos = p_player->mp_transform->GetWorldPosition();
+	float currentSessionTime = CHRONO.GetRealTotalTime();
+	float totalSessionTime = m_currentDatas.playtime + currentSessionTime;
 
+	fileOut << "Playtime " << totalSessionTime << "\n";
+
+	XMFLOAT3 pos = p_player->mp_transform->GetWorldPosition();
 	fileOut << "Position " << pos.x << " " << pos.y << " " << pos.z << "\n";
 	fileOut.close();
 
 	Print("Saving !");
+}
+
+void SaveManager::UpdateDisplay(float dt)
+{
+	if (mp_savingText == nullptr)
+		return;
+
+	if (m_displayTimer.IsPaused())
+	{
+		mp_savingText->SetActive(false);
+		return;
+	}
+	else
+		mp_savingText->SetActive(true);
+
+	if (m_displayTimer.IsTargetReached())
+		m_displayTimer.Pause();
+	else
+		m_displayTimer.Update(dt);
 }

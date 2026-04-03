@@ -5,6 +5,8 @@
 
 #include "UIObject.h"
 
+#include "SaveManager.h"
+
 void MenuScene::Init()
 {
 	LoadAssets();
@@ -58,6 +60,12 @@ void MenuScene::Init()
 		mp_textTitle->CreateText({ middle.x, middle.y * 0.4f }, "Psycho Paths", 4.f, { 0.5f, 0, 0, 0.5f }, (int)TagTexture::_FontSpooky, "Spooky");
 		mp_textTitle->mp_text->SetDrawLayer(0);
 	}
+
+	mp_playtime = CreateGameObject<UIObject>();
+	{
+		mp_playtime->CreateText({ middle.x, middle.y * 1.95f }, " ", 1.f, { 1, 1, 1, alphaTxt });
+		mp_playtime->mp_text->SetDrawLayer(0);
+	}
 }
 
 void MenuScene::Start()
@@ -66,6 +74,24 @@ void MenuScene::Start()
 	SetActiveAllGameObjects(true);
 
 	AudioManager::PlayMusic("MainMenu", 1.f, true, false);
+
+	u64 playtime = (int)SaveManager::GetDatas().playtime;
+	u64 hours = 0, min = 0, sec = 0;
+
+	sec = playtime;
+
+	min = sec / 60;
+	sec -= min * 60;
+
+	hours = min / 60;
+	min -= hours * 60;
+	sec -= min / 60;
+
+	std::string display = "Temps de jeu : " + std::to_string(hours) + std::string("h ")
+										+ std::to_string(min) + std::string("m ")
+										+ std::to_string(sec) + std::string("s");
+
+	mp_playtime->mp_text->SetText(display);
 }
 
 void MenuScene::Update()

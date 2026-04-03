@@ -15,6 +15,8 @@
 #include "MenuScene.h"
 #include "GameOverScene.h"
 
+#include "SaveManager.h"
+
 using namespace nam;
 
 inline void LoadFontSheets(App* p_app)
@@ -29,9 +31,10 @@ inline void LoadFontSheets(App* p_app)
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, int cmdShow)
 {
 	App* app = App::Get(hInstance, 1280, 720);
-
 	LoadFontSheets(app);
-	
+
+	SaveManager::FillDatasFromFile(DataType::_Save);
+
 	ColliderSystem* cs = ECS.AddSystem<ColliderSystem>();
 	cs->AddRestriction((int)TagCollision::_Decor, (int)TagCollision::_Decor);
 

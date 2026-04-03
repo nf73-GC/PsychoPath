@@ -51,3 +51,9 @@ void UISprintBar::UpdateBar(float currentSprintLimit)
 	float newPosX = (m_barPos.x * 2.f - offset) * 0.5f;
 	mp_sprintBar->SetUiPosition({ newPosX, w.y * 0.9f });
 }
+
+void UISprintBar::SetActiveUI(bool state)
+{
+	mp_sprintBarSprite->SetActive(state);
+	mp_sprintBar->SetActive(state);
+}

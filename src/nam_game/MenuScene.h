@@ -9,6 +9,8 @@ class MenuScene : public nam::Scene
 	//Background
 	UIObject* mp_bg = nullptr;
 	UIObject* mp_textTitle = nullptr;
+
+	UIObject* mp_playtime = nullptr;
 public:
 	void Init() override;
 

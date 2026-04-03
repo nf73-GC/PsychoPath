@@ -62,8 +62,8 @@ public:
 	void Crouch();
 	void StandUp();
 
+	void SetActiveUI(bool state);
 private:
 	void UpdateChilds();
-
 };
 

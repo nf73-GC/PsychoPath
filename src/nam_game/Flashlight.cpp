@@ -218,3 +218,8 @@ void Flashlight::StrokingLight(float dt)
 	}
 }
 
+void Flashlight::SetActiveUI(bool state)
+{
+	mp_batteryCharge->SetActiveUI(state);
+	mp_batteryLevelText->SetActive(state);
+}

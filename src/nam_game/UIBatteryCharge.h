@@ -22,5 +22,7 @@ public:
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 	void UpdateBatteryCharge(float currentCharge, float maxCharge);
 	void ResetUI();
+
+	void SetActiveUI(bool state);
 };
 

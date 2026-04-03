@@ -79,7 +79,7 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-
+	SetActiveUI(true);
 }
 
 void Player::OnUpdate()
@@ -415,6 +415,15 @@ void Player::StandUp()
 	mp_transform->SetWorldPosition(pos);
 	XMFLOAT3 scale = { 1.f, 2.f, 1.f };
 	mp_transform->SetWorldScale(m_size);
+}
+
+void Player::SetActiveUI(bool state)
+{
+	mp_flashlight->SetActiveUI(state);
+	mp_sprintBar->SetActiveUI(state);
+
+	mp_textCanJump->SetActive(state);
+	mp_textCanSlide->SetActive(state);
 }
 
 void Player::UpdateChilds()

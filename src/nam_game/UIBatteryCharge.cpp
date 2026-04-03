@@ -64,3 +64,9 @@ void UIBatteryCharge::ResetUI()
 	mp_batterySprite->SetUiPosition({ m_uiPos.x + 5.f, m_uiPos.y });
 	mp_batteryCharge->SetUiPosition(m_uiPos);
 }
+
+void UIBatteryCharge::SetActiveUI(bool state)
+{
+	mp_batterySprite->SetActive(state);
+	mp_batteryCharge->SetActive(state);
+}

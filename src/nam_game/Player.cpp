@@ -2,9 +2,11 @@
 #include "Player.h"
 #include "constants.h"
 #include "UISprintBar.h"
-using namespace DirectX;
-
 #include "MeshRendererComponent.h"
+
+#include "GameKeybinds.h"
+
+using namespace DirectX;
 
 void Player::OnInit()
 {
@@ -84,7 +86,6 @@ void Player::OnStart()
 
 void Player::OnUpdate()
 {
-
 	if (CHRONO.IsFrozen())
 		return;
 
@@ -248,16 +249,16 @@ void Player::HandleInputs()
 	//-----WALK-----//
 	if (m_stateManager.IsActiveState(States::_CLIMB) == false)
 	{
-		if (Input::IsKey('Z'))
+		if (Input::IsKey(GameKeybinds::GetKey(KeyAction::_MoveUp)))
 			m_localMoveDir.z += 1;
 
-		if (Input::IsKey('S'))
+		if (Input::IsKey(GameKeybinds::GetKey(KeyAction::_MoveDown)))
 			m_localMoveDir.z -= 1;
 	}
 
-	if (Input::IsKey('D'))
+	if (Input::IsKey(GameKeybinds::GetKey(KeyAction::_MoveRight)))
 		m_localMoveDir.x += 1;
-	if (Input::IsKey('Q'))
+	if (Input::IsKey(GameKeybinds::GetKey(KeyAction::_MoveLeft)))
 		m_localMoveDir.x -= 1;
 	
 	if (p_0->IsConnected())
@@ -265,38 +266,40 @@ void Player::HandleInputs()
 
 	Move(m_speed);
 
-	//-----IDLE-----//
+	//IDLE
 	if (m_localMoveDir.x == m_localMoveDir.z && m_localMoveDir.z == 0)
-	{
 		m_stateManager.SetExclusiveActiveState(States::_IDLE);
-	}
-	//-----JUMP-----//
-	if ((Input::IsKeyDown(VK_SPACE) || p_0->IsButtonDown(KeyButton::A)) && m_isGrounded == true)
-	{
+
+	//JUMP
+	if ((Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Jump)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Jump)) && m_isGrounded == true))
 		Jump(5.f);
-	}
-	//-----RUN-----//
-	if (Input::IsKeyDown(VK_LSHIFT) || p_0->IsButtonDown(KeyButton::LThumb))
+
+	//RUN
+	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Sprint)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Sprint)))
 	{
-		//std::cout << "PLAYER : RUN" << std::endl;
 		m_stateManager.ToggleState(States::_RUN);
 		if (m_sprintLimit <= 0.f)
 			m_stateManager.DesactivateState(States::_RUN);
 	}
-	//-----CROUCH-----//
-	if (Input::IsKeyDown(VK_LCONTROL) || p_0->IsButtonDown(KeyButton::RThumb))
+
+	//CROUCH
+	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Crouch)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Crouch)))
 	{
 		Crouch();
 	}
-	else if (Input::IsKeyUp(VK_LCONTROL) || p_0->IsButtonUp(KeyButton::RThumb))
+	else if (Input::IsKeyUp(GameKeybinds::GetKey(KeyAction::_Crouch)) || p_0->IsButtonUp(GameKeybinds::GetButton(KeyAction::_Crouch)))
 	{
 		StandUp();
 	}
-	if (Input::IsKeyDown('F') || p_0->IsButtonDown(KeyButton::B))
+
+	//FLASHLIGHT
+	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_ToggleLight)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_ToggleLight)))
 	{
 		mp_flashlight->SwitchLight();
 	}
-	if (Input::IsKeyDown('R') || p_0->IsButtonDown(KeyButton::X))
+
+	//RELOAD
+	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_ReloadLight)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_ReloadLight)))
 	{
 		mp_flashlight->StartReplaceTimer();
 	}

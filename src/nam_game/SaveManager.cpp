@@ -69,7 +69,7 @@ void SaveManager::WriteDatas(DataType type)
 		XMFLOAT2 winPos = WINDOW->GetCenter(true);
 
 		mp_savingText = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<UIObject>();
-		mp_savingText->CreateText({ winPos.x, winPos.y }, "Saving...", 1.5f, { 1, 1, 1 , 0.5f });
+		mp_savingText->CreateText({ winPos.x, winPos.y }, "Sauvegarde...", 1.5f, { 1, 1, 1 , 0.5f });
 		mp_savingText->SetActive(false);
 
 		m_displayTimer.Init(1.5f);

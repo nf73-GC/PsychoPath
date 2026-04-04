@@ -25,12 +25,15 @@ namespace nam
 
 		static bool m_isMouseVisible;
 
+		static float m_scrollDelta;
 	public:
 		static void UnInit();
 
 		static bool IsKeyDown(int key);
 		static bool IsKey(int key);
 		static bool IsKeyUp(int key);
+
+		static const int GetCurrentKey();
 
 		static void Update();
 		static void UpdateMouseDelta();
@@ -44,8 +47,10 @@ namespace nam
 
 		static GamePad* GetGamePad(int id);
 
+		static const float GetScrollDelta();
 	private:
 		static void UpdateKeyStates();
+		friend class App;
 	};
 }
 

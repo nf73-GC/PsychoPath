@@ -8,7 +8,7 @@ public:
 	Sprite* mp_sprite = nullptr;
 	Text* mp_text = nullptr;
 
-private:
+protected:
 	bool m_forceReplacement = false;
 
 	XMFLOAT2 m_currentWinSize = { 0, 0 };
@@ -24,7 +24,8 @@ public:
 	void CreateSprite(XMFLOAT2 pos, XMFLOAT2 size, XMFLOAT4 color, int textureTag);
 	void CreateText(XMFLOAT2 pos, std::string txt, float scale, XMFLOAT4 color, size textureTag = (int)TagTexture::_FontSen, std::string fontName = "Sen");
 
-	void SetUiPosition(XMFLOAT2 pos);
+	void SetUiPosition(XMFLOAT2 pos) override;
+	void TranslateUiPosition(XMFLOAT2 t) override;
 	void SetUiScale(XMFLOAT2 scale);
 };
 

@@ -1,0 +1,12 @@
+Left 81 -1
+Right 68 -1
+Up 90 -1
+Down 83 -1
+Jump 32 0
+Crouch 162 9
+Sprint 160 8
+ToggleLight 70 5
+ReloadLight 82 2
+Pause 27 7
+Interact 69 1
+Inventory 73 3

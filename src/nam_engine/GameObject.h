@@ -32,7 +32,7 @@ namespace nam
 		virtual void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) {};
 		virtual void OnDestroy() {};
 
-		void SetActive(bool active);
+		virtual void SetActive(bool active);
 		void Destroy();
 
 		template<typename Component>
@@ -49,6 +49,10 @@ namespace nam
 
 		//Collision tag is apart from the Object Tag, it's useful to not Detect Collisions with some combinations of Collision Tags
 		void AddSphereCollider(int collisionTag = -1);
+
+		//Don't use if you don't use UIObject or Button
+		virtual void SetUiPosition(XMFLOAT2 pos) {};
+		virtual void TranslateUiPosition(XMFLOAT2 t) {};
 
 		Entity* GetEntity();
 		Scene* GetScene();

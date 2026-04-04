@@ -3,24 +3,6 @@
 
 namespace nam
 {
-	static const int XInputMapping[(int)KeyButton::COUNT] =
-	{
-		XINPUT_GAMEPAD_A,
-		XINPUT_GAMEPAD_B,
-		XINPUT_GAMEPAD_X,
-		XINPUT_GAMEPAD_Y,
-		XINPUT_GAMEPAD_LEFT_SHOULDER,
-		XINPUT_GAMEPAD_RIGHT_SHOULDER,
-		XINPUT_GAMEPAD_BACK,
-		XINPUT_GAMEPAD_START,
-		XINPUT_GAMEPAD_LEFT_THUMB,
-		XINPUT_GAMEPAD_RIGHT_THUMB,
-		XINPUT_GAMEPAD_DPAD_UP,
-		XINPUT_GAMEPAD_DPAD_DOWN,
-		XINPUT_GAMEPAD_DPAD_LEFT,
-		XINPUT_GAMEPAD_DPAD_RIGHT
-	};
-
 	GamePad::GamePad(int id)
 	{
 		m_id = id;
@@ -40,7 +22,7 @@ namespace nam
 		}
 		else
 			m_isConnected = true;
-	
+
 		const XINPUT_GAMEPAD& pad = state.Gamepad;
 
 		//Buttons
@@ -112,5 +94,76 @@ namespace nam
 	const bool GamePad::IsConnected() const
 	{
 		return m_isConnected;
+	}
+
+	const int GamePad::GetCurrentButton() const
+	{
+		for (size i = 0; i < (int)KeyButton::COUNT; i++)
+		{
+			if (m_buttons[i].m_current == true)
+				return KeyButton(i);
+		}
+
+		return -1;
+	}
+	std::string GamePad::GetButtonName(int button)
+	{
+		std::string txt = "";
+
+		switch (button)
+		{
+		case A:
+			txt = 'A';
+			break;
+
+		case B:
+			txt = 'B';
+			break;
+
+		case X:
+			txt = 'X';
+			break;
+
+		case Y:
+			txt = 'Y';
+			break;
+
+		case LB:
+			txt = "LB";
+			break;
+
+		case RB:
+			txt = "RB";
+			break;
+
+		case Back:
+			txt = "Back";
+			break;
+
+		case Start:
+			txt = "Start";
+			break;
+		case LThumb:
+			txt = "Stick G";
+			break;
+		case RThumb:
+			txt = "Stick D";
+			break;
+		case DPadUp:
+			txt = "Haut";
+			break;
+		case DPadDown:
+			txt = "Bas";
+			break;
+		case DPadLeft:
+			txt = "Gauche";
+			break;
+
+		case DPadRight:
+			txt = "Droite";
+			break;
+		}
+
+		return txt;
 	}
 }

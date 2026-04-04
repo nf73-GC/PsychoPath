@@ -6,9 +6,12 @@
 #include "UIObject.h"
 
 #include "SaveManager.h"
+#include "GameKeybinds.h"
 
 void MenuScene::Init()
 {
+	GameKeybinds::InitFromFile();
+
 	LoadAssets();
 
 	XMFLOAT2 buttonSize = { 200, 75.f };
@@ -39,7 +42,10 @@ void MenuScene::Init()
 
 	Button* settings = CreateGameObject<Button>();
 	{
-		settings->SetProperties({ middle.x, middle.y * 1.5f }, buttonSize, color, -1, -1, [&]() {Print("Check la team :3"); });
+		settings->SetProperties({ middle.x, middle.y * 1.5f }, buttonSize, color, -1, -1,
+			[&](){	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+					SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, true); });
+
 		settings->AddText("Options", txtScale, { 1, 1, 1, alphaTxt });
 	}
 

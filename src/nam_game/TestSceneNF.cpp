@@ -90,24 +90,6 @@ void TestSceneNF::Update()
 {
 	SaveManager::UpdateDisplay(CHRONO.GetScaledDeltaTime());
 
-	if (Input::IsKey('A'))
-		CHRONO.SetTimeWarp(4.f);
-	else
-		CHRONO.SetTimeWarp(1.f);
-
-	if (Input::IsKeyDown('R'))
-	{
-		mp_noise->SetActive(false);
-		mp_monster->SetSeek(false);
-	}
-
-	if (Input::IsKeyDown('T'))
-	{
-		int rdm = Rng::Int(0, m_chunks[0]->GetRoomsCount() - 1);
-
-		m_chunks[0]->ToggleRoom(rdm);
-	}
-
 	if (Input::IsKeyDown('P'))
 	{
 		SaveManager::WriteDatas(DataType::_Save);

@@ -11,6 +11,7 @@ namespace nam
 	XMFLOAT2 Input::ms_lastMousePosition = { 0,0 };
 	XMFLOAT2 Input::ms_mouseDelta{ 0,0 };
 	bool Input::m_isMouseVisible = true;
+	float Input::m_scrollDelta = 0.f;
 
 	//4 Controllers
 	GamePad* Input::mp_controllers[MAX_CONTROLLERS] = { new GamePad(0), new GamePad(1), new GamePad(2), new GamePad(3)};
@@ -38,6 +39,17 @@ namespace nam
 	bool Input::IsKeyUp(int key)
 	{
 		return ms_keys[key] == UP;
+	}
+
+	const int Input::GetCurrentKey()
+	{
+		for (size_t i = 0; i < INPUT_AMOUNT; i++)
+		{
+			if (ms_keys[i] == PRESSED)
+				return i;
+		}
+
+		return -1;
 	}
 
 	void Input::Update()
@@ -130,6 +142,11 @@ namespace nam
 		}
 
 		return mp_controllers[id];
+	}
+
+	const float Input::GetScrollDelta()
+	{
+		return m_scrollDelta;
 	}
 
 	void Input::UpdateKeyStates()

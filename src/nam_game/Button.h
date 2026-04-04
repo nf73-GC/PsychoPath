@@ -7,11 +7,16 @@ namespace nam
 	struct Sprite;
 }
 
-class Button : public nam::GameObject
+class Button : public GameObject
 {
-	nam::Sprite* mp_sprite = nullptr;
-
+public:
 	GameObject* mp_textGO = nullptr;
+	Sprite* mp_sprite = nullptr;
+
+private:
+	bool m_forceReplacement = true;
+
+
 	XMFLOAT2 m_textScale = { 1, 1 };
 
 	bool m_hovered = true;
@@ -37,7 +42,13 @@ public:
 
 	void SetColor(DirectX::XMFLOAT4 color);
 
-private:
+	void SetActive(bool state) override;
+
+	void SetUiPosition(XMFLOAT2 pos) override;
+	void TranslateUiPosition(XMFLOAT2 t) override;
+
+	void ChangeText(std::string txt);
+
 	XMFLOAT4 SaturateColor(float scale);
 };
 

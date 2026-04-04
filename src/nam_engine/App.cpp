@@ -72,26 +72,11 @@ namespace nam
 			}
 			return 0;
 
-		case WM_LBUTTONDOWN:
+		case WM_MOUSEWHEEL:
+		{
+			Input::m_scrollDelta = GET_WHEEL_DELTA_WPARAM(wParam);
 			return 0;
-
-		case WM_MBUTTONDOWN:
-			return 0;
-
-		case WM_RBUTTONDOWN:
-			return 0;
-
-		case WM_LBUTTONUP:
-			return 0;
-
-		case WM_MBUTTONUP:
-			return 0;
-
-		case WM_RBUTTONUP:
-			return 0;
-
-		case WM_MOUSEMOVE:
-			return 0;
+		}
 		}
 
 		return DefWindowProc(hwnd, msg, wParam, lParam);
@@ -252,7 +237,6 @@ namespace nam
 	int App::MainLoop()
 	{
 		m_chrono.SetPauseState(false);
-
 		MSG msg = { 0 };
 
 		while (msg.message != WM_QUIT)
@@ -263,11 +247,12 @@ namespace nam
 				TranslateMessage(&msg);
 				DispatchMessage(&msg);
 			}
-
 			// Otherwise, do animation/game stuff.
 			else
 			{
 				Update();
+
+				Input::m_scrollDelta = 0.f;
 
 				RENDER_MANAGER->BeginFrame();
 				RENDER_MANAGER->UpdateCompute();

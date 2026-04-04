@@ -25,8 +25,13 @@ void Button::OnUpdate()
 	int win_width = WINDOW->m_clientWidth;
 	int win_height = WINDOW->m_clientHeight;
 
-	if (m_currWindowWidth == win_width && m_currWindowHeight == win_height)
-		return;
+	if (m_forceReplacement == false)
+	{
+		if (m_currWindowWidth == win_width && m_currWindowHeight == win_height)
+			return;
+	}
+	else
+		m_forceReplacement = false;
 
 	m_currWindowWidth = win_width;
 	m_currWindowHeight = win_height;
@@ -124,6 +129,32 @@ void Button::SetColor(DirectX::XMFLOAT4 color)
 
 	m_color = color;
 	mp_sprite->SetColor(m_color);
+}
+
+void Button::SetActive(bool state)
+{
+	GameObject::SetActive(state);
+
+	if(mp_textGO)
+		mp_textGO->SetActive(state);
+}
+
+void Button::SetUiPosition(XMFLOAT2 pos)
+{
+	m_forceReplacement = true;
+	m_startPos = pos;
+}
+void Button::TranslateUiPosition(XMFLOAT2 t)
+{
+	m_forceReplacement = true;
+	m_startPos.x += t.x;
+	m_startPos.y += t.y;
+}
+
+void Button::ChangeText(std::string txt)
+{
+	m_forceReplacement = true;
+	mp_textGO->GetComponent<TextRendererComponent>().mp_text->SetText(txt);
 }
 
 XMFLOAT4 Button::SaturateColor(float scale)

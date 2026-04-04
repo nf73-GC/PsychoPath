@@ -90,6 +90,13 @@ void UIObject::SetUiPosition(XMFLOAT2 pos)
 	m_defaultPos = pos;
 }
 
+void UIObject::TranslateUiPosition(XMFLOAT2 t)
+{
+	m_forceReplacement = true;
+	m_defaultPos.x += t.x;
+	m_defaultPos.y += t.y;
+}
+
 void UIObject::SetUiScale(XMFLOAT2 scale)
 {
 	m_forceReplacement = true;

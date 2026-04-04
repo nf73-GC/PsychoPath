@@ -14,6 +14,7 @@
 #include "TestSceneTeddy.h"
 #include "MenuScene.h"
 #include "GameOverScene.h"
+#include "OptionsScene.h"
 
 #include "SaveManager.h"
 
@@ -44,7 +45,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	//ECS.AddSystem<PathFindingSystem>();
 
 	SCENE_MANAGER.CreateScene<MenuScene>((int)TagScene::_MainMenu);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, true);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+
+	SCENE_MANAGER.CreateScene<OptionsScene>((int)TagScene::_Options);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, true);
 
 	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, false);

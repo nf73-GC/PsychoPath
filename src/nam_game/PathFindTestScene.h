@@ -9,7 +9,6 @@ class PathFindingTestScene : public Scene
 {
 	Player* mp_player = nullptr;
 	Monster* mp_monster = nullptr;
-	Camera* mp_cam = nullptr;
 	nam::Grid* mp_Grid = nullptr;
 public:
 	void Init() override;

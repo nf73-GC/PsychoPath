@@ -181,6 +181,7 @@ namespace nam
 		ma_sound_set_looping(m_currentMusic, (ma_bool32)looped);
 		ResumeCurrentMusic();
 	}
+
 	void AudioManager::PauseCurrentMusic()
 	{
 		if (m_currentMusic == nullptr)
@@ -231,12 +232,32 @@ namespace nam
 
 		for (auto& [key, sound] : m_sounds)
 		{
-			ma_sound_set_volume(m_currentMusic, m_globalVolume * sound.m_refVolume * m_sfxVolume);
+			ma_sound_set_volume(&sound.m_soundRef, m_globalVolume * sound.m_refVolume * m_sfxVolume);
 		}
 
 		for (auto& [key, music] : m_musics)
 		{
-			ma_sound_set_volume(m_currentMusic, m_globalVolume * music.m_refVolume * m_musicVolume);
+			ma_sound_set_volume(&music.m_musicRef, m_globalVolume * music.m_refVolume * m_musicVolume);
+		}
+	}
+
+	void AudioManager::SetMusicVolume(float val)
+	{
+		m_musicVolume = std::clamp(val, 0.f, 1.f);
+
+		for (auto& [key, music] : m_musics)
+		{
+			ma_sound_set_volume(&music.m_musicRef, m_globalVolume * music.m_refVolume * m_musicVolume);
+		}
+	}
+
+	void AudioManager::SetSfxVolume(float val)
+	{
+		m_sfxVolume = std::clamp(val, 0.f, 1.f);
+
+		for (auto& [key, sound] : m_sounds)
+		{
+			ma_sound_set_volume(&sound.m_soundRef, m_globalVolume * sound.m_refVolume * m_sfxVolume);
 		}
 	}
 }

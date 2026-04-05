@@ -119,7 +119,7 @@ void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInf
 	{
 		if (tagOther == (int)TagObject::_Player)
 		{
-			APP->SetAmbientLightColor({ 0.2f, 0, 0 });
+			APP->SetAmbientLightColor({ 0.1f, 0, 0 });
 
 			Player* p_player = (Player*)gameObject;
 			p_player->SetActiveUI(false);

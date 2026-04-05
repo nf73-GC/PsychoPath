@@ -42,7 +42,7 @@ private :
 
 	XMFLOAT3 m_localMoveDir = { 0, 0, 0 };
 
-	bool m_freeCam = false;
+	bool m_isPaused = false;
 	DirectX::XMFLOAT3 m_camYPR = {};
 
 public:
@@ -65,5 +65,6 @@ public:
 	void SetActiveUI(bool state);
 private:
 	void UpdateChilds();
+	void HandlePausing();
 };
 

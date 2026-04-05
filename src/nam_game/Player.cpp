@@ -5,6 +5,7 @@
 #include "MeshRendererComponent.h"
 
 #include "GameKeybinds.h"
+#include "GeneralConfigs.h"
 
 using namespace DirectX;
 
@@ -81,12 +82,16 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	SetActiveUI(true);
+	m_isPaused = false;
+	CHRONO.SetFreezeState(m_isPaused);
+	SetActiveUI(!m_isPaused);
 }
 
 void Player::OnUpdate()
 {
-	if (CHRONO.IsFrozen())
+	HandlePausing();
+
+	if (CHRONO.IsFrozen() || m_isPaused)
 		return;
 
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
@@ -319,9 +324,7 @@ void Player::HandleCamera(GamePad* p_0)
 	appCamera->mp_transform->SetWorldPosition(pos);
 	UpdateChilds();
 
-	if (Input::IsKeyDown(VK_ESCAPE)) { m_freeCam = !m_freeCam; }
-
-	if (m_freeCam == false)
+	if (m_isPaused == false)
 	{
 		Input::HideMouse();
 
@@ -334,16 +337,18 @@ void Player::HandleCamera(GamePad* p_0)
 		XMFLOAT2 delta = Input::GetMouseDelta();
 		Input::SetMousePosition(centerSize);
 
+		const GeneralData& dat = GeneralConfigs::GetDatas();
+		const float sensivity = dat.m_playerSensivity * dat.m_sensivityScale;
+
 		if (p_0->IsConnected() == false)
 		{
-			// Rotation
-			m_camYPR.x += (int)delta.x * SENSITIVITY_CAMERA;
-			m_camYPR.y += (int)delta.y * SENSITIVITY_CAMERA;
+			m_camYPR.x += (int)delta.x * sensivity;
+			m_camYPR.y += (int)delta.y * sensivity;
 		}
 		else
 		{
-			m_camYPR.x += p_0->GetRightStickX() * SENSITIVITY_CAMERA * 5.f;
-			m_camYPR.y += -p_0->GetRightStickY() * SENSITIVITY_CAMERA * 5.f;
+			m_camYPR.x += p_0->GetRightStickX() * sensivity * 5.f;
+			m_camYPR.y += -p_0->GetRightStickY() * sensivity * 5.f;
 		}
 
 		m_camYPR.y = std::clamp(m_camYPR.y, -XM_PIDIV2, XM_PIDIV2);
@@ -446,5 +451,36 @@ void Player::UpdateChilds()
 
 		XMFLOAT4 rot = APP->GetCamera()->mp_transform->GetWorldRotation();
 		child->SetWorldRotation(rot);
+	}
+}
+
+void Player::HandlePausing()
+{
+	int key = GameKeybinds::GetKey(KeyAction::_Pause);
+	KeyButton button = GameKeybinds::GetButton(KeyAction::_Pause);
+
+	if (Input::IsKeyDown(key) || Input::GetGamePad(0)->IsButtonDown(button))
+	{
+		if (SCENE_MANAGER.IsSceneActive((int)TagScene::_Options))
+			return;
+
+		m_isPaused = !m_isPaused;
+		SetActiveUI(!m_isPaused);
+
+		if (m_isPaused)
+		{
+			AudioManager::PauseCurrentMusic();
+			Input::ShowMouse();
+		}
+		else
+		{
+			AudioManager::ResumeCurrentMusic();
+			Input::HideMouse();
+
+			Input::SetMousePosition(WINDOW->GetCenter());
+		}
+
+		SCENE_MANAGER.SetActiveScene((int)TagScene::_Pause, m_isPaused);
+		CHRONO.SetFreezeState(m_isPaused);
 	}
 }

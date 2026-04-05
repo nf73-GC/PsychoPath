@@ -55,6 +55,7 @@ enum class TagScene : size
 	_MainMenu,
 	_Options,
 	_Main,
+	_Pause,
 	_GameOver,
 	_Inventory
 };

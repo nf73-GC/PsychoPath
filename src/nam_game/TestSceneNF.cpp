@@ -92,7 +92,7 @@ void TestSceneNF::Update()
 
 	if (Input::IsKeyDown('P'))
 	{
-		SaveManager::WriteDatas(DataType::_Save);
+		SaveManager::SaveDatasInFile(DataType::_Save);
 	}
 }
 

@@ -62,7 +62,7 @@ const SaveDatas& SaveManager::GetDatas()
 	return m_currentDatas;
 }
 
-void SaveManager::WriteDatas(DataType type)
+void SaveManager::SaveDatasInFile(DataType type)
 {
 	if (mp_savingText == nullptr)
 	{

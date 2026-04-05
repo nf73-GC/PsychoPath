@@ -19,3 +19,11 @@ std::string Utils::GetASCIIstring(int c)
 
     return txt;
 }
+
+std::string Utils::GetFloatDisplay(float val, int decimals)
+{
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(decimals) << val;
+
+    return oss.str();
+}

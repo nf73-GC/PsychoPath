@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "GameKeybinds.h"
 #include <GamePad.h>
+#include "GeneralConfigs.h"
 
 UnMap<std::string, std::pair<int, int>> GameKeybinds::m_keybinds = {};
 

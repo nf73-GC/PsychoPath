@@ -15,7 +15,7 @@
 #include "MenuScene.h"
 #include "GameOverScene.h"
 #include "OptionsScene.h"
-
+#include "PauseScene.h"
 #include "SaveManager.h"
 
 using namespace nam;
@@ -45,13 +45,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	//ECS.AddSystem<PathFindingSystem>();
 
 	SCENE_MANAGER.CreateScene<MenuScene>((int)TagScene::_MainMenu);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, true);
 
 	SCENE_MANAGER.CreateScene<OptionsScene>((int)TagScene::_Options);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, true);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, false);
 
 	SCENE_MANAGER.CreateScene<TestSceneNF>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, false);
+
+	SCENE_MANAGER.CreateScene<PauseScene>((int)TagScene::_Pause);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_Pause, false);
 
 	SCENE_MANAGER.CreateScene<GameOverScene>((int)TagScene::_GameOver);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_GameOver, false);

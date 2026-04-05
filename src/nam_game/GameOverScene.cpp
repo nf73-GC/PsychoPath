@@ -12,9 +12,9 @@ void GameOverScene::Init()
 	LoadAssets();
 
 	m_textsKeyframes.push_back({ 0.f, " " });
-	m_textsKeyframes.push_back({ 3.f, "Tu ne peux pas abandonner." });
+	m_textsKeyframes.push_back({ 3.f, "Tu ne peux pas perdre..." });
 	m_textsKeyframes.push_back({ 6.f, "Nous avons besoin de toi." });
-	m_textsKeyframes.push_back({ 9.f, "C'est pour cela que..." });
+	m_textsKeyframes.push_back({ 9.f, "Releve toi !" });
 
 	m_animFadingTimer.Init(2.f);
 

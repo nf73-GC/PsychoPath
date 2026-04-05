@@ -7,10 +7,12 @@
 
 #include "SaveManager.h"
 #include "GameKeybinds.h"
+#include "GeneralConfigs.h"
 
 void MenuScene::Init()
 {
 	GameKeybinds::InitFromFile();
+	GeneralConfigs::InitFromFile();
 
 	LoadAssets();
 
@@ -25,7 +27,7 @@ void MenuScene::Init()
 	Button* play = CreateGameObject<Button>();
 	{
 		play->SetProperties({ middle.x, middle.y * 0.9f }, buttonSize, color, -1, -1,
-			[&]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+			[]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
 					SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true); });
 
 		play->AddText("Commencer", txtScale, { 1, 1, 1, alphaTxt });
@@ -34,7 +36,7 @@ void MenuScene::Init()
 	Button* load = CreateGameObject<Button>();
 	{
 		load->SetProperties({ middle.x, middle.y * 1.2f }, buttonSize, color, -1, -1,
-			[&]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+			[]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
 		SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true); });
 
 		load->AddText("Continuer", txtScale, { 1, 1, 1, alphaTxt });
@@ -43,7 +45,7 @@ void MenuScene::Init()
 	Button* settings = CreateGameObject<Button>();
 	{
 		settings->SetProperties({ middle.x, middle.y * 1.5f }, buttonSize, color, -1, -1,
-			[&](){	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+			[](){	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
 					SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, true); });
 
 		settings->AddText("Options", txtScale, { 1, 1, 1, alphaTxt });
@@ -51,7 +53,9 @@ void MenuScene::Init()
 
 	Button* exit = CreateGameObject<Button>();
 	{
-		exit->SetProperties({ middle.x, middle.y * 1.8f }, buttonSize, color, -1, -1, [&]() {Print("Bye la team :3"); });
+		exit->SetProperties({ middle.x, middle.y * 1.8f }, buttonSize, color, -1, -1,
+			[]() { APP->m_isRunning = false; });
+
 		exit->AddText("Quitter", txtScale, { 1, 1, 1, alphaTxt });
 	}
 

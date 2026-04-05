@@ -84,12 +84,25 @@ namespace nam
 
 		if (it == m_scenes.end())
 		{
-			_ASSERT(false && "Scebe not found ! Can't Destroy");
+			_ASSERT(false && "Scene not found ! Can't Destroy");
 			return;
 		}
 
 		delete it->second;
 		m_scenes.erase(it);
+	}
+
+	bool SceneManager::IsSceneActive(size sceneTag)
+	{
+		auto it = m_scenes.find(sceneTag);
+
+		if (it == m_scenes.end())
+		{
+			_ASSERT(false && "Scene not found !");
+			return false;
+		}
+
+		return it->second->IsActive();
 	}
 
 //public

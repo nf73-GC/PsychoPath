@@ -22,11 +22,7 @@ void PathFindingTestScene::Init()
 	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
 
 	mp_player = CreateGameObject<Player>();
-	mp_cam = CreateGameObject<Camera>();
-	{
-		mp_cam->SetTarget(mp_player);
-	}
-	
+
 	InitMap();
 	mp_monster = CreateGameObject<Monster>();
 	mp_monster->mp_transform->SetWorldPosition({ 3,1,3 });

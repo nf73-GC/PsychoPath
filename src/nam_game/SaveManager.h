@@ -29,7 +29,7 @@ public:
 
 	static const SaveDatas& GetDatas();
 
-	static void WriteDatas(DataType type);
+	static void SaveDatasInFile(DataType type);
 	static void UpdateDisplay(float dt);
 };
 

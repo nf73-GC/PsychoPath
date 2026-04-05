@@ -29,6 +29,8 @@ namespace nam
 
 		void DestroyScene(size sceneTag);
 
+		bool IsSceneActive(size sceneTag);
+
 	public:
 		Scene* GetScene(size sceneTag);
 

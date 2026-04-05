@@ -5,20 +5,20 @@ constexpr const char* PATH_BINDS = "../../res/Save/keyconfigs.txt";
 
 namespace KeyAction
 {
-	constexpr const char* _MoveLeft = "Left";
-	constexpr const char* _MoveRight = "Right";
-	constexpr const char* _MoveUp = "Up";
-	constexpr const char* _MoveDown = "Down";
+	constexpr const char* _MoveLeft = "Gauche";
+	constexpr const char* _MoveRight = "Droite";
+	constexpr const char* _MoveUp = "Haut";
+	constexpr const char* _MoveDown = "Bas";
 
-	constexpr const char* _Jump = "Jump";
-	constexpr const char* _Crouch = "Crouch";
-	constexpr const char* _Sprint = "Sprint";
-	constexpr const char* _ToggleLight = "ToggleLight";
-	constexpr const char* _ReloadLight = "ReloadLight";
+	constexpr const char* _Jump = "Sauter";
+	constexpr const char* _Crouch = "S'accroupir";
+	constexpr const char* _Sprint = "Sprinter";
+	constexpr const char* _ToggleLight = "Allumer(Lumiere)";
+	constexpr const char* _ReloadLight = "Recharger(Lumiere)";
 
 	constexpr const char* _Pause = "Pause";
-	constexpr const char* _Interact = "Interact";
-	constexpr const char* _Inventory = "Inventory";
+	constexpr const char* _Interact = "Interagir";
+	constexpr const char* _Inventory = "Inventaire";
 };
 
 struct BindData

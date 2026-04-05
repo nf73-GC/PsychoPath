@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Player.h"
-#include "Camera.h"
 #include "Flashlight.h"
 
 #include "NoiseSystem.h"

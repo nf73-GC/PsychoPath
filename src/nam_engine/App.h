@@ -13,6 +13,7 @@
 #include <StatesManager.h>
 
 //Qol (Quality Of Life)
+#define DEGREE_TO_RADIAN XM_PI / 180.f
 #ifdef	RENDER_MANAGER
 #define RENDER_ITEM_MANAGER RENDER_MANAGER->GetRenderItemManager()
 #define LIGHT_MANAGER RENDER_MANAGER->GetLightManager()
@@ -37,6 +38,9 @@ namespace nam
 
 	class App final
 	{
+	public:
+		bool m_isRunning = true;
+
 	private:
 		static App* msp_instance;
 		Window m_window;

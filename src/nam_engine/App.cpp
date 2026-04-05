@@ -239,7 +239,7 @@ namespace nam
 		m_chrono.SetPauseState(false);
 		MSG msg = { 0 };
 
-		while (msg.message != WM_QUIT)
+		while (msg.message != WM_QUIT && m_isRunning)
 		{
 			// If there are Window messages then process them.
 			if (PeekMessage(&msg, 0, 0, 0, PM_REMOVE))

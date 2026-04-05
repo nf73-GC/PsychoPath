@@ -1,2 +1,2 @@
-Playtime 9.96419e+06
-Position 7.82627 0.75 -6.37185
+Playtime 0
+Position 15.1799 0.75 3.11941

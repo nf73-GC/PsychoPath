@@ -30,11 +30,6 @@ void TestScene::Start()
 	mp_player = CreateGameObject<Player>();
 	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
 
-	mp_cam = CreateGameObject<Camera>();
-	{
-		mp_cam->SetTarget(mp_player);
-	}
-
 	//BlenderSceneParser::Load(L"../../res/BlenderScenes/scene_v2.json", (size)TagScene::_Main);
 
 	/*GameObject* p_go = CreateGameObject<GameObject>();

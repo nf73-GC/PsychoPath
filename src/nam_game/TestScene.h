@@ -14,7 +14,6 @@ class TestScene : public Scene
 
 	Player* mp_player = nullptr;
 	Monster* mp_monster = nullptr;
-	Camera* mp_cam = nullptr;
 
 	NoiseObject* mp_vase = nullptr;
 

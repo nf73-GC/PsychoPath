@@ -7,7 +7,6 @@ class ClimbingObject;
 class TestSceneLilian : public Scene
 {
 	Player* mp_player = nullptr;
-	Camera* mp_cam = nullptr;
 	Locker* mp_locker = nullptr;
 	Battery* mp_battery = nullptr;
 	ClimbingObject* mp_climbingObject = nullptr;

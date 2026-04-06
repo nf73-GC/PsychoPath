@@ -2,11 +2,11 @@
 #include "GameObject.h"
 
 class UIBatteryCharge;
+class UIObject;
 
 class Flashlight : public GameObject
 {
-
-public : 
+public: 
 	enum StatesFlashlight
 	{
 		_ON,
@@ -15,22 +15,25 @@ public :
 		_STROKING,
 		_BATTERY_DOWN,
 	};
-private :
 
+private:
 	StatesManager m_stateManager;
 
-	GameObject* mp_batteryLevelText;
+	UIObject* mp_batteryLevelText;
 	UIBatteryCharge* mp_batteryCharge = nullptr;
+
 	Timer m_batteryLevel;
 	Timer m_strokingTimer;
 	Timer m_activateTimer;
 	Timer m_desactivateTimer;
 	Timer m_replaceTimer;
+
 	int m_countStroking;
 
 	float m_maxIntensity;
 	bool m_playerSwitch;
-public :
+
+public:
 	void OnInit() override;
 	void OnStart() override;
 	void OnUpdate() override;

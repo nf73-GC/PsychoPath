@@ -11,8 +11,8 @@ void Inventory::InitMenuScene()
 
 void Inventory::SwitchInventory()
 {
-	m_isInInventory =  !m_isInInventory;
-	if (m_isInInventory == true)
+	m_isOpened =  !m_isOpened;
+	if (m_isOpened == true)
 	{
 		CHRONO.SetFreezeState(true);
 		SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, true);
@@ -20,9 +20,8 @@ void Inventory::SwitchInventory()
 	}
 	else
 	{
-		float widht = APP->GetWindow().m_clientWidth * 0.5f;
-		float height = APP->GetWindow().m_clientHeight * 0.5f;
-		Input::SetMousePosition({ widht, height });
+		XMFLOAT2 middle = WINDOW->GetCenter();
+		Input::SetMousePosition(middle);
 		CHRONO.SetFreezeState(false);
 		SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
 	}
@@ -40,6 +39,11 @@ bool Inventory::CheckItem(std::string name)
 		}
 	}
 	return false;
+}
+
+const bool Inventory::IsOpened() const
+{
+	return m_isOpened;
 }
 
 

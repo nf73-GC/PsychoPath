@@ -43,9 +43,6 @@ private :
 	Timer m_timeBeforeSlide;
 	Timer m_timerBeforeClimb;
 
-	GameObject* mp_textCanJump = nullptr;
-	GameObject* mp_textCanSlide = nullptr;
-
 	XMFLOAT3 m_localMoveDir = { 0, 0, 0 };
 
 	bool m_isPaused = false;
@@ -81,8 +78,11 @@ public:
 	void DecreaseBatteryCount();
 
 	void SetActiveUI(bool state);
+
 private:
 	void UpdateChilds();
+
 	void HandlePausing();
+	void HandleInventory();
 };
 

@@ -3,24 +3,24 @@
 #include "constants.h"
 #include "UIBatteryCharge.h"
 
+#include "UIObject.h"
+
 void Flashlight::OnInit()
 {
 	SetBehavior();
 	SetTag((int)TagObject::_Flashlight);
 	m_stateManager.Init({ StatesFlashlight::_ON, StatesFlashlight::_OFF, StatesFlashlight::_RELOAD, StatesFlashlight::_BATTERY_DOWN, StatesFlashlight::_STROKING});
 	m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
-	
-	mp_batteryLevelText = GetScene()->CreateGameObject<GameObject>();
-	{
-		TextRendererComponent textComp;
-		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 });
-		std::string txt = "Battery Level : ";
-		t->SetText(txt);
-		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		mp_batteryLevelText->AddComponent(textComp);
-		mp_batteryLevelText->mp_transform->SetWorldPosition({ 10, 70, 0 });
-	}
+
+	LightComponent lc;
+	Light* pl = lc.CreateLightInstance();
+	pl->SetToSpotLight(m_maxIntensity, { 0.f, 1.f, 0.f }, 14.f, { 0, 0, 0 }
+	, cosf(6.f * DEGREE_TO_RADIAN), cosf(15.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
+	AddComponent(lc);
+
+	mp_batteryCharge = GetScene()->CreateGameObject<UIBatteryCharge>();
+
+	m_maxIntensity = MAX_INTENSITY;
 
 	m_batteryLevel.Init(MAX_BATTERY, true, true);
 	m_strokingTimer.Init(BATTERY_PAUSE_BETWEEN_STROKING, false, true);
@@ -28,19 +28,18 @@ void Flashlight::OnInit()
 	m_activateTimer.Init(0.1f, false, true);
 	m_replaceTimer.Init(3.f, false, true);
 
-	m_maxIntensity = MAX_INTENSITY;
 	m_isActive = false;
-
-	LightComponent lc;
-	Light* pl = lc.CreateLightInstance();
-
-	pl->SetToSpotLight(m_maxIntensity, { 0.f, 1.f, 0.f }, 14.f, { 0, 0, 0 }
-	, cosf(6.f * DEGREE_TO_RADIAN), cosf(15.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
-	AddComponent(lc);
-
-	mp_batteryCharge = GetScene()->CreateGameObject<UIBatteryCharge>();
-	
 	m_playerSwitch = false;
+
+	//////////////////////////
+
+	mp_batteryLevelText = GetScene()->CreateGameObject<UIObject>();
+	{
+		XMFLOAT2 winSize = WINDOW->GetSize(true);
+
+		mp_batteryLevelText->CreateText({ winSize.x - 125.f, winSize.y - 125.f }, " ", 0.75f, { 1, 1, 1, 1 });
+		mp_batteryLevelText->mp_text->SetDrawLayer(0);
+	}
 }
 
 void Flashlight::OnStart()
@@ -80,11 +79,9 @@ void Flashlight::OnUpdate()
 
 	//Debug Text
 	{
-		Text* t = mp_batteryLevelText->GetComponent<TextRendererComponent>().mp_text;
-		std::string tlevel = std::to_string(m_batteryLevel.GetProgress());
-		std::string txt = "Battery Level : " + tlevel;
-		t->SetText(txt);
-		t->SetDrawLayer(5);
+		std::string tlevel = Utils::GetFloatDisplay(m_batteryLevel.GetProgress(), 2);
+		std::string txt = "Batterie : " + tlevel;
+		mp_batteryLevelText->mp_text->SetText(txt);
 	}
 }
 
@@ -95,26 +92,21 @@ void Flashlight::OnCollision(u32 self, u32 other, const CollisionInfo& collision
 void Flashlight::CheckStates(float dt)
 {
 	LightComponent lc = GetComponent<LightComponent>();
+
 	if (m_stateManager.IsActiveState(StatesFlashlight::_ON) == true)
-	{
 		TurnOnLight(lc);
-	}
+
 	if (m_stateManager.IsActiveState(StatesFlashlight::_OFF) == true)
-	{
 		TurnOffLight(lc);
-	}
+	
 	if (m_stateManager.IsActiveState(StatesFlashlight::_RELOAD) == true)
-	{
 		ReplaceBattery();
-	}
+	
 	if (m_stateManager.IsActiveState(StatesFlashlight::_STROKING) == true)
-	{
 		StrokingLight(dt);
-	}
+	
 	if (m_stateManager.IsActiveState(StatesFlashlight::_BATTERY_DOWN) == true)
-	{
 		TurnOffLight(lc);
-	}
 }
 
 void Flashlight::ReplaceBattery()

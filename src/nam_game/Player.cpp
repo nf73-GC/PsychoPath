@@ -48,7 +48,7 @@ void Player::OnInit()
 		mp_ambientLight->AddComponent(lc);
 	}
 
-	m_isGrounded = true;
+	m_isGrounded = false;
 	m_doSlide = false;
 	
 	m_speed = PLAYER_SPEED;
@@ -57,32 +57,6 @@ void Player::OnInit()
 	m_slideTimer.Init(PLAYER_SLIDE_DURATION, false, true);
 	m_timeBeforeSlide.Init(PLAYER_PAUSE_BETWEEN_SLIDE, false, true);
 	m_timerBeforeClimb.Init(3.f);
-
-	mp_textCanJump = GetScene()->CreateGameObject<GameObject>();
-	{
-		TextRendererComponent textComp;
-		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 });
-		std::string txt = "Can Jump : ";
-		t->SetText(txt);
-		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		t->SetDrawLayer(5);
-		mp_textCanJump->AddComponent(textComp);
-		mp_textCanJump->mp_transform->SetWorldPosition({ 10, 30, 0 });
-	}
-
-	mp_textCanSlide = GetScene()->CreateGameObject<GameObject>();
-	{
-		TextRendererComponent textComp;
-		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 1.f, 1.f }, { 1.f,1,1,1 });
-		std::string txt = "Can Slide : ";
-		t->SetText(txt);
-		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		t->SetDrawLayer(5);
-		mp_textCanSlide->AddComponent(textComp);
-		mp_textCanSlide->mp_transform->SetWorldPosition({ 10, 50, 0 });
-	}
 
 	m_inventory.InitMenuScene();
 }
@@ -97,63 +71,24 @@ void Player::OnStart()
 void Player::OnUpdate()
 {
 	HandlePausing();
+	HandleInventory();
 
-	if (CHRONO.IsFrozen() || m_isPaused)
+	if (CHRONO.IsFrozen())
 		return;
-
-	if (Input::IsKeyDown('I'))
-	{
-		m_inventory.SwitchInventory();
-	}
 
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
+
+	Print(m_doSlide);
+
 	HandleInputs();
 	CheckStates(dt);
-
-	m_timerBeforeClimb.Update(dt);
-
-	//Time Before Slide Again
-	if (m_doSlide == true)
-	{
-		m_timeBeforeSlide.Resume();
-		m_timeBeforeSlide.Update(dt);
-		if (m_timeBeforeSlide.IsTargetReached() == true)
-		{
-			m_timeBeforeSlide.ResetProgress();
-			m_timeBeforeSlide.Pause();
-
-			m_doSlide = false;
-		}
-	}
-
-	//Light
-	if (mp_ambientLight)
-	{
-		XMFLOAT3 pos = mp_transform->GetWorldPosition();
-		mp_ambientLight->mp_transform->SetWorldPosition(pos);
-	}
-	{
-		Text* t = mp_textCanJump->GetComponent<TextRendererComponent>().mp_text;
-		std::string state = m_isGrounded ? std::string("Yes") : std::string("No");
-		std::string txt = "Can Jump : " + state;
-		t->SetText(txt);
-	}
-	{
-		Text* t = mp_textCanSlide->GetComponent<TextRendererComponent>().mp_text;
-		std::string state = !m_doSlide && m_isGrounded && m_stateManager.IsActiveState(States::_RUN) ? std::string("Yes") : std::string("No");
-		std::string txt = "Can Slide : " + state;
-		t->SetText(txt);
-	}
-
-	/*std::cout << "X: " << mp_transform->GetWorldPosition().x << std::endl;
-	std::cout << "Z: " << mp_transform->GetWorldPosition().z << std::endl;*/
-
 	m_isGrounded = false;
 	m_isClimbing = false;
 
-	
+	m_timerBeforeClimb.Update(dt);
+
 	std::string tkr = "Cle rouge";
 	std::string tkb = "Cle bleu";
 	if (m_inventory.CheckItem(tkr) == true && m_inventory.CheckItem(tkb) == true)
@@ -172,27 +107,23 @@ void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo
 	{
 		m_isGrounded = true;
 	}
-	else if(tagOther == (int)TagObject::_ClimbObject )
+	else if(tagOther == (int)TagObject::_ClimbObject)
 	{
 		m_isClimbing = true;
 		if(m_enterCollideClimb == false && m_timerBeforeClimb.IsTargetReached() == true)
 		{
 			ClimbingObject* co = (ClimbingObject*)GetScene()->GetGameObject(other);
 			XMFLOAT3 size = co->GetSize();
+
 			if (size.x > size.z)
-			{
 				m_currentClimbNormal = { 0,0,1 };
-			}
 			else
-			{
 				m_currentClimbNormal = { 1,0,0 };
-			}
 
 			Climb();
 			m_enterCollideClimb = true;
 			m_timerBeforeClimb.Pause();
 		}
-	
 	}
 
 }
@@ -278,22 +209,6 @@ void Player::CheckStates(float dt)
 			m_doSlide = false;
 		}
 	}
-
-	//Text Debug
-	{
-		Text* t = mp_textCanJump->GetComponent<TextRendererComponent>().mp_text;
-		std::string state = m_isGrounded ? std::string("Yes") : std::string("No");
-		std::string txt = "Can Jump : " + state;
-		t->SetText(txt);
-	}
-	{
-		Text* t = mp_textCanSlide->GetComponent<TextRendererComponent>().mp_text;
-		std::string state = !m_doSlide && m_isGrounded && m_stateManager.IsActiveState(States::_RUN) ? std::string("Yes") : std::string("No");
-		std::string txt = "Can Slide : " + state;
-		t->SetText(txt);
-	}
-
-	m_isGrounded = false;
 }
 
 void Player::HandleInputs()
@@ -337,8 +252,11 @@ void Player::HandleInputs()
 		m_stateManager.SetExclusiveActiveState(States::_IDLE);
 
 	//JUMP
-	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Jump)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Jump)) && m_isGrounded == true)
-		Jump(5.f);
+	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Jump)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Jump)))
+	{
+		if(m_isGrounded)
+			Jump(5.f);
+	}
 
 	//RUN
 	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Sprint)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Sprint)))
@@ -512,6 +430,7 @@ void Player::Crouch()
 	{
 		m_stateManager.ActivateState(States::_CROUCH);
 	}
+
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	pos.y -= m_size.y * 0.25f;
 	mp_transform->SetWorldPosition(pos);
@@ -537,9 +456,6 @@ void Player::SetActiveUI(bool state)
 {
 	mp_flashlight->SetActiveUI(state);
 	mp_sprintBar->SetActiveUI(state);
-
-	mp_textCanJump->SetActive(state);
-	mp_textCanSlide->SetActive(state);
 }
 
 void Player::Climb()
@@ -612,10 +528,19 @@ void Player::UpdateChilds()
 		XMFLOAT4 rot = APP->GetCamera()->mp_transform->GetWorldRotation();
 		child->SetWorldRotation(rot);
 	}
+
+	if (mp_ambientLight)
+	{
+		XMFLOAT3 pos = mp_transform->GetWorldPosition();
+		mp_ambientLight->mp_transform->SetWorldPosition(pos);
+	}
 }
 
 void Player::HandlePausing()
 {
+	if (m_inventory.IsOpened())
+		return;
+
 	int key = GameKeybinds::GetKey(KeyAction::_Pause);
 	KeyButton button = GameKeybinds::GetButton(KeyAction::_Pause);
 
@@ -642,5 +567,17 @@ void Player::HandlePausing()
 
 		SCENE_MANAGER.SetActiveScene((int)TagScene::_Pause, m_isPaused);
 		CHRONO.SetFreezeState(m_isPaused);
+	}
+}
+
+void Player::HandleInventory()
+{
+	if (m_isPaused)
+		return;
+
+	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Inventory)) || Input::GetGamePad(0)->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Inventory)))
+	{
+		m_inventory.SwitchInventory();
+		SetActiveUI(!m_inventory.IsOpened());
 	}
 }

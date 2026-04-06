@@ -21,9 +21,7 @@ class OptionsScene : public Scene
 
 	//Keyboard | Controller
 	UnMap<int, MiniScene> m_scenes = {};
-	int m_currentConfig = _General;
-
-	bool m_firstUpdate = true;
+	int m_currentConfig = -1;
 
 	float m_scrollValue = 0.f;
 

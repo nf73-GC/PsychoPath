@@ -40,9 +40,10 @@ void OptionsScene::Start()
 
 	m_lastKeyPressed = -1;
 	m_lastButtonPressed = -1;
+	m_currentConfig = -1;
 
-	m_firstUpdate = true;
 	StartGameObjects();
+	ActivateMiniScene(_General);
 }
 
 void OptionsScene::Update()
@@ -86,6 +87,9 @@ void OptionsScene::End()
 
 void OptionsScene::ActivateMiniScene(int type)
 {
+	if (m_currentConfig == type)
+		return;
+
 	m_currentConfig = type;
 
 	for (auto& [key, miniscene] : m_scenes)

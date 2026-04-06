@@ -36,9 +36,7 @@ void GameOverScene::Init()
 void GameOverScene::Start()
 {
 	SaveManager::FillDatasFromFile(DataType::_Save);
-
 	StartGameObjects();
-	SetActiveAllGameObjects(true);
 
 	m_animTextTimer.Init(10.f);
 

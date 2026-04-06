@@ -48,7 +48,6 @@ void PauseScene::Init()
 void PauseScene::Start()
 {
 	StartGameObjects();
-	SetActiveAllGameObjects(true);
 }
 
 void PauseScene::Update()

@@ -7,7 +7,10 @@ namespace nam
 	{
 		bool m_objectDetected;
 		GameObject* mp_text;
-		public:
+
+
+
+	public:
 		void InitTextInteract();
 		void SetPositiontoInteract(TransformComponent& tc);
 		void Update(Ecs& ecs) override;

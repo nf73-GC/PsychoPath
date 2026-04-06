@@ -38,26 +38,23 @@ void TestSceneNF::Init()
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
 		p_mesh->BuildIcoSphere(0.25f, 5, { 1, 0.75f, 0, 1 });
 		mp_noise->AddComponent(meshComp);
-	
+
 		mp_noise->mp_transform->SetWorldPosition({ 3.f, 1.f, 0 });
 		mp_noise->AddSphereCollider();
 
 		mp_noise->SetNoiseComponent("Oof", 2.f, 15.f);
 	}*/
 
-	for (int i = 0; i < 3; i++)
+	Collectible* o = CreateGameObject<Collectible>();
 	{
-		Collectible* o = CreateGameObject<Collectible>();
-		{
-			MeshRendererComponent meshComp;
-			Mesh* p_mesh = meshComp.CreateMeshInstance();
-			p_mesh->BuildIcoSphere(0.25f, 4, { 1, 1, 1, 1 }); 
-			p_mesh->SetTexture((int)TagTexture::_Wood);
-			o->AddComponent(meshComp);
-			o->SetProperties("Cle bleu " + std::to_string(i), "Une cle trop cool", false);
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildIcoSphere(0.25f, 4, { 1, 1, 1, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Wood);
+		o->AddComponent(meshComp);
+		o->SetProperties("Cle bleue", "Une cle trop cool", false);
 
-			o->mp_transform->SetWorldPosition({ i * 0.5f, 1, 0 });
-		}
+		o->mp_transform->SetWorldPosition({ 3, 1, 0 });
 	}
 
 	Door* p_door = CreateGameObject<Door>();
@@ -65,6 +62,23 @@ void TestSceneNF::Init()
 	p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f, false);
 	p_door->mp_transform->SetWorldPosition({ 14.f, 1, 5 });
 	p_door->mp_transform->SetWorldYPR({ 0, 0, 0 });
+
+	p_door->AddComponent<InteractComponent>(InteractComponent());
+
+	InteractComponent& ic = p_door->GetComponent<InteractComponent>();
+	ic.m_indicator = "x";
+	ic.m_indicatorColor = { 1, 0, 0, 0.75f };
+
+	ic.InitInteract([this, p_door, &ic]()
+		{
+			if (mp_player->GetInventory().HasItem("Cle bleue") == false)
+				return;
+
+			ic.m_indicator = "o";
+			ic.m_indicatorColor = ic.m_defaultColor;
+			p_door->CanOpen(true);
+			p_door->ToggleDoor();
+		});
 
 	CreateTestChunks();
 }
@@ -93,7 +107,7 @@ void TestSceneNF::Update()
 	{
 		SaveManager::SaveDatasInFile(DataType::_Save);
 	}
-	
+
 	if (Input::IsKeyDown('T'))
 	{
 		int rdm = Rng::Int(0, m_chunks[0]->GetRoomsCount() - 1);

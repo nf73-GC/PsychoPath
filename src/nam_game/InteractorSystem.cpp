@@ -2,6 +2,7 @@
 #include "InteractorSystem.h"
 #include "InteractComponent.h"
 
+#include "GameKeybinds.h"
 
 namespace nam
 {
@@ -10,9 +11,9 @@ namespace nam
 		mp_text = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<GameObject>();
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
+		t->SetDatas({ 2.f, 2.f }, { 0, 1, 1, 0.5f }, (int)TagTexture::_FontSen, "Sen");
 		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		t->SetText("[]");
+		t->SetText("o");
 		mp_text->AddComponent(textComp);
 	}
 
@@ -65,12 +66,14 @@ namespace nam
 				m_objectDetected = IsInTheDetectionCone(e, t);
 				if (m_objectDetected)
 				{
+					Text* p_text = mp_text->GetComponent<TextRendererComponent>().mp_text;
+					p_text->SetText(c.m_indicator);
+					p_text->SetColor(c.m_indicatorColor);
+
 					SetPositiontoInteract(t);
-					if (Input::IsKeyDown('E'))
+					if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Interact)) || Input::GetGamePad(0)->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Interact)))
 					{
 						auto a = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(e);
-
-						c.ActivateInteraction(e);
 
 						if (c.OnTrigger != nullptr)
 							c.OnTrigger();
@@ -82,23 +85,22 @@ namespace nam
 	bool InteractorSystem::IsInTheDetectionCone(u32 e, TransformComponent& tc)
 	{
 		GameObject* object = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(e);
-		GameObject* playerObject = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
 
-		BoxColliderComponent& boxCollider = object->GetComponent<BoxColliderComponent>();
-		TransformComponent& pt = playerObject->GetComponent<TransformComponent>();
+		BoxColliderComponent* boxCollider = &object->GetComponent<BoxColliderComponent>();
+		TransformComponent& camF = *APP->GetCamera()->mp_transform;
 
-		if (&boxCollider == nullptr)
+		if (boxCollider == nullptr)
 			return false;
 
-		DirectX::BoundingOrientedBox box = boxCollider.m_box;
+		DirectX::BoundingOrientedBox box = boxCollider->m_box;
 		XMFLOAT3 oPos = tc.GetWorldPosition();
-		XMFLOAT3 pPos = pt.GetWorldPosition();
-		XMVECTOR playerPos = XMLoadFloat3(&pPos);
-		XMVECTOR objectPos = XMLoadFloat3(&oPos);
+		XMFLOAT3 camPos = camF.GetWorldPosition();
+		XMVECTOR camPosV = XMLoadFloat3(&camPos);
+		XMVECTOR objPosV = XMLoadFloat3(&oPos);
 
-		XMVECTOR dirV = XMVector3Normalize(objectPos - playerPos);
+		XMVECTOR dirV = XMVector3Normalize(objPosV - camPosV);
 
-		XMFLOAT3 forward = pt.GetLocalAxis(_Forward);
+		XMFLOAT3 forward = camF.GetLocalAxis(_Forward);
 		XMVECTOR forwardV = XMLoadFloat3(&forward);
 
 		//Notes :
@@ -107,7 +109,7 @@ namespace nam
 		//dot = -1 -> cos(180) = oppose
 
 		float dot = XMVectorGetX(XMVector3Dot(forwardV, dirV));
-		float fov = 0.523598775598f;
+		float fov = XM_PIDIV4 * 0.5f;
 		float minDot = cosf(fov * 0.5f);
 
 		bool result = (dot >= minDot);
@@ -115,16 +117,16 @@ namespace nam
 		if (result == false)
 			return false;
 
-		XMFLOAT3 dir = Maths::GetDirection(pt.GetWorldPosition(), tc.GetWorldPosition());
+		XMFLOAT3 dir = Maths::GetDirection(camF.GetWorldPosition(), tc.GetWorldPosition());
 		XMVECTOR VectorDir = XMLoadFloat3(&dir);
 
-		float monsterPlayerDist = sqrtf(Maths::GetSquareDistance(pt.GetWorldPosition(), tc.GetWorldPosition()));
+		float objPlayerDist = sqrtf(Maths::GetSquareDistance(camF.GetWorldPosition(), tc.GetWorldPosition()));
 
 		float hitDist = 0;
-		if (!box.Intersects(XMLoadFloat3(&pPos), dirV, hitDist) && hitDist < monsterPlayerDist)
+		if (!box.Intersects(XMLoadFloat3(&camPos), dirV, hitDist) && hitDist < objPlayerDist)
 			return false;
 
-		if (hitDist > 1.f)
+		if (hitDist > 1.5f)
 			return false;
 
 		return true;

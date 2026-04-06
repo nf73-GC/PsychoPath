@@ -3,25 +3,16 @@
 
 namespace nam 
 {
-	enum class InteractionType
-	{
-		Inventory,
-		count,
-		Locker,
-		Battery
-	};
-
 	struct InteractComponent
 	{
-		InteractionType m_interaction;
-
-		void InitInteract(InteractionType interaction);
-		void ActivateInteraction(u32 id);
+		std::string m_indicator = "o";
+		XMFLOAT4 m_defaultColor = { 1, 1, 1, 0.75f };
+		XMFLOAT4 m_indicatorColor = m_defaultColor;
 		
-		//[mettre l'instance pointeur de l'objet](){ //TODO };
 		std::function<void()> OnTrigger = nullptr;
 
-		//void GoToInventory()
+	public:
+		void InitInteract(std::function<void()> onTrigger);
 	};
 }
 

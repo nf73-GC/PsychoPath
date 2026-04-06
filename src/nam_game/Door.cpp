@@ -53,40 +53,6 @@ void Door::OnEnd()
 
 void Door::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
 {
-	GameObject* gameObject = GetScene()->GetGameObject(other);
-	int tagOther = gameObject->GetTag();
-
-	if (tagOther == (int)TagObject::_Player)
-	{
-		XMFLOAT3 n = collisionInfo.m_normal;
-		
-		XMFLOAT3 playerF = gameObject->mp_transform->GetLocalAxis(_Forward);
-		XMVECTOR playerFV = XMLoadFloat3(&playerF);
-
-		XMFLOAT3 doorF = mp_transform->GetLocalAxis(_Forward);
-		XMVECTOR doorFV = XMLoadFloat3(&doorF);
-
-		float dot = XMVectorGetX(XMVector3Dot(playerFV, doorFV));
-
-		if (m_canOpen == false)
-			return;
-
-		if (Input::IsKeyDown('E'))
-		{
-			if (m_isOnAnimation)
-				return;
-
-			m_isOnAnimation = true;
-
-			if (m_isClosed == false)
-				return;
-
-			if (dot > 0)
-				m_inner = true;
-			else
-				m_inner = false;
-		}
-	}
 }
 
 void Door::OnDestroy()
@@ -103,7 +69,7 @@ void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, flo
 	m_inner = inner;
 	m_maxAngle = maxAngle;
 	m_canOpen = canOpen;
-	
+
 	if (animDuration > 0)
 		m_animTimer.SetTargetTime(animDuration);
 
@@ -122,6 +88,41 @@ void Door::CanOpen(bool canOpen)
 	m_canOpen = canOpen;
 }
 
+void Door::ToggleDoor()
+{
+	if (m_canOpen == false)
+		return;
+
+	GameObject* p_player = GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Player);
+
+	if (p_player == nullptr)
+		return;
+
+	XMFLOAT3 playerF = p_player->mp_transform->GetLocalAxis(_Forward);
+	XMVECTOR playerFV = XMLoadFloat3(&playerF);
+
+	XMFLOAT3 doorF = mp_transform->GetLocalAxis(_Forward);
+	XMVECTOR doorFV = XMLoadFloat3(&doorF);
+
+	float dot = XMVectorGetX(XMVector3Dot(playerFV, doorFV));
+
+	if (m_canOpen == false)
+		return;
+
+	if (m_isOnAnimation)
+		return;
+
+	m_isOnAnimation = true;
+
+	if (m_isClosed == false)
+		return;
+
+	if (dot > 0)
+		m_inner = true;
+	else
+		m_inner = false;
+}
+
 void Door::HandleAnimation()
 {
 	float dt = CHRONO.GetScaledDeltaTime();
@@ -135,7 +136,7 @@ void Door::HandleAnimation()
 
 	XMFLOAT3 up = mp_transform->GetLocalAxis(_Up);
 
-	if(up.x + up.y + up.z == 0.f)
+	if (up.x + up.y + up.z == 0.f)
 		up = { 1, 0, 0 };
 
 	mp_transform->RotateAroundWorld(m_pivotPoint, up, sens * pivotSens * inner * dtheta);

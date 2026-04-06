@@ -84,14 +84,6 @@ void Player::OnUpdate()
 	m_isClimbing = false;
 
 	m_timerBeforeClimb.Update(dt);
-
-	std::string tkr = "Cle rouge";
-	std::string tkb = "Cle bleu";
-	if (m_inventory.HasItem(tkr) == true && m_inventory.HasItem(tkb) == true)
-	{
-		Door* d = (Door*)GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Door_Closed);
-		d->CanOpen(true);
-	}
 }
 
 void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
@@ -452,6 +444,11 @@ void Player::SetActiveUI(bool state)
 {
 	mp_flashlight->SetActiveUI(state);
 	mp_sprintBar->SetActiveUI(state);
+}
+
+Inventory& Player::GetInventory()
+{
+	return m_inventory;
 }
 
 void Player::Climb()

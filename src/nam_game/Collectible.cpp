@@ -11,13 +11,12 @@ void Collectible::SetProperties(std::string name, std::string description, bool 
 	m_canUse = canUse;
 
 	InteractComponent ic;
-	ic.InitInteract(InteractionType::Inventory);
-	ic.OnTrigger = [this]()
+	ic.InitInteract([this]()
 		{
 			InventoryScene* p_is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
 			p_is->AddItem(this);
 			SetActive(false);
-		};
+		});
 
 	AddComponent(ic);
 	AddBoxCollider((int)TagCollision::_Decor);

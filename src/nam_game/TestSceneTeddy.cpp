@@ -42,7 +42,6 @@ void TestSceneTeddy::Init()
 	object->mp_transform->SetWorldPosition({ 9,2,0 });
 
 	InteractComponent ic;
-	ic.InitInteract(InteractionType::Inventory);
 	object->AddComponent(ic);
 
 	CreateGridChunks();

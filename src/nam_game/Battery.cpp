@@ -11,7 +11,13 @@ void Battery::OnInit()
 	AddBoxCollider();
 
 	InteractComponent ic;
-	ic.InitInteract(InteractionType::Battery);
+	ic.InitInteract([this]()
+		{
+			SetActive(false);
+			Player* player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
+			player->IncreaseBatteryCount();
+		});
+
 	AddComponent(ic);
 }
 

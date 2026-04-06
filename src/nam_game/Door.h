@@ -39,6 +39,7 @@ public:
 	void SetProperties(Dimensions dimensions, bool rightPivot, bool inner, float maxAngle, float animDuration, bool canOpen);
 	void CanOpen(bool canOpen);
 
+	void ToggleDoor();
 private:
 	void HandleAnimation();
 };

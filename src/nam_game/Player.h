@@ -79,6 +79,7 @@ public:
 
 	void SetActiveUI(bool state);
 
+	Inventory& GetInventory();
 private:
 	void UpdateChilds();
 

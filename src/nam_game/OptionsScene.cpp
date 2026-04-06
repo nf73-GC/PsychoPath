@@ -38,6 +38,9 @@ void OptionsScene::Start()
 	else
 		m_cameFromGame = false;
 
+	m_lastKeyPressed = -1;
+	m_lastButtonPressed = -1;
+
 	m_firstUpdate = true;
 	StartGameObjects();
 }
@@ -46,6 +49,16 @@ void OptionsScene::Update()
 {
 	ActivateMiniScene(m_currentConfig);
 
+	//Last Input
+	int key = Input::GetCurrentKey();
+	if(key != -1 && key != VK_LBUTTON)
+		m_lastKeyPressed = key;
+
+	int button = Input::GetGamePad(0)->GetCurrentButton();
+	if (button != -1)
+		m_lastButtonPressed = button;
+
+	//Scrolling
 	float speed = 0.f;
 	speed = Input::GetScrollDelta() * CHRONO.GetRealDeltaTime() * 200.f;
 
@@ -57,7 +70,6 @@ void OptionsScene::Update()
 		return;
 
 	m_scrollValue += speed;
-
 	for (auto& [name, miniscene] : m_scenes)
 	{
 		for (GameObject* p_go : miniscene.m_objects)
@@ -112,17 +124,13 @@ void OptionsScene::InitKeyboardMiniScene(MiniScene& s)
 		p_key->SetProperties({ winCenter.x * 1.25f, 125.f + offsetY }, buttonSize, color, -1, -1,
 			[this, p_key, data]()
 			{
-				int currentKey = Input::GetCurrentKey();
-
-				if (currentKey == -1)
+				if (m_lastKeyPressed == -1)
 					return;
 
-				Print(currentKey);
-
-				GameKeybinds::m_keybinds[data.name].first = currentKey;
+				GameKeybinds::m_keybinds[data.name].first = m_lastKeyPressed;
 
 				if (GameObject* p_textGo = p_key->mp_textGO)
-					p_key->ChangeText(Utils::GetASCIIstring(currentKey));
+					p_key->ChangeText(Utils::GetASCIIstring(m_lastKeyPressed));
 			});
 
 		p_key->AddText(Utils::GetASCIIstring(data.keyboardKey), txtScale, { 1, 1, 1, alphaTxt });
@@ -158,15 +166,13 @@ void OptionsScene::InitControllerMiniScene(MiniScene& s)
 		p_key->SetProperties({ winCenter.x * 1.25f, 125.f + offsetY }, buttonSize, color, -1, -1,
 			[this, p_key, data]()
 			{
-				int currentButton = Input::GetGamePad(0)->GetCurrentButton();
-
-				if (currentButton == -1)
+				if (m_lastButtonPressed == -1)
 					return;
 
-				GameKeybinds::m_keybinds[data.name].second = currentButton;
+				GameKeybinds::m_keybinds[data.name].second = m_lastButtonPressed;
 
 				if (GameObject* p_textGo = p_key->mp_textGO)
-					p_key->ChangeText(GamePad::GetButtonName(currentButton));
+					p_key->ChangeText(GamePad::GetButtonName(m_lastButtonPressed));
 			});
 
 		p_key->AddText(GamePad::GetButtonName(data.controllerKey), txtScale, { 1, 1, 1, alphaTxt });
@@ -385,8 +391,8 @@ void OptionsScene::InitGlobalScene()
 	XMFLOAT2 txtScale = { 1, 1 };
 	XMFLOAT4 color = { 0.7f, 0.8f, 1.f, 0.15f };
 
-	CreateUpperGlobalButtons(txtScale, color);
-	CreateBottomGlobalButtons(txtScale, color);
+	CreateUpperGlobalObjects(txtScale, color);
+	CreateBottomGlobalObjects(txtScale, color);
 
 	UIObject* p_bg = CreateGameObject<UIObject>();
 	{
@@ -395,7 +401,7 @@ void OptionsScene::InitGlobalScene()
 	}
 }
 
-void OptionsScene::CreateUpperGlobalButtons(XMFLOAT2 txtScale, XMFLOAT4 color)
+void OptionsScene::CreateUpperGlobalObjects(XMFLOAT2 txtScale, XMFLOAT4 color)
 {
 	XMFLOAT2 configButtonSize = { 200.f, 75.f };
 
@@ -424,7 +430,7 @@ void OptionsScene::CreateUpperGlobalButtons(XMFLOAT2 txtScale, XMFLOAT4 color)
 	}
 }
 
-void OptionsScene::CreateBottomGlobalButtons(XMFLOAT2 txtScale, XMFLOAT4 color)
+void OptionsScene::CreateBottomGlobalObjects(XMFLOAT2 txtScale, XMFLOAT4 color)
 {
 	XMFLOAT2 backButtonSize = { 150.f, 75.f };
 	Button* back = CreateGameObject<Button>();
@@ -462,10 +468,10 @@ void OptionsScene::CreateBottomGlobalButtons(XMFLOAT2 txtScale, XMFLOAT4 color)
 
 	UIObject* p_tuto = CreateGameObject<UIObject>();
 	{
-		std::string p1 = "Changez une touche en\nmaintenant une nouvelle\ntout en cliquant sur\nle bouton de l'action.\n\n";
-		std::string p2 = "Sauver permet de garder\nses nouveaux parametres\napres relancement du jeu";
+		std::string p1 = "Pour modifier une touche,\nappuyez sur une de\nvotre clavier ou manette\npuis cliquez a la souris sur\nla touche d'action a remplacer.\nSection [Clavier - Manette]\n\n";
+		std::string p2 = "Sauver permet de garder\nses nouveaux parametres\napres le relancement du jeu";
 
-		p_tuto->CreateText({ winSize.x - 150.f, 120.f }, p1 + p2, 0.75f, { 1, 1, 1, alphaTxt });
+		p_tuto->CreateText({ winSize.x - 160.f, 130.f }, p1 + p2, 0.75f, { 1, 1, 1, alphaTxt });
 		p_tuto->mp_text->SetDrawLayer(0);
 	}
 }

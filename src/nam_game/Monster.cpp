@@ -114,7 +114,7 @@ void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInf
 {
 	GameObject* gameObject = GetScene()->GetGameObject(other);
 	int tagOther = gameObject->GetTag();
-
+ 
 	if (m_isPlayerCaught == false)
 	{
 		if (tagOther == (int)TagObject::_Player)

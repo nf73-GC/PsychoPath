@@ -85,6 +85,7 @@ namespace nam
 		const int GetCurrentButton() const;
 
 		static std::string GetButtonName(int button);
+
 	private:
 		GamePad(int id);
 		void Update();

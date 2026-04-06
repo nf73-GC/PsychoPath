@@ -29,6 +29,9 @@ class OptionsScene : public Scene
 
 	bool m_cameFromGame = false;
 
+	int m_lastKeyPressed = -1;
+	int m_lastButtonPressed = -1;
+
 //Constants
 	const float alphaTxt = 0.75f;
 	const XMFLOAT2 winCenter = WINDOW->GetCenter(true);
@@ -56,7 +59,7 @@ private:
 	std::string GetTextDisplay(std::string txt, float value, int decimals);
 
 	void InitGlobalScene();
-	void CreateUpperGlobalButtons(XMFLOAT2 txtScale, XMFLOAT4 color);
-	void CreateBottomGlobalButtons(XMFLOAT2 txtScale, XMFLOAT4 color);
+	void CreateUpperGlobalObjects(XMFLOAT2 txtScale, XMFLOAT4 color);
+	void CreateBottomGlobalObjects(XMFLOAT2 txtScale, XMFLOAT4 color);
 };
 

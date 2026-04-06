@@ -3,7 +3,10 @@
 
 class Monster : public nam::GameObject
 {
+public:
+	PathFindingComponent* mp_pathComp = nullptr;
 
+private:
 	enum States
 	{
 		_IDLE,

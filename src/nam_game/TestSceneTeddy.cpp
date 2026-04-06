@@ -10,8 +10,6 @@
 
 void TestSceneTeddy::Init()
 {
-	APP->SetAmbientLightColor({ 1, 1, 1 });
-
 	LoadAsset();
 
 	AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
@@ -32,8 +30,6 @@ void TestSceneTeddy::Init()
 	Mesh* p_objectMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	p_objectMesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);
-
-	CreateGridChunks();
 
 	GameObject* object = CreateGameObject<GameObject>();
 
@@ -60,14 +56,20 @@ void TestSceneTeddy::Init()
 
 void TestSceneTeddy::Start()
 {
-	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
-
-	PathFindingComponent* pc = &mp_monster->GetComponent<PathFindingComponent>();
-	XMFLOAT3 position = pc->SetStartPosition(0, 36, 1);
-	mp_monster->mp_transform->SetWorldPosition({ position.x,1,position.z });
+	APP->SetAmbientLightColor({ 1, 1, 1 });
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
+
+	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
+
+	PathFindingComponent* pc = mp_monster->mp_pathComp;
+
+	if (pc == nullptr)
+		return;
+
+	XMFLOAT3 position = pc->SetStartPosition(0, 36, 1);
+	mp_monster->mp_transform->SetWorldPosition({ position.x,1,position.z });
 }
 
 void TestSceneTeddy::Update()
@@ -202,6 +204,7 @@ void TestSceneTeddy::CreateGridChunks()
 			grid.push_back(col);
 			std::cout << std::endl;
 		}
+
 		//system("pause");
 		InitGridAndCheckPoint(grid);
 }

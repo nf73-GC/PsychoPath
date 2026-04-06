@@ -24,13 +24,6 @@ void Monster::OnInit()
 	meshComp.SetMeshInstance(mp_mesh);
 	AddComponent(meshComp);
 	AddBoxCollider();
-
-	//PhysicComponent pc;
-	//pc.m_mass = 50;
-	//pc.m_bounciness = 0.f;
-	//pc.m_isKinematic = false;
-	//AddComponent(pc);
-	
 		
 	m_stateManager.Init({ States::_IDLE, States::_PATROL, States::_FOLLOW,States::_PURSUIT });
 
@@ -40,6 +33,11 @@ void Monster::OnInit()
 
 void Monster::OnStart()
 {
+	if (HasComponent<PathFindingComponent>())
+		mp_pathComp = &GetComponent<PathFindingComponent>();
+	else
+		mp_pathComp = nullptr;
+
 	m_stateManager.SetExclusiveActiveState(States::_PATROL);
 
 	m_afkTimer.ResetProgress();
@@ -47,8 +45,9 @@ void Monster::OnStart()
 
 	m_isPlayerCaught = false;
 	m_animTimer.ResetProgress();
-	//GetComponent<PhysicComponent>().m_isKinematic = false;
+
 	mp_transform->SetWorldYPR({ 0, 0, 0 });
+
 	SetSeek(false);
 }
 
@@ -69,8 +68,6 @@ void Monster::OnUpdate()
 		m_animTimer.Update(CHRONO.GetScaledDeltaTime());
 		return;
 	}
-
-	
 
 	GameObject* p_player = GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Player);
 
@@ -93,12 +90,10 @@ void Monster::OnUpdate()
 		{
 			if (m_stateManager.IsActiveState(States::_FOLLOW))
 				m_stateManager.SetExclusiveActiveState(States::_PATROL);
+
 			SetSeek(false);
 			return;
 		}
-
-	/*	mp_transform->LookToWorld(lookDir);
-		mp_transform->MoveWorld(dt * m_speed, _Forward, { 1, 0, 1 });*/
 
 		if (IsSeeingPlayer(m, p, p_player, m_visionRange))
 			m_dontSeePlayerTimer.ResetProgress();
@@ -115,7 +110,9 @@ void Monster::OnUpdate()
 			if (m_stateManager.IsActiveState(States::_PATROL))
 			{
 				m_stateManager.SetExclusiveActiveState(States::_FOLLOW);
-				GetComponent<PathFindingComponent>().m_path.clear();
+				
+				if(mp_pathComp)
+					mp_pathComp->m_path.clear();
 			}
 
 			SetSeek(true);
@@ -124,7 +121,6 @@ void Monster::OnUpdate()
 	else
 		m_afkTimer.Update(dt);
 
-	
 }
 
 void Monster::OnEnd()
@@ -206,17 +202,20 @@ void Monster::SetSeek(bool state)
 
 void Monster::MonsterIdle()
 {
-	GetComponent<PathFindingComponent>().m_isInPatrol = false;
+	if(mp_pathComp)
+		mp_pathComp->m_isInPatrol = false;
 }
 
 void Monster::MonsterPatrol()
 {
-	PathFindingComponent& pc = GetComponent<PathFindingComponent>();
-	pc.m_isInPatrol = true;
-	pc.m_isFollowingPlayer = false;
-	if (pc.m_path.empty() && pc.IsArrived(*mp_transform))
-		pc.StartNewCheckpoint();
+	if (mp_pathComp == nullptr)
+		return;
 
+	mp_pathComp->m_isInPatrol = true;
+	mp_pathComp->m_isFollowingPlayer = false;
+
+	if (mp_pathComp->m_path.empty() && mp_pathComp->IsArrived(*mp_transform))
+		mp_pathComp->StartNewCheckpoint();
 }
 
 void Monster::MonsterFollow()
@@ -226,32 +225,42 @@ void Monster::MonsterFollow()
 	if (p_player == nullptr)
 		return;
 
-	PathFindingComponent& pc = GetComponent<PathFindingComponent>();
-	pc.m_isInPatrol = true;
-	pc.m_isFollowingPlayer = true;
+	if (mp_pathComp)
+	{
+		mp_pathComp->m_isInPatrol = true;
+		mp_pathComp->m_isFollowingPlayer = true;
 
-	XMFLOAT3  playerPos = p_player->mp_transform->GetWorldPosition();
-	
-	Node* nodeToGo = pc.mp_grid->GetNearestNode(playerPos);
+		XMFLOAT3  playerPos = p_player->mp_transform->GetWorldPosition();
 
-	if (nodeToGo == nullptr)
-		m_stateManager.SetExclusiveActiveState(States::_PATROL);
-	else if (nodeToGo == pc.m_pathfinder.m_End)
-		return;
+		Node* nodeToGo = mp_pathComp->mp_grid->GetNearestNode(playerPos);
+
+		if (nodeToGo == nullptr)
+			m_stateManager.SetExclusiveActiveState(States::_PATROL);
+		else if (nodeToGo == mp_pathComp->m_pathfinder.m_End)
+			return;
+		else
+		{
+			mp_pathComp->SetPosToGo(nodeToGo);
+		}
+	}
 	else
 	{
-		pc.SetPosToGo(nodeToGo);
+		XMFLOAT3 lookDir = Maths::GetDirection(mp_transform->GetWorldPosition(), p_player->mp_transform->GetWorldPosition());
+		lookDir.y = 0.f;
+
+		mp_transform->LookToWorld(lookDir);
+		mp_transform->MoveWorld(CHRONO.GetScaledDeltaTime() * m_speed, _Forward, { 1, 0, 1 });
 	}
 }
 
 void Monster::MonsterPursuit()
 {
-	GetComponent<PathFindingComponent>().m_isInPatrol = false;
+	if(mp_pathComp)
+		mp_pathComp->m_isInPatrol = false;
 }
 
 bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange)
 {
-
 	if (IsPlayerInCone(m, p, p_player) == false)
 		return false;
 

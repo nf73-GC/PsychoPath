@@ -28,4 +28,12 @@ namespace nam
 
 		return dir;
 	}
+
+	void Maths::SelfNormalize(DirectX::XMFLOAT3& v)
+	{
+		XMVECTOR vec = XMLoadFloat3(&v);
+		XMVector3Normalize(vec);
+
+		XMStoreFloat3(&v, vec);
+	}
 }

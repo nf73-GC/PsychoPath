@@ -62,9 +62,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	SCENE_MANAGER.CreateScene<GameOverScene>((int)TagScene::_GameOver);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_GameOver, false);
 
-	/*InventorySystem* ivs = ECS.AddSystem<InventorySystem>();
-	ivs->InitMenuScene();*/
-
 	InteractorSystem* is = ECS.AddSystem<InteractorSystem>();
 	is->InitTextInteract();
 

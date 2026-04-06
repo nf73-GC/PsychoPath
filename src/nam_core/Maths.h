@@ -13,6 +13,8 @@ namespace nam
 
 		//Return the normalized direction
 		static DirectX::XMFLOAT3 GetDirection(DirectX::XMFLOAT3 p1, DirectX::XMFLOAT3 p2);
+
+		static void SelfNormalize(DirectX::XMFLOAT3& v);
 	};
 }
 

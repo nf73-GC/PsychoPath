@@ -14,15 +14,6 @@ namespace nam
 	{
 		switch (m_interaction)
 		{
-		case InteractionType::Inventory:
-		{
-			GameObject* g = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(id);
-			InventoryScene* scene = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
-			scene->AddItems(g->m_name);
-			g->SetActive(false);
-			break;
-		}
-	
 		case InteractionType::Locker:
 		{
 			XMFLOAT3 lockerPos = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(id)->mp_transform->GetWorldPosition();

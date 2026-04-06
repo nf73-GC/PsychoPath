@@ -3,11 +3,7 @@
 #include "InventoryScene.h"
 #include "UIObject.h"
 
-void Inventory::InitMenuScene()
-{
-	SCENE_MANAGER.CreateScene<InventoryScene>((int)TagScene::_Inventory);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
-}
+#include "InteractComponent.h"
 
 void Inventory::SwitchInventory()
 {
@@ -27,24 +23,16 @@ void Inventory::SwitchInventory()
 	}
 }
 
-bool Inventory::CheckItem(std::string name)
+bool Inventory::HasItem(std::string name)
 {
 	InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
-	Vector<UIObject*> objList = is->GetItems();
-	for (UIObject* obj : objList)
-	{
-		if (obj->mp_text->m_currentText == name)
-		{
-			return true;
-		}
-	}
-	return false;
+
+	return is->HasItem(name);
 }
 
 const bool Inventory::IsOpened() const
 {
 	return m_isOpened;
 }
-
 
 

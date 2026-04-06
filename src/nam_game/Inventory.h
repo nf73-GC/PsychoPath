@@ -2,13 +2,12 @@
 
 class Inventory
 {
-private : 
+private: 
 	bool m_isOpened = false;
 
-public : 
-	void InitMenuScene();
+public:
 	void SwitchInventory();
-	bool CheckItem(std::string name);
+	bool HasItem(std::string name);
 
 	const bool IsOpened() const;
 };

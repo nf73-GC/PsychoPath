@@ -11,6 +11,8 @@
 #include "InteractComponent.h"
 #include "SaveManager.h"
 
+#include "Collectible.h"
+
 void TestSceneNF::Init()
 {
 	LoadAssets();
@@ -43,42 +45,19 @@ void TestSceneNF::Init()
 		mp_noise->SetNoiseComponent("Oof", 2.f, 15.f);
 	}*/
 
-	GameObject* p_o = CreateGameObject<GameObject>();
+	for (int i = 0; i < 3; i++)
 	{
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Floor);
-		p_mesh->SetToDynamic(100, 300);
-		p_o->AddComponent(meshComp);
-		p_o->SetTag((int)TagObject::_WallPaper);
+		Collectible* o = CreateGameObject<Collectible>();
+		{
+			MeshRendererComponent meshComp;
+			Mesh* p_mesh = meshComp.CreateMeshInstance();
+			p_mesh->BuildIcoSphere(0.25f, 4, { 1, 1, 1, 1 }); 
+			p_mesh->SetTexture((int)TagTexture::_Wood);
+			o->AddComponent(meshComp);
+			o->SetProperties("Cle bleu " + std::to_string(i), "Une cle trop cool", false);
 
-		p_o->AddBoxCollider();
-		p_o->m_name = "Cle rouge";
-
-		p_o->mp_transform->SetWorldPosition({ 3,1,0 });
-		InteractComponent ic;
-		ic.InitInteract(InteractionType::Inventory);
-		p_o->AddComponent(ic);
-	}
-
-	GameObject* o = CreateGameObject<GameObject>();
-	{
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Floor);
-		p_mesh->SetToDynamic(100, 300);
-		o->AddComponent(meshComp);
-		o->SetTag((int)TagObject::_WallPaper);
-
-		o->AddBoxCollider();
-		o->m_name = "Cle bleu";
-
-		o->mp_transform->SetWorldPosition({	20,1,15 });
-		InteractComponent ic;
-		ic.InitInteract(InteractionType::Inventory);
-		o->AddComponent(ic);
+			o->mp_transform->SetWorldPosition({ i * 0.5f, 1, 0 });
+		}
 	}
 
 	Door* p_door = CreateGameObject<Door>();

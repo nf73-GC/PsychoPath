@@ -62,6 +62,7 @@ void Button::OnUpdate()
 
 void Button::OnDestroy()
 {
+	mp_textGO->Destroy();
 }
 
 void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, int textureIdle, int texturePressed, std::function<void()> onClick)

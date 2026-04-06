@@ -6,7 +6,6 @@
 #include "TestScene.h"
 #include <PathFindingSystem.h>
 #include "InteractorSystem.h"
-#include "InventorySystem.h"
 
 #include "PathFindTestScene.h"
 
@@ -17,6 +16,8 @@
 #include "GameOverScene.h"
 #include "OptionsScene.h"
 #include "PauseScene.h"
+#include "InventoryScene.h"
+
 #include "MonsterEscapeScene.h"
 
 #include "SaveManager.h"
@@ -61,6 +62,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 
 	SCENE_MANAGER.CreateScene<GameOverScene>((int)TagScene::_GameOver);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_GameOver, false);
+
+	SCENE_MANAGER.CreateScene<InventoryScene>((int)TagScene::_Inventory);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
 
 	InteractorSystem* is = ECS.AddSystem<InteractorSystem>();
 	is->InitTextInteract();

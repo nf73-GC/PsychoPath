@@ -11,7 +11,8 @@ namespace nam
 		TextRendererComponent textComp;
 		Text* t = textComp.CreateTextInstance();
 		t->SetDatas({ 1.f, 1.f }, { 1,1,1,1 }, (int)TagTexture::_FontSen, "Sen");
-		t->SetText("E");
+		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		t->SetText("[]");
 		mp_text->AddComponent(textComp);
 	}
 
@@ -31,11 +32,13 @@ namespace nam
 			view,
 			XMMatrixIdentity()
 		);
-			
+
 		XMFLOAT3 screenPos;
 		XMStoreFloat3(&screenPos, projected);
 
 		XMFLOAT2 worldToScreen = { screenPos.x, screenPos.y };
+
+		Text* p_text = mp_text->GetComponent<TextRendererComponent>().mp_text;
 
 		XMFLOAT2 offsetsToCenter = mp_text->GetComponent<TextRendererComponent>().mp_text->GetOffsetsToCenter();
 		worldToScreen.x -= offsetsToCenter.x;
@@ -46,7 +49,7 @@ namespace nam
 	}
 
 	void InteractorSystem::Update(Ecs& ecs)
-	{	
+	{
 		if (CHRONO.IsFrozen())
 			return;
 
@@ -59,22 +62,24 @@ namespace nam
 				if (m_objectDetected)
 					return;
 
-					m_objectDetected = (IsInTheDetectionCone(e, t));
-					if (m_objectDetected)
+				m_objectDetected = IsInTheDetectionCone(e, t);
+				if (m_objectDetected)
+				{
+					SetPositiontoInteract(t);
+					if (Input::IsKeyDown('E'))
 					{
-						SetPositiontoInteract(t);
-						if (Input::IsKeyDown('E'))
-						{
-							c.ActivateInteraction(e);
+						auto a = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(e);
 
-							if (c.OnTrigger != nullptr)
-								c.OnTrigger();
-						}
+						c.ActivateInteraction(e);
+
+						if (c.OnTrigger != nullptr)
+							c.OnTrigger();
 					}
+				}
 			}
 		);
 	}
-	bool InteractorSystem::IsInTheDetectionCone(u32 e ,TransformComponent& tc)
+	bool InteractorSystem::IsInTheDetectionCone(u32 e, TransformComponent& tc)
 	{
 		GameObject* object = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(e);
 		GameObject* playerObject = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
@@ -120,7 +125,7 @@ namespace nam
 			return false;
 
 		if (hitDist > 1.f)
-			return false ;
+			return false;
 
 		return true;
 

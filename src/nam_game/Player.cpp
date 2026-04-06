@@ -57,8 +57,6 @@ void Player::OnInit()
 	m_slideTimer.Init(PLAYER_SLIDE_DURATION, false, true);
 	m_timeBeforeSlide.Init(PLAYER_PAUSE_BETWEEN_SLIDE, false, true);
 	m_timerBeforeClimb.Init(3.f);
-
-	m_inventory.InitMenuScene();
 }
 
 void Player::OnStart()
@@ -80,8 +78,6 @@ void Player::OnUpdate()
 	AppChrono& chrono = App::Get()->GetChrono();
 	float dt = chrono.GetScaledDeltaTime();
 
-	Print(m_doSlide);
-
 	HandleInputs();
 	CheckStates(dt);
 	m_isGrounded = false;
@@ -91,7 +87,7 @@ void Player::OnUpdate()
 
 	std::string tkr = "Cle rouge";
 	std::string tkb = "Cle bleu";
-	if (m_inventory.CheckItem(tkr) == true && m_inventory.CheckItem(tkb) == true)
+	if (m_inventory.HasItem(tkr) == true && m_inventory.HasItem(tkb) == true)
 	{
 		Door* d = (Door*)GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Door_Closed);
 		d->CanOpen(true);

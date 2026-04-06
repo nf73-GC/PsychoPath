@@ -15,8 +15,6 @@ namespace nam
 	{
 		InteractionType m_interaction;
 
-		bool m_inventoryInteraction = false;
-		
 		void InitInteract(InteractionType interaction);
 		void ActivateInteraction(u32 id);
 		

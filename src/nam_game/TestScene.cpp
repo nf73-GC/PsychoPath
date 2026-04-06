@@ -6,8 +6,11 @@
 #include "NoiseObject.h"
 #include "Monster.h"
 #include "Door.h"
+#include "Locker.h"
 
 #include <BlenderSceneParser.h>
+
+#include "InteractComponent.h"
 
 void TestScene::Init()
 {
@@ -59,7 +62,7 @@ void TestScene::Start()
 
 		mp_vase->AddComponent(meshComp);
 
-		XMFLOAT3 pos = { 0, -1.25f, 2 };
+		XMFLOAT3 pos = { -1.f, 0, -1 };
 		mp_vase->mp_transform->SetWorldPosition(pos);
 
 		mp_vase->SetTag((int)TagObject::_NoiseEmitter);
@@ -68,7 +71,7 @@ void TestScene::Start()
 		mp_vase->SetNoiseComponent("Oof", 1.f, 1000.f);
 	}
 
-	GameObject* p_wallTest = CreateGameObject<GameObject>();
+	/*GameObject* p_wallTest = CreateGameObject<GameObject>();
 	{
 		Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 		p_mesh->BuildBox({ 2.f, m_size, 0.1f }, { 1, 1, 1, 1 });
@@ -92,16 +95,33 @@ void TestScene::Start()
 		
 		XMFLOAT3 pos = { -1.f, 0, -1 };
 		p_wallTest->mp_transform->SetWorldPosition(pos);
-	}
+	}*/
 
 	mp_monster = CreateGameObject<Monster>();
 
 	mp_door = CreateGameObject<Door>();
 	mp_door->mp_transform->SetWorldPosition({ 0, -0.5f, 0 });
 
+	
 	CreateFloors();
 	CreateEdges();
 	//CreateWalls();
+
+	Mesh* p_objectMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	p_objectMesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
+	p_objectMesh->SetTexture((int)TagTexture::_Floor);
+
+	mp_locker = CreateGameObject<GameObject>();
+
+	MeshRendererComponent ObjectMeshComp;
+	ObjectMeshComp.SetMeshInstance(p_objectMesh);
+	mp_locker->AddComponent(ObjectMeshComp);
+	mp_locker->SetTag((int)TagObject::_WallPaper);
+
+	mp_locker->AddBoxCollider();
+
+	mp_locker->mp_transform->SetWorldPosition({ 0,1,0 });
+	mp_locker->AddComponent<InteractComponent>(InteractComponent());
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -204,7 +224,7 @@ void TestScene::CreateEdges()
 
 			float z = (halfC * m_size + m_size * 0.5f) * side;
 
-			XMFLOAT3 pos = { row * m_size, 0, z };
+			XMFLOAT3 pos = { row * m_size, -1, z };
 			p_wall->mp_transform->SetWorldPosition(pos);
 		}
 	}

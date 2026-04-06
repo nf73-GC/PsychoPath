@@ -7,7 +7,7 @@ using namespace DirectX;
 namespace nam
 {
 	u8 Input::ms_keys[INPUT_AMOUNT] = { 0 };
-
+	 
 	XMFLOAT2 Input::ms_lastMousePosition = { 0,0 };
 	XMFLOAT2 Input::ms_mouseDelta{ 0,0 };
 	bool Input::m_isMouseVisible = true;

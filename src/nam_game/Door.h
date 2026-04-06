@@ -14,6 +14,7 @@ class Door : public nam::GameObject
 
 	bool m_isClosed = true;
 	bool m_isOnAnimation = false;
+	bool m_canOpen = true;
 
 	//If false the pivot is on the left
 	bool m_rightPivot = false;
@@ -35,7 +36,8 @@ public:
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 	void OnDestroy() override;
 
-	void SetProperties(Dimensions dimensions, bool rightPivot, bool inner, float maxAngle, float animDuration);
+	void SetProperties(Dimensions dimensions, bool rightPivot, bool inner, float maxAngle, float animDuration, bool canOpen);
+	void CanOpen(bool canOpen);
 
 private:
 	void HandleAnimation();

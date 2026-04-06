@@ -73,3 +73,9 @@ void InventoryScene::AddItems(std::string t)
 		m_objectList.push_back(inventoryText);
 	}
 }
+
+
+Vector<UIObject*> InventoryScene::GetItems()
+{
+	return m_objectList;
+}

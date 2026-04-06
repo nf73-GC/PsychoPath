@@ -23,6 +23,20 @@ void UIBatteryCharge::OnInit()
 		mp_batteryCharge->CreateSprite({ 0, 0 }, m_batterySize, {1, 1, 1, 1}, - 1);
 		mp_batteryCharge->mp_sprite->SetDrawLayer(5);
 	}
+	
+	m_batteryCount = 0;
+
+	mp_batteryCountText = GetScene()->CreateGameObject<GameObject>();
+	{
+		TextRendererComponent textComp;
+		Text* t = textComp.CreateTextInstance();
+		t->SetDatas({ 32.f,32.f }, { 1.f,1.f,1.f,1.f });
+		std::string txt = std::to_string(m_batteryCount);
+		t->SetText(txt);
+		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
+		mp_batteryCountText->AddComponent(textComp);
+		mp_batteryCountText->mp_transform->SetWorldPosition({ WINDOW->m_clientWidth * 0.065f, WINDOW->m_clientHeight * 0.75f, 0 });
+	}	
 }
 
 void UIBatteryCharge::OnStart()
@@ -40,10 +54,8 @@ void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& coll
 
 void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 {
-	XMFLOAT2 winStartSize = WINDOW->GetSize(true);
-
-	float percentRemaining = (currentCharge / maxCharge) * 100.f;
-	if (percentRemaining <= m_percent && m_percent >= 0)
+	float percentRemaining = (currentCharge / maxCharge);
+	if (percentRemaining <= m_batteryremaining && m_percent > 0)
 	{
 		float newScaleX = m_percent / 100.f;
 		mp_batteryCharge->SetUiScale({m_batterySize.x * newScaleX, m_batterySize.y});
@@ -51,6 +63,7 @@ void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 		float newPosX = (m_uiPos.x - offset * 0.5f);
 
 		mp_batteryCharge->SetUiPosition({ newPosX, m_uiPos.y});
+		m_batteryremaining -= 0.1f;
 		m_percent -= 10.f;
 	}
 }
@@ -58,7 +71,7 @@ void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 void UIBatteryCharge::ResetUI()
 {
 	XMFLOAT2 winStartSize = WINDOW->GetSize(true);
-
+	m_batteryremaining = 1.f;
 	m_percent = 100.f;
 	mp_batteryCharge->SetUiScale(m_batterySize);
 	mp_batterySprite->SetUiPosition({ m_uiPos.x + 5.f, m_uiPos.y });

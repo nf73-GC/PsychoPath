@@ -68,6 +68,9 @@ void Door::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
 
 		float dot = XMVectorGetX(XMVector3Dot(playerFV, doorFV));
 
+		if (m_canOpen == false)
+			return;
+
 		if (Input::IsKeyDown('E'))
 		{
 			if (m_isOnAnimation)
@@ -90,7 +93,7 @@ void Door::OnDestroy()
 {
 }
 
-void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, float maxAngle, float animDuration)
+void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, float maxAngle, float animDuration, bool canOpen)
 {
 	_ASSERT(!HasComponent<MeshRendererComponent>() && "Door Already Setted");
 
@@ -99,6 +102,7 @@ void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, flo
 	m_rightPivot = rightPivot;
 	m_inner = inner;
 	m_maxAngle = maxAngle;
+	m_canOpen = canOpen;
 	
 	if (animDuration > 0)
 		m_animTimer.SetTargetTime(animDuration);
@@ -111,6 +115,11 @@ void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, flo
 	meshComp.SetMeshInstance(mp_mesh);
 	AddComponent(meshComp);
 
+}
+
+void Door::CanOpen(bool canOpen)
+{
+	m_canOpen = canOpen;
 }
 
 void Door::HandleAnimation()

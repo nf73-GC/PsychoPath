@@ -12,6 +12,7 @@
 
 #include "TestSceneNF.h"
 #include "TestSceneTeddy.h"
+#include "TestSceneLilian.h"
 #include "MenuScene.h"
 #include "GameOverScene.h"
 #include "OptionsScene.h"
@@ -59,8 +60,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	SCENE_MANAGER.CreateScene<GameOverScene>((int)TagScene::_GameOver);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_GameOver, false);
 
-	InventorySystem* ivs = ECS.AddSystem<InventorySystem>();
-	ivs->InitMenuScene();
+	/*InventorySystem* ivs = ECS.AddSystem<InventorySystem>();
+	ivs->InitMenuScene();*/
 
 	InteractorSystem* is = ECS.AddSystem<InteractorSystem>();
 	is->InitTextInteract();

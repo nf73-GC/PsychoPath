@@ -16,6 +16,8 @@ public:
 	void End() override;
 	void LoadTextures();
 	void AddItems(std::string t);
+	void CloseInventory();
+	Vector <UIObject*> GetItems();
 
 };
 

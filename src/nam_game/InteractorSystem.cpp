@@ -3,18 +3,15 @@
 #include "InteractComponent.h"
 
 #include "GameKeybinds.h"
+#include "UIObject.h"
 
 namespace nam
 {
 	void InteractorSystem::InitTextInteract()
 	{
-		mp_text = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<GameObject>();
-		TextRendererComponent textComp;
-		Text* t = textComp.CreateTextInstance();
-		t->SetDatas({ 2.f, 2.f }, { 0, 1, 1, 0.5f }, (int)TagTexture::_FontSen, "Sen");
-		t->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		t->SetText("o");
-		mp_text->AddComponent(textComp);
+		mp_indicator = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<UIObject>();
+		mp_indicator->CreateText({ 0, 0 }, "o", 2, { 1, 1, 1, 1 });
+		mp_indicator->mp_text->SetDrawLayer(-1);
 	}
 
 	void InteractorSystem::SetPositiontoInteract(TransformComponent& tc)
@@ -27,35 +24,29 @@ namespace nam
 		XMMATRIX proj = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().m_proj);
 
 		XMVECTOR projected = XMVector3Project(worldPos, 0.0f, 0.0f,
-			WINDOW->m_clientWidth, WINDOW->m_clientHeight,
+			WINDOW->m_startWidth, WINDOW->m_startHeight,
 			0.0f, 1.0f,
 			proj,
 			view,
 			XMMatrixIdentity()
 		);
 
-		XMFLOAT3 screenPos;
+		XMFLOAT3 screenPos = {};
 		XMStoreFloat3(&screenPos, projected);
 
 		XMFLOAT2 worldToScreen = { screenPos.x, screenPos.y };
 
-		Text* p_text = mp_text->GetComponent<TextRendererComponent>().mp_text;
-
-		XMFLOAT2 offsetsToCenter = mp_text->GetComponent<TextRendererComponent>().mp_text->GetOffsetsToCenter();
-		worldToScreen.x -= offsetsToCenter.x;
-		worldToScreen.y -= offsetsToCenter.y;
-
-		mp_text->mp_transform->SetWorldPosition({ worldToScreen.x , worldToScreen.y,0 });
-		mp_text->SetActive(true);
+		mp_indicator->SetUiPosition({ worldToScreen.x , worldToScreen.y });
+		mp_indicator->SetActive(true);
 	}
 
 	void InteractorSystem::Update(Ecs& ecs)
 	{
+		m_objectDetected = false;
+		mp_indicator->SetActive(false);
+
 		if (CHRONO.IsFrozen())
 			return;
-
-		m_objectDetected = false;
-		mp_text->SetActive(false);
 
 		ecs.ForEach<InteractComponent, TransformComponent>(
 			[&](u32 e, InteractComponent& c, TransformComponent& t)
@@ -66,7 +57,7 @@ namespace nam
 				m_objectDetected = IsInTheDetectionCone(e, t);
 				if (m_objectDetected)
 				{
-					Text* p_text = mp_text->GetComponent<TextRendererComponent>().mp_text;
+					Text* p_text = mp_indicator->GetComponent<TextRendererComponent>().mp_text;
 					p_text->SetText(c.m_indicator);
 					p_text->SetColor(c.m_indicatorColor);
 

@@ -1,14 +1,14 @@
 #pragma once
 #include "ISystem.h"
 
+class UIObject;
+
 namespace nam
 {
 	class InteractorSystem : public ISystem
 	{
 		bool m_objectDetected;
-		GameObject* mp_text;
-
-
+		UIObject* mp_indicator = nullptr;
 
 	public:
 		void InitTextInteract();

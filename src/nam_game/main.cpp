@@ -17,6 +17,8 @@
 #include "GameOverScene.h"
 #include "OptionsScene.h"
 #include "PauseScene.h"
+#include "MonsterEscapeScene.h"
+
 #include "SaveManager.h"
 
 using namespace nam;
@@ -43,7 +45,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	NoiseSystem* ns = ECS.AddSystem<NoiseSystem>();
 	ns->SetMonsterTag((int)TagObject::_Monster);
 
-	//ECS.AddSystem<PathFindingSystem>();
+	ECS.AddSystem<PathFindingSystem>();
 
 	SCENE_MANAGER.CreateScene<MenuScene>((int)TagScene::_MainMenu);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, true);

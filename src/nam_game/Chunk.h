@@ -12,8 +12,8 @@ class Chunk
 {
 protected:
 	Scene* mp_owner = nullptr;
-	XMFLOAT3 m_chunkMinIndex;
-	XMFLOAT3 m_chunkMaxIndex;
+	XMFLOAT3 m_chunkMin;
+	XMFLOAT3 m_chunkMax;
 	UnMap<size, Room*> m_rooms;
 
 	void UnLoad();

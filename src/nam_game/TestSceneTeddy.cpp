@@ -6,15 +6,25 @@
 
 #include "Chunk.h"
 #include "Room.h"
+#include "PathFinding.h"
 
 void TestSceneTeddy::Init()
 {
 	APP->SetAmbientLightColor({ 1, 1, 1 });
 
-	LoadTextures();
-	mp_player = CreateGameObject<Player>();
-	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
+	LoadAsset();
 
+	AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
+	AudioManager::LoadSound("Oof", "../../res/Sfx/Oof.mp3", 1.f);
+
+	AudioManager::LoadMusic("Windfall", "../../res/Musics/Windfall.mp3");
+	AudioManager::LoadMusic("SkyHigh", "../../res/Musics/Skyhigh.mp3");
+
+	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);
+	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
+
+	mp_player = CreateGameObject<Player>();
+	
 	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	p_mesh->BuildBox({ 5, 1, 5 }, { 1, 1, 1, 1 });
 	p_mesh->SetTexture((int)TagTexture::_Floor);
@@ -22,6 +32,8 @@ void TestSceneTeddy::Init()
 	Mesh* p_objectMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	p_objectMesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
 	p_objectMesh->SetTexture((int)TagTexture::_Floor);
+
+	CreateGridChunks();
 
 	GameObject* object = CreateGameObject<GameObject>();
 
@@ -31,35 +43,60 @@ void TestSceneTeddy::Init()
 	object->SetTag((int)TagObject::_WallPaper);
 	object->m_name = "cube";
 	object->AddBoxCollider();
-
 	object->mp_transform->SetWorldPosition({ 9,2,0 });
+
 	InteractComponent ic;
 	ic.InitInteract(InteractionType::Inventory);
 	object->AddComponent(ic);
 
 	CreateGridChunks();
+	mp_monster = CreateGameObject<Monster>();
+	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
+	PathFindingComponent pc;
+
+	pc.InitPathfinding(m_Grid, 1);
+	mp_monster->AddComponent(pc);
+}
+
+void TestSceneTeddy::Start()
+{
+	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
+
+	PathFindingComponent* pc = &mp_monster->GetComponent<PathFindingComponent>();
+	XMFLOAT3 position = pc->SetStartPosition(0, 36, 1);
+	mp_monster->mp_transform->SetWorldPosition({ position.x,1,position.z });
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 }
 
-void TestSceneTeddy::Start()
-{
-}
-
 void TestSceneTeddy::Update()
 {
+	if (Input::IsKeyDown('P'))
+	{
+		Print("x : ", mp_player->mp_transform->GetWorldPosition().x, " z : ", mp_player->mp_transform->GetWorldPosition().z);
+	}
 }
 
 void TestSceneTeddy::End()
 {
 }
 
-void TestSceneTeddy::LoadTextures()
+void TestSceneTeddy::LoadAsset()
 {
 	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
 	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
 	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+
+	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
+	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
+
+	AudioManager::LoadMusic("Seeking", "../../res/Musics/seeking.wav", 0.4f);
+	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.3f);
+
+	AudioManager::LoadSound("Flashlight", "../../res/Sfx/flashlight.wav", 1.5f);
+	AudioManager::LoadSound("Jumpscare2", "../../res/Sfx/jumpscare2.wav", 1.f);
+	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
 
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
 }
@@ -74,56 +111,111 @@ void TestSceneTeddy::CreateGridChunks()
 	BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
 
 	float scaleNode = 0.5f;
-
-	float sizeX = c1->GetchunkMaxIndex().x - c1->GetchunkMinIndex().x;
-	float sizeZ = c1->GetchunkMaxIndex().z - c1->GetchunkMinIndex().z;
-
-	int indexX = sizeX / scaleNode;
-	int indexZ = sizeZ / scaleNode;
-
 	float halfScaleNode = scaleNode * 0.5f;
-	DirectX::BoundingBox box;
 
-	box.Extents = { halfScaleNode,0,halfScaleNode };
+	XMFLOAT3 chunkMin = c1->GetchunkMinIndex();
+	XMFLOAT3 chunkMax = c1->GetchunkMaxIndex();
+
+	float sizeX = chunkMax.x - chunkMin.x;
+	float sizeZ = chunkMax.z - chunkMin.z;
+
+	int nodeAmountX = sizeX / scaleNode;
+	int nodeAmountZ = sizeZ / scaleNode;
 
 	Vector <GameObject*> chunkObjects;
-
-	for (auto& room : c1->GetAllRooms())
-	{
-		for (GameObject* go : room.second->GetGameObjects())
+		for (auto& room : c1->GetAllRooms())
 		{
-			if (!go->HasComponent<BoxColliderComponent>())
-				continue;
-			chunkObjects.push_back(go);
-		}
-	}
-	XMFLOAT3 position = { c1->GetchunkMinIndex().x + halfScaleNode,0, c1->GetchunkMinIndex().z + halfScaleNode };
-	for (int i = 0; i < indexX; i++)
-	{
-		for (int j = 0; j < indexZ; j++)
-		{
-			box.Center = position;
-
-			bool found = false;
-
-			for (GameObject* go : chunkObjects)
+			for (GameObject* go : room.second->GetGameObjects())
 			{
-				if (box.Intersects(go->GetComponent<BoxColliderComponent>().m_box))
+				/*if (!go->IsTag((int)TagObject::_Floor))
+					continue;*/
+
+				chunkObjects.push_back(go);
+			}
+		}
+
+		XMFLOAT3 position = { chunkMin.x + halfScaleNode, 0, chunkMin.z + halfScaleNode };
+
+		Vector<Vector<std::pair<char, XMFLOAT3>>> grid;
+
+
+		for (int x = 0; x < nodeAmountX; x++)
+		{
+			Vector<std::pair<char, XMFLOAT3>> col;
+
+			position.x = chunkMin.x + halfScaleNode + x * scaleNode;
+
+			for (int z = 0; z < nodeAmountZ; z++)
+			{
+				std::pair<char, XMFLOAT3> row;
+
+				position.z = chunkMin.z + halfScaleNode + z * scaleNode;
+
+				DirectX::BoundingBox box;
+				box.Extents = { halfScaleNode, 2.f, halfScaleNode };
+				box.Center = position;
+
+				bool found = false;
+
+				for (GameObject* go : chunkObjects)
 				{
-					found = true;
-					break;
+					Mesh* p_mesh = go->GetComponent<MeshRendererComponent>().mp_mesh;
+
+					XMFLOAT3 goPos = go->mp_transform->GetWorldPosition();
+					XMVECTOR goPosV = XMLoadFloat3(&goPos);
+
+					XMVECTOR extentsV = (XMLoadFloat3(&p_mesh->m_maxBounds) - XMLoadFloat3(&p_mesh->m_minBounds)) * 0.5f;
+					XMFLOAT3 goExtents = {};
+					XMStoreFloat3(&goExtents, extentsV);
+
+					DirectX::BoundingBox goBox;
+					goBox.Center = goPos;
+					goBox.Extents = goExtents;
+
+					auto result = box.Intersects(goBox);
+
+					if (result == true)
+					{
+						if (!go->IsTag((int)TagObject::_Floor))
+							found = false;
+						else
+							found = true;
+					}
+				}
+
+				if (found)
+				{
+					std::cout << "[ ]";
+					row.first = ' ';
+
+					row.second = position;
 				}
 				else
-					continue;
+				{
+					std::cout << "[*]";
+					row.first = '*';
+					row.second = position;
+				}
+				col.push_back(row);
+
 			}
-			if (!found)
-				std::cout << "*";
-			else
-				std::cout << " ";
-			position.z += scaleNode;
+			grid.push_back(col);
+			std::cout << std::endl;
 		}
-		std::cout << " END " << std::endl;
-		position.z = c1->GetchunkMinIndex().z + halfScaleNode;
-		position.x += scaleNode;
-	}
+		//system("pause");
+		InitGridAndCheckPoint(grid);
+}
+
+void TestSceneTeddy::InitGridAndCheckPoint(Vector<Vector<std::pair<char, XMFLOAT3>>>& grid)
+{
+	m_Grid = new Grid;
+
+	m_Grid->InitGrid(grid);
+
+	if (m_Grid->GetNode(0, 1, 26)->m_isWalkable )
+		m_Grid->GetNode(0, 1, 26)->m_isACheckPoint = true;
+	if (m_Grid->GetNode(0, 21, 68)->m_isWalkable)
+		m_Grid->GetNode(0, 21, 68)->m_isACheckPoint = true;
+	if (m_Grid->GetNode(0, 36, 12)->m_isWalkable)
+		m_Grid->GetNode(0, 36, 12)->m_isACheckPoint = true;
 }

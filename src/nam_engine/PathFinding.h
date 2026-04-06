@@ -48,6 +48,7 @@ namespace nam
         static size_t StairIndex(size_t row, size_t col, size_t height, size_t colCount);
 
         Node* GetNode(size_t row, size_t col, size_t floor);
+        Node* GetNearestNode(XMFLOAT3 pos);
         Node* GetNodesFromID(int id);
         Node* GetCheckpoint();
 
@@ -68,7 +69,7 @@ namespace nam
 
         PrioQueue<Node*,Vector<Node*>, CompareCostCells> m_priorityQueue;
         Vector<Node*> m_path;
-        Node* m_End;
+        
 
         void CalCulateDistanceManatthan(Node* start);
         void CalculateTotalCost(Node* node);
@@ -78,6 +79,9 @@ namespace nam
 
         void CheckNeighbors(Node * currentNode );
     public:
+
+        Node* m_End;
+
         PathFinding() = default;
         ~PathFinding();
 
@@ -86,5 +90,6 @@ namespace nam
         bool FindPath(Node* start);
         void BuildPathNodes(Node* startNode);
         Vector<Node*>& GetPathNodes();
+
     };
 }

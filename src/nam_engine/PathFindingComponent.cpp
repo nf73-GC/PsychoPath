@@ -30,13 +30,32 @@ namespace nam
 			GoToNextPath();
 		}
 	}
-
-	void PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
+	void PathFindingComponent::SetPosToGo(Node* nodeToGo)
 	{
+		m_pathfinder.InitEndNode(nodeToGo);
+
+		m_isPathFind = m_pathfinder.FindPath(mp_position);
+
+
+		if (m_isPathFind)
+		{
+			m_path = m_pathfinder.GetPathNodes();
+			GoToNextPath();
+		}
+	}
+	XMFLOAT3& PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
+	{
+		if (mp_position != nullptr)
+		{
+			mp_grid->GetNodesFromID(m_id)->m_id = 0;
+			mp_grid->GetNodesFromID(m_id)->m_isWalkable = true;
+		}
 		Node * n = mp_grid->GetNode(floor, col, row);
 		n->m_id = m_id;
 		mp_position = n;
 		StartNewCheckpoint();
+
+		return n->m_pos;
 	}
 
 	void PathFindingComponent::SetPosition(size_t floor, size_t col, size_t row)

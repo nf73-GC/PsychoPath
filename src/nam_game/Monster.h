@@ -3,6 +3,18 @@
 
 class Monster : public nam::GameObject
 {
+
+	enum States
+	{
+		_IDLE,
+		_PATROL,
+		_FOLLOW,
+		_PURSUIT,
+		Count
+	};
+
+	StatesManager m_stateManager;
+
 	Mesh* mp_mesh = nullptr;
 
 	//Stats
@@ -26,10 +38,19 @@ public:
 	void OnUpdate() override;
 	void OnEnd() override;
 	
+	void CheckStates();
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 	void OnDestroy() override;
 
 	void SetSeek(bool state);
+
+	void MonsterIdle();
+
+	void MonsterPatrol();
+
+	void MonsterFollow();
+
+	void MonsterPursuit();
 
 private: 
 	bool IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange);

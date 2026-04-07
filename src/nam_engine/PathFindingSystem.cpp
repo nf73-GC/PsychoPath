@@ -22,7 +22,6 @@ namespace nam
 						c.LookToCheckPoint(t);
 						t.MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
 					}
-
 				}
 				else
 				{

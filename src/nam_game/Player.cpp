@@ -61,6 +61,7 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
+	GetComponent<PhysicComponent>().ResetVelocity(true, true, true);
 	m_isPaused = false;
 	CHRONO.SetFreezeState(m_isPaused);
 	SetActiveUI(!m_isPaused);

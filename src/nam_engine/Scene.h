@@ -45,7 +45,6 @@ namespace nam
 
 		void SetActive(bool active);
 
-	protected:
 		void DestroyAllGameObjects();
 
 	public:
@@ -60,8 +59,9 @@ namespace nam
 		const bool IsActive() const;
 		const size& GetTag() const;
 
-	private:
+	protected:
 		void HandleDestroy();
+		void UpdateTransformComps();
 
 		friend class SceneManager;
 		friend class GameObject;

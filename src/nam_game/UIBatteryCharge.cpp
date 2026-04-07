@@ -49,23 +49,19 @@ void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& coll
 
 void UIBatteryCharge::UpdateBatteryCharge(float currentCharge, float maxCharge)
 {
-	float percentRemaining = (currentCharge / maxCharge);
+	float ratio = (currentCharge / maxCharge);
+	float scaleRounded = std::clamp((int)(ratio * 10 + 1) / 10.f, 0.f, 1.f);
 
-	if (percentRemaining <= m_batteryremaining && m_batteryremaining > 0)
-	{
-		mp_batteryCharge->SetUiScale({m_batterySize.x * m_batteryremaining, m_batterySize.y});
-		float offset = (m_batterySize.x * (1.f - m_batteryremaining));
-		float newPosX = (m_uiPos.x - offset * 0.5f);
+	float offset = (m_batterySize.x * (1.f - scaleRounded));
+	float newPosX = (m_uiPos.x - offset * 0.5f);
 
-		mp_batteryCharge->SetUiPosition({ newPosX, m_uiPos.y});
-		m_batteryremaining -= 0.1f;
-	}
+	mp_batteryCharge->SetUiScale({ m_batterySize.x * scaleRounded, m_batterySize.y });
+	mp_batteryCharge->SetUiPosition({ newPosX, m_uiPos.y });
 }
 
 void UIBatteryCharge::ResetUI()
 {
 	XMFLOAT2 winStartSize = WINDOW->GetSize(true);
-	m_batteryremaining = 1.f;
 	mp_batteryCharge->SetUiScale(m_batterySize);
 	mp_batterySprite->SetUiPosition({ m_uiPos.x + 5.f, m_uiPos.y });
 	mp_batteryCharge->SetUiPosition(m_uiPos);

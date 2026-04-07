@@ -38,9 +38,8 @@ void InventoryScene::Init()
 void InventoryScene::Start()
 {
 	m_isChecking = false;
-	m_refreshDisplay = true;
-
 	AudioManager::PauseCurrentMusic();
+
 	StartGameObjects();
 
 	mp_description->SetActive(false);
@@ -63,10 +62,6 @@ void InventoryScene::Update()
 		return;
 	}
 
-	if (m_refreshDisplay == false)
-		return;
-	m_refreshDisplay = false;
-
 	XMFLOAT2 winStartCenter = WINDOW->GetCenter(true);
 	float offsetY = 0.f;
 
@@ -86,8 +81,6 @@ void InventoryScene::Update()
 
 		std::string name = item.first;
 		std::string message = (name + " : X " + std::to_string(item.second.second));
-		
-		Print(name.c_str());
 
 		m_displayList[name]->SetUiPosition(pos1);
 		m_displayList[name]->mp_text->SetText(message);
@@ -112,8 +105,6 @@ void InventoryScene::LoadTextures()
 
 void InventoryScene::AddItem(Collectible* c)
 {
-	m_refreshDisplay = true;
-
 	std::string name = c->m_name;
 	auto it = m_items.find(name);
 
@@ -164,8 +155,6 @@ void InventoryScene::UseItem(std::string itemName)
 	if (it == m_items.end())
 		return;
 
-	m_refreshDisplay = true;
-
 	u8& currentAmount = it->second.second;
 
 	if (currentAmount <= 0)
@@ -187,6 +176,8 @@ void InventoryScene::UseItem(std::string itemName)
 
 		m_buttonsList.erase(itemName);
 	}
+
+	return;
 }
 
 void InventoryScene::CheckItem(std::string itemName)

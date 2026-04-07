@@ -24,17 +24,20 @@ void UIObject::OnUpdate()
 	else
 		m_forceReplacement = false;
 
-
 	m_currentWinSize = windowSize;
 	XMFLOAT2 ratio = { m_currentWinSize.x / windowStartSize.x, m_currentWinSize.y / windowStartSize.y };
 
 	if (mp_sprite)
 	{
+		mp_sprite = GetComponent<SpriteRendererComponent>().mp_sprite;
+
 		mp_sprite->BuildRect({ m_defaultScale.x * ratio.x, m_defaultScale.y * ratio.y }, mp_sprite->m_color, true);
 		mp_transform->SetWorldPosition({ m_defaultPos.x * ratio.x ,m_defaultPos.y * ratio.y ,0 });
 	}
 	else if(mp_text)
 	{
+		mp_text = GetComponent <TextRendererComponent>().mp_text;
+
 		mp_text->SetCharacterSize({ m_defaultScale.x * ratio.x, m_defaultScale.y * ratio.y });
 
 		XMFLOAT2 offset = mp_text->GetOffsetsToCenter();

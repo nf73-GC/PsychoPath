@@ -8,13 +8,12 @@ class UIBatteryCharge : public nam::GameObject
 {
 private:
 	XMFLOAT2 m_uiPos = { 0, 0 };
-	XMFLOAT2 m_batterySize = { 110.f, 40.f };
+	XMFLOAT2 m_batterySize = { 100.f, 40.f };
 
 	UIObject* mp_batterySprite = nullptr;
 	UIObject* mp_batteryCharge = nullptr;
 	UIObject* mp_batteryCountText = nullptr;
 
-	float m_batteryremaining = 1.f;
 	int m_batteryCount = 0;
 
 public:

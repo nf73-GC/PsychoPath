@@ -10,7 +10,6 @@ class InventoryScene : public Scene
 	bool m_isTriggerCheck = false;
 
 	bool m_isChecking = false;
-	bool m_refreshDisplay = true;
 
 	UnMap<std::string, std::pair<Button*, Button*>> m_buttonsList;
 	UnMap<std::string, UIObject*> m_displayList;
@@ -18,6 +17,7 @@ class InventoryScene : public Scene
 
 	UIObject* mp_sprite = nullptr;
 	UIObject* mp_description = nullptr;
+
 public:
 	void Init() override;
 	void Start() override;

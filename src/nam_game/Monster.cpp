@@ -17,7 +17,7 @@ void Monster::OnInit()
 		mp_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, eyeHeight, 0.3f });
 	}
 
-	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 1, 1 });
+	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 0, 1 });
 	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
 
 	MeshRendererComponent meshComp;

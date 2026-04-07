@@ -45,7 +45,19 @@ void TestSceneNF::Init()
 		mp_noise->SetNoiseComponent("Oof", 2.f, 15.f);
 	}*/
 
-	
+	{
+		Collectible* o = CreateGameObject<Collectible>();
+
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildIcoSphere(0.25f, 4, { 0, 1, 1, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Wood);
+		o->AddComponent(meshComp);
+		o->SetProperties("Test", "test", true);
+
+		o->mp_transform->SetWorldPosition({ 4, 1, 0 });
+	}
+
 	{
 		Collectible* o = CreateGameObject<Collectible>();
 
@@ -79,11 +91,9 @@ void TestSceneNF::Init()
 	p_door->mp_transform->SetWorldYPR({ 0, 0, 0 });
 
 	p_door->AddComponent<InteractComponent>(InteractComponent());
-
 	InteractComponent& ic = p_door->GetComponent<InteractComponent>();
 	ic.m_indicator = "x";
 	ic.m_indicatorColor = { 1, 0, 0, 0.75f };
-
 	ic.InitInteract([this, p_door, &ic]()
 		{
 			if(mp_player->GetInventory().HasItem(ItemListName::Blue_Key))

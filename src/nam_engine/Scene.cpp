@@ -49,6 +49,16 @@ namespace nam
 		}
 
 		m_gameObjectsToDestroy.clear();
+		UpdateTransformComps();
+	}
+
+	void Scene::UpdateTransformComps()
+	{
+		for (auto it = m_gameObjects.begin(); it != m_gameObjects.end(); it++)
+		{
+			GameObject* gameObject = it->second;
+			gameObject->mp_transform = &gameObject->GetComponent<TransformComponent>();
+		}
 	}
 
 	void Scene::DestroyGameObject(GameObject* gameObject)

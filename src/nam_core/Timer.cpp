@@ -23,15 +23,15 @@ namespace nam
 
 		if (m_countdownMode == false)
 		{
-			if (m_progress > m_targetTime)
+			if (m_progress >= m_targetTime)
 				m_progress = m_targetTime;
 			else
 				m_progress += dt;
 		}
 		else
 		{
-			if (m_progress < 0)
-				m_progress = 0;
+			if (m_progress <= 0)
+				m_progress = 0.f;
 			else
 				m_progress -= dt;
 		}
@@ -60,6 +60,7 @@ namespace nam
 	{
 		return m_progress;
 	}
+
 	void Timer::ResetProgress()
 	{
 		(m_countdownMode) ? m_progress = m_targetTime : m_progress = 0.f;

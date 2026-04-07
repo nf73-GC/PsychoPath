@@ -17,7 +17,7 @@ void Monster::OnInit()
 		mp_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, eyeHeight, 0.3f });
 	}
 
-	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 0, 1 });
+	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 1, 1 });
 	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
 
 	MeshRendererComponent meshComp;
@@ -107,15 +107,7 @@ void Monster::OnUpdate()
 	{
 		if (IsSeeingPlayer(m, p, p_player, m_visionRange))
 		{
-			if (m_stateManager.IsActiveState(States::_PATROL))
-			{
-				m_stateManager.SetExclusiveActiveState(States::_FOLLOW);
-				
-				if(mp_pathComp)
-					mp_pathComp->m_path.clear();
-			}
-
-			SetSeek(true);
+			TriggerFollow();
 		}
 	}
 	else
@@ -250,6 +242,19 @@ void Monster::MonsterFollow()
 
 		mp_transform->LookToWorld(lookDir);
 		mp_transform->MoveWorld(CHRONO.GetScaledDeltaTime() * m_speed, _Forward, { 1, 0, 1 });
+	}
+}
+
+void Monster::TriggerFollow()
+{
+	if (m_stateManager.IsActiveState(States::_PATROL))
+	{
+		m_stateManager.SetExclusiveActiveState(States::_FOLLOW);
+
+		if (mp_pathComp)
+			mp_pathComp->m_path.clear();
+
+		SetSeek(true);
 	}
 }
 

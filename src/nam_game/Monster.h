@@ -52,6 +52,7 @@ public:
 	void MonsterPatrol();
 
 	void MonsterFollow();
+	void TriggerFollow();
 
 	void MonsterPursuit();
 

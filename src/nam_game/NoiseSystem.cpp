@@ -39,7 +39,7 @@ void NoiseSystem::Update(Ecs& ecs)
 
 			XMFLOAT3 soundPos = transform.GetWorldPosition();
 			AudioManager::PlaySound(nc.m_soundName, nc.m_soundScale, soundPos, true);
-			
+
 			p_scene->GetGameObject(entity)->SetActive(false);
 
 			if (p_monster == nullptr)
@@ -48,7 +48,7 @@ void NoiseSystem::Update(Ecs& ecs)
 			if (IsMonsterHearingSound(p_scene, monsterPos, soundPos, nc.m_soundRange))
 			{
 				Monster* p_monsterCast = (Monster*)p_monster;
-				p_monsterCast->SetSeek(true);
+				p_monsterCast->TriggerFollow();
 			}
 		});
 }

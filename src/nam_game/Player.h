@@ -5,6 +5,7 @@
 class Flashlight;
 class UISprintBar;
 
+class FootstepNoise;
 
 class Player : public GameObject
 {
@@ -22,13 +23,15 @@ public :
 		_DEATH
 	};
 
+	StatesManager m_stateManager;
 private : 
 	XMFLOAT3 m_size = {0, 0, 0};
-	StatesManager m_stateManager;
 
 	Flashlight* mp_flashlight = nullptr;
-	UISprintBar* mp_sprintBar = nullptr;
 	GameObject* mp_ambientLight = nullptr;
+
+	UISprintBar* mp_sprintBar = nullptr;
+	FootstepNoise* mp_footstepNoise = nullptr;
 
 	Inventory m_inventory;
 
@@ -80,6 +83,7 @@ public:
 	void SetActiveUI(bool state);
 
 	Inventory& GetInventory();
+
 private:
 	void UpdateChilds();
 

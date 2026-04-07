@@ -129,6 +129,8 @@ void Flashlight::StartReplaceTimer()
 	m_batteryLevel.Pause();
 	m_stateManager.ActivateState(StatesFlashlight::_OFF);
 	m_stateManager.ActivateState(StatesFlashlight::_RELOAD);
+	AudioManager::PlaySound("FlashReload");
+
 	m_stateManager.DesactivateState(StatesFlashlight::_ON);
 }
 
@@ -174,8 +176,6 @@ void Flashlight::SwitchLight()
 			m_playerSwitch = false;
 			m_stateManager.ActivateState(StatesFlashlight::_STROKING);
 		}
-		
-		
 	}
 }
 

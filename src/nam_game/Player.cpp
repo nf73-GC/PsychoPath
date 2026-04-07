@@ -4,6 +4,7 @@
 #include "UISprintBar.h"
 #include "MeshRendererComponent.h"
 #include "ClimbingObject.h"
+#include "FootstepNoise.h"
 
 using namespace DirectX;
 
@@ -47,6 +48,8 @@ void Player::OnInit()
 		pl->SetToPointLight(0.25f, { 0, 0, 0 }, 9.f, { 0.9f, 0.9f, 1.f });
 		mp_ambientLight->AddComponent(lc);
 	}
+
+	mp_footstepNoise = GetScene()->CreateGameObject<FootstepNoise>();
 
 	m_isGrounded = false;
 	m_doSlide = false;
@@ -94,6 +97,7 @@ void Player::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo
 
 	if (tagOther == (int)TagObject::_Floor)
 	{
+		mp_footstepNoise->HandleNoise(this);
 		m_isGrounded = true;
 	}
 	else if(tagOther == (int)TagObject::_ClimbObject)
@@ -125,13 +129,11 @@ void Player::OnDestroy()
 void Player::CheckStates(float dt)
 {
 	if (m_stateManager.IsActiveState(States::_IDLE) == true)
-	{
 		m_speed = PLAYER_SPEED * dt;
-	}
+
 	if (m_stateManager.IsActiveState(States::_WALK) == true)
-	{
 		m_speed = PLAYER_SPEED * dt;
-	}
+
 	if (m_stateManager.IsActiveState(States::_RUN) == true)
 	{
 		m_speed = PLAYER_RUN_SPEED * dt;
@@ -140,15 +142,17 @@ void Player::CheckStates(float dt)
 		if (m_sprintLimit <= 0.f)
 		{
 			m_stateManager.DesactivateState(States::_RUN);
+			m_stateManager.ActivateState(States::_WALK);
 		}
 	}
-	if (m_stateManager.IsActiveState(States::_RUN) == false)
+	else
 	{
 		m_sprintLimit += dt;
 		mp_sprintBar->UpdateBar(m_sprintLimit);
 		if (m_sprintLimit >= PLAYER_RUN_LIMIT)
 			m_sprintLimit = PLAYER_RUN_LIMIT;
 	}
+
 	if (m_stateManager.IsActiveState(States::_JUMP) == true)
 	{
 	}
@@ -251,6 +255,8 @@ void Player::HandleInputs()
 	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Sprint)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Sprint)))
 	{
 		m_stateManager.ToggleState(States::_RUN);
+		m_stateManager.DesactivateState(States::_WALK);
+
 		if (m_sprintLimit <= 0.f)
 			m_stateManager.DesactivateState(States::_RUN);
 	}
@@ -362,7 +368,9 @@ void Player::Move(float speed)
 
 	GetComponent<PhysicComponent>().ResetVelocity(true, false, true);
 	m_stateManager.DesactivateState(States::_IDLE);
-	m_stateManager.ActivateState(States::_WALK);
+
+	if(m_stateManager.IsActiveState(States::_RUN) == false)
+		m_stateManager.ActivateState(States::_WALK);
 
 	XMVECTOR localMove = XMLoadFloat3(&m_localMoveDir);
 	localMove = XMVector3Normalize(localMove);

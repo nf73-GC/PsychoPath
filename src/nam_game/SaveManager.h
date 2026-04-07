@@ -2,19 +2,12 @@
 #include <DirectXMath.h>
 
 constexpr const char* PATH_SAVE = "../../res/Save/save.txt";
-constexpr const char* PATH_BACKUP = "../../res/Save/save.txt";
-
-enum DataType
-{
-	_Save,
-	_Backup
-};
+constexpr const char* PATH_PLAYTIME = "../../res/Save/playtime.txt";
 
 class UIObject;
 
 struct SaveDatas
 {
-	float playtime;
 	DirectX::XMFLOAT3 playerPos;
 };
 
@@ -24,12 +17,16 @@ struct SaveManager
 	static SaveDatas m_currentDatas;
 	static Timer m_displayTimer;
 
+	static float m_playTime;
 public:
-	static void FillDatasFromFile(DataType type);
+	static void FillDatasFromFile();
 
 	static const SaveDatas& GetDatas();
 
-	static void SaveDatasInFile(DataType type);
+	static void SaveDatasInFile();
 	static void UpdateDisplay(float dt);
+
+	static void GetPlaytimeFromFile();
+	static float SavePlaytimeInFile();
 };
 

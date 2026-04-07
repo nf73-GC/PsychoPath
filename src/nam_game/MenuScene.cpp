@@ -80,12 +80,15 @@ void MenuScene::Init()
 
 void MenuScene::Start()
 {
+	SaveManager::SavePlaytimeInFile();
+	SaveManager::GetPlaytimeFromFile();
+
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 
 	AudioManager::PlayMusic("MainMenu", 1.f, true, false);
 
-	u64 playtime = (int)SaveManager::GetDatas().playtime;
+	u64 playtime = (int)SaveManager::m_playTime;
 	u64 hours = 0, min = 0, sec = 0;
 
 	sec = playtime;
@@ -123,6 +126,6 @@ void MenuScene::LoadAssets()
 
 	AudioManager::LoadMusic("MainMenu", "../../res/Musics/mainmenu.wav", 0.3f);
 
-	AudioManager::LoadSound("ButtonHover", "../../res/Sfx/hover.wav", 0.5f);
-	AudioManager::LoadSound("ButtonRelease", "../../res/Sfx/release.wav", 0.5f);
+	AudioManager::LoadSound("ButtonHover", "../../res/Sfx/hover.wav", 0.25f);
+	AudioManager::LoadSound("ButtonRelease", "../../res/Sfx/release.wav", 0.25f);
 }

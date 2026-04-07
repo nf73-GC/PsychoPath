@@ -8,12 +8,12 @@ void NoiseObject::SetNoiseComponent(std::string soundName, float soundScale, flo
 	if (!HasComponent<NoiseComponent>())
 		AddComponent(NoiseComponent());
 
-	mp_noiseComp = &GetComponent<NoiseComponent>();
+	NoiseComponent& nc = GetComponent<NoiseComponent>();
 
-	mp_noiseComp->m_soundName = soundName;
-	mp_noiseComp->m_soundScale = soundScale;
-	mp_noiseComp->m_soundRange = soundRange;
-	mp_noiseComp->m_activated = false;
+	nc.m_soundName = soundName;
+	nc.m_soundScale = soundScale;
+	nc.m_soundRange = soundRange;
+	nc.m_activated = false;
 }
 
 void NoiseObject::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
@@ -23,13 +23,12 @@ void NoiseObject::OnCollision(u32 self, u32 other, const CollisionInfo& collisio
 
 	if (tagOther == (int)TagObject::_Player)
 		TriggerNoise();
-
 }
 
 void NoiseObject::TriggerNoise()
 {
-	if (mp_noiseComp == nullptr)
+	if (HasComponent<NoiseComponent>() == false)
 		return;
 
-	mp_noiseComp->m_activated = true;
+	GetComponent<NoiseComponent>().m_activated = true;
 }

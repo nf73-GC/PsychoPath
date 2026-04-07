@@ -119,7 +119,7 @@ void TestSceneNF::Update()
 
 	if (Input::IsKeyDown('P'))
 	{
-		SaveManager::SaveDatasInFile(DataType::_Save);
+		SaveManager::SaveDatasInFile();
 	}
 
 	if (Input::IsKeyDown('T'))
@@ -148,6 +148,11 @@ void TestSceneNF::LoadAssets()
 	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.3f);
 
 	AudioManager::LoadSound("Flashlight", "../../res/Sfx/flashlight.wav", 1.5f);
+	AudioManager::LoadSound("FlashReload", "../../res/Sfx/flash_reload.wav", 0.5f);
+
+	AudioManager::LoadSound("Run", "../../res/Sfx/run.wav", 1.f);
+	AudioManager::LoadSound("Walk", "../../res/Sfx/walk.wav", 0.75f);
+
 	AudioManager::LoadSound("Jumpscare2", "../../res/Sfx/jumpscare2.wav", 1.f);
 	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
 }

@@ -5,6 +5,7 @@ class EndCreditsScene : public Scene
 {
 	Timer m_animTimer;
 
+
 public:
 	void Init() override;
 	void Start() override;
@@ -13,5 +14,6 @@ public:
 
 private:
 	void HandleAnimation(float dt);
+	void LoadAssets();
 };
 

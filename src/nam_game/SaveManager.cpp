@@ -7,25 +7,11 @@ UIObject* SaveManager::mp_savingText = nullptr;
 SaveDatas SaveManager::m_currentDatas = {};
 Timer SaveManager::m_displayTimer = {};
 
-void SaveManager::FillDatasFromFile(DataType type)
+float SaveManager::m_playTime = 0.f;
+
+void SaveManager::FillDatasFromFile()
 {
-	const char* currentPath = "";
-	switch (type)
-	{
-	case _Save:
-		currentPath = PATH_SAVE;
-		break;
-
-	case _Backup:
-		currentPath = PATH_BACKUP;
-		break;
-
-	default:
-		_ASSERT(false && "Invalid Type Save");
-		return;
-	}
-
-	std::ifstream file(currentPath);
+	std::ifstream file(PATH_SAVE);
 
 	if (!file.is_open())
 	{
@@ -41,11 +27,7 @@ void SaveManager::FillDatasFromFile(DataType type)
 
 		ss >> prefix;
 
-		if (prefix == "Playtime")
-		{
-			ss >> m_currentDatas.playtime;
-		}
-		else if (prefix == "Position")
+		if (prefix == "Position")
 		{
 			XMFLOAT3 pos = {};
 			ss >> pos.x; ss >> pos.y; ss >> pos.z;
@@ -62,8 +44,10 @@ const SaveDatas& SaveManager::GetDatas()
 	return m_currentDatas;
 }
 
-void SaveManager::SaveDatasInFile(DataType type)
+void SaveManager::SaveDatasInFile()
 {
+	SavePlaytimeInFile();
+
 	if (mp_savingText == nullptr)
 	{
 		XMFLOAT2 winPos = WINDOW->GetCenter(true);
@@ -79,24 +63,7 @@ void SaveManager::SaveDatasInFile(DataType type)
 	m_displayTimer.ResetProgress();
 	m_displayTimer.Resume();
 
-	const char* currentPath = "";
-
-	switch (type)
-	{
-	case _Save:
-		currentPath = PATH_SAVE;
-		break;
-
-	case _Backup:
-		currentPath = PATH_BACKUP;
-		break;
-
-	default:
-		_ASSERT(false && "Invalid Type Save");
-		return;
-	}
-
-	std::ofstream fileOut(currentPath, std::ios::trunc);
+	std::ofstream fileOut(PATH_SAVE, std::ios::trunc);
 	if (!fileOut.is_open())
 		return;
 
@@ -107,11 +74,6 @@ void SaveManager::SaveDatasInFile(DataType type)
 		_ASSERT("Player nullptr in Save");
 		return;
 	}
-
-	float currentSessionTime = (float)CHRONO.GetRealTotalTime();
-	float totalSessionTime = m_currentDatas.playtime + currentSessionTime;
-
-	fileOut << "Playtime " << totalSessionTime << "\n";
 
 	XMFLOAT3 pos = p_player->mp_transform->GetWorldPosition();
 	fileOut << "Position " << pos.x << " " << pos.y << " " << pos.z << "\n";
@@ -137,4 +99,42 @@ void SaveManager::UpdateDisplay(float dt)
 		m_displayTimer.Pause();
 	else
 		m_displayTimer.Update(dt);
+}
+
+void SaveManager::GetPlaytimeFromFile()
+{
+	std::ifstream file(PATH_PLAYTIME);
+
+	if (!file.is_open())
+	{
+		_ASSERT(false && "File can't be open !\n");
+		return;
+	}
+
+	std::string line;
+	while (std::getline(file, line))
+	{
+		std::istringstream ss(line);
+		std::string prefix;
+
+		ss >> prefix;
+
+		if (prefix == "Playtime")
+		{
+			ss >> m_playTime;
+		}
+	}
+}
+
+float SaveManager::SavePlaytimeInFile()
+{
+	std::ofstream fileOut(PATH_PLAYTIME, std::ios::trunc);
+
+	if (!fileOut.is_open())
+		return 0.f;
+
+	float currentSessionTime = (float)CHRONO.GetRealTotalTime();
+	float totalSessionTime = m_playTime + currentSessionTime;
+
+	fileOut << "Playtime " << totalSessionTime << "\n";
 }

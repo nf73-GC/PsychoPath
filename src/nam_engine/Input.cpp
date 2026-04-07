@@ -46,7 +46,7 @@ namespace nam
 		for (size_t i = 0; i < INPUT_AMOUNT; i++)
 		{
 			if (ms_keys[i] == PRESSED)
-				return i;
+				return (int)i;
 		}
 
 		return -1;

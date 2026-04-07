@@ -77,7 +77,7 @@ namespace nam
 		}
 	}
 
-	void Text::SetDatas(XMFLOAT2 characterSize, XMFLOAT4 textColor, size textureTag, std::string fontName)
+	void Text::SetDatas(XMFLOAT2 characterSize, XMFLOAT4 textColor, int textureTag, std::string fontName)
 	{
 		m_fontName = fontName;
 

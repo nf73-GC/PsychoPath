@@ -101,7 +101,7 @@ namespace nam
 
 	UINT MeshAnimationData::BoneCount() const
 	{
-		return m_boneHierarchy.size();
+		return (UINT)m_boneHierarchy.size();
 	}
 
 	float MeshAnimationData::GetClipStartTime(const std::string& clipName) const
@@ -126,7 +126,7 @@ namespace nam
 	void MeshAnimationData::GetFinalTransforms(const std::string& clipName, float timePos, std::vector<DirectX::XMFLOAT4X4>& finalTransforms) const
 	{
 
-		UINT numBones = m_boneOffsets.size();
+		size numBones = m_boneOffsets.size();
 		std::vector<XMFLOAT4X4> toParentTransforms(numBones);
 
 		// Interpolate all the bones of this clip at the given time instance.

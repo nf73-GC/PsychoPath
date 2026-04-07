@@ -25,11 +25,13 @@ private:
 	int m_textureIdle = -1;
 	int m_texturePressed = -1;
 
+	XMFLOAT4 m_defaultColor = { 1, 1, 1 ,1 };
 	XMFLOAT4 m_color = {1, 1, 1, 1};
 
 	XMFLOAT2 m_startPos = { 0, 0 };
 	XMFLOAT2 m_size = { 0, 0 };
 	int m_currWindowWidth = 0, m_currWindowHeight = 0;
+
 public:
 	void OnInit() override;
 	void OnStart() override;
@@ -47,7 +49,6 @@ public:
 	void TranslateUiPosition(XMFLOAT2 t) override;
 
 	void ChangeText(std::string txt);
-
-	XMFLOAT4 SaturateColor(float scale);
+	void SaturateColor(float scale);
 };
 

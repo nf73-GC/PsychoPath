@@ -17,6 +17,7 @@
 #include "OptionsScene.h"
 #include "PauseScene.h"
 #include "InventoryScene.h"
+#include "EndCreditsScene.h"
 
 #include "MonsterEscapeScene.h"
 
@@ -60,11 +61,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	SCENE_MANAGER.CreateScene<PauseScene>((int)TagScene::_Pause);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Pause, false);
 
+	SCENE_MANAGER.CreateScene<InventoryScene>((int)TagScene::_Inventory);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
+
 	SCENE_MANAGER.CreateScene<GameOverScene>((int)TagScene::_GameOver);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_GameOver, false);
 
-	SCENE_MANAGER.CreateScene<InventoryScene>((int)TagScene::_Inventory);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_Inventory, false);
+	SCENE_MANAGER.CreateScene<EndCreditsScene>((int)TagScene::_EndCreditsScene);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_EndCreditsScene, false);
 
 	InteractorSystem* is = ECS.AddSystem<InteractorSystem>();
 	is->InitTextInteract();

@@ -21,9 +21,15 @@ void PauseScene::Init()
 	p_bg->mp_sprite->SetDrawLayer(-1);
 
 
+	UIObject* p_pause = CreateGameObject<UIObject>();
+	{
+		p_pause->CreateText({ winCenter.x, winCenter.y }, "Pause", 5, {0.5f, 0, 0, 0.5f}, (int)TagTexture::_FontSpooky, "Spooky");
+		p_pause->mp_text->SetDrawLayer(-2);
+	}
+
 	Button* leave = CreateGameObject<Button>();
 	{
-		leave->SetProperties({ winSize.x - 75.f, winSize.y - 50.f }, buttonSize, color, -1, -1,
+		leave->SetProperties({ winSize.x - 75.f, 50.f }, buttonSize, color, -1, -1,
 			[&]()
 			{
 				SCENE_MANAGER.SetExclusiveActiveScene((int)TagScene::_MainMenu);
@@ -34,7 +40,7 @@ void PauseScene::Init()
 
 	Button* options = CreateGameObject<Button>();
 	{
-		options->SetProperties({ winSize.x - 150.f - buttonSize.x, winSize.y - 50.f }, buttonSize, color, -1, -1,
+		options->SetProperties({ winSize.x - 75.f, winSize.y - 50.f }, buttonSize, color, -1, -1,
 			[&]()
 			{
 				SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, true);

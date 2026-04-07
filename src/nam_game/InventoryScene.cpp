@@ -123,7 +123,7 @@ void InventoryScene::AddItem(Collectible* c)
 
 		Button* check = CreateGameObject<Button>();
 		check->SetProperties({ 0, 0 }, { 100, 50 }, color, -1, -1,
-			[this, name]() { CheckItem(name); });
+			[this, name]() { if (m_isChecking)return; CheckItem(name); });
 		check->AddText("Check", { txtSize, txtSize }, {1, 1, 1, 1}, 2);
 
 		m_buttonsList[name].first = check;
@@ -132,7 +132,7 @@ void InventoryScene::AddItem(Collectible* c)
 		{
 			Button* use = CreateGameObject<Button>();
 			use->SetProperties({ 0, 0 }, { 100, 50 }, color, -1, -1,
-				[this, name]() { UseItem(name); });
+				[this, name]() { if (m_isChecking)return; UseItem(name); });
 			use->AddText("Utiliser", { txtSize, txtSize }, { 1, 1, 1, 1 }, 2);
 
 			m_buttonsList[name].second = use;

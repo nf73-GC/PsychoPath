@@ -23,7 +23,7 @@ public :
 	};
 
 private : 
-	XMFLOAT3 m_size;
+	XMFLOAT3 m_size = {0, 0, 0};
 	StatesManager m_stateManager;
 
 	Flashlight* mp_flashlight = nullptr;
@@ -32,12 +32,12 @@ private :
 
 	Inventory m_inventory;
 
-	bool m_isGrounded;
-	bool m_isClimbing;
-	bool m_doSlide;
+	bool m_isGrounded = false;
+	bool m_isClimbing = false;
+	bool m_doSlide = false;
 
-	float m_speed;
-	float m_sprintLimit;
+	float m_speed = -1;
+	float m_sprintLimit = -1;
 
 	Timer m_slideTimer;
 	Timer m_timeBeforeSlide;

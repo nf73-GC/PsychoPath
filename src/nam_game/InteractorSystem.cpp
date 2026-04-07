@@ -24,7 +24,7 @@ namespace nam
 		XMMATRIX proj = XMLoadFloat4x4(&APP->GetCamera()->GetComponent<CameraComponent>().m_proj);
 
 		XMVECTOR projected = XMVector3Project(worldPos, 0.0f, 0.0f,
-			WINDOW->m_startWidth, WINDOW->m_startHeight,
+			(float)WINDOW->m_startWidth, (float)WINDOW->m_startHeight,
 			0.0f, 1.0f,
 			proj,
 			view,

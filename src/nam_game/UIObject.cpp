@@ -29,15 +29,11 @@ void UIObject::OnUpdate()
 
 	if (mp_sprite)
 	{
-		mp_sprite = GetComponent<SpriteRendererComponent>().mp_sprite;
-
 		mp_sprite->BuildRect({ m_defaultScale.x * ratio.x, m_defaultScale.y * ratio.y }, mp_sprite->m_color, true);
 		mp_transform->SetWorldPosition({ m_defaultPos.x * ratio.x ,m_defaultPos.y * ratio.y ,0 });
 	}
 	else if(mp_text)
 	{
-		mp_text = GetComponent <TextRendererComponent>().mp_text;
-
 		mp_text->SetCharacterSize({ m_defaultScale.x * ratio.x, m_defaultScale.y * ratio.y });
 
 		XMFLOAT2 offset = mp_text->GetOffsetsToCenter();
@@ -66,7 +62,7 @@ void UIObject::CreateSprite(XMFLOAT2 pos, XMFLOAT2 size, XMFLOAT4 color, int tex
 	AddComponent(spriteComp);
 }
 
-void UIObject::CreateText(XMFLOAT2 pos, std::string txt, float scale, XMFLOAT4 color, size textureTag, std::string fontName)
+void UIObject::CreateText(XMFLOAT2 pos, std::string txt, float scale, XMFLOAT4 color, int textureTag, std::string fontName)
 {
 	if (mp_sprite || mp_text)
 	{

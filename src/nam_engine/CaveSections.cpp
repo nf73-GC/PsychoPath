@@ -248,8 +248,8 @@ namespace nam
             Mesh* mesh = RENDER_MANAGER->GetRenderItemManager().CreateRenderItem<Mesh>();
             mesh->BuildFromVoxels(voxelWall, m_params.m_color);
 
-            if (m_params.m_textureTag != -1)
-                mesh->SetTexture(m_params.m_textureTag);
+            if ((int)m_params.m_textureTag != -1)
+                mesh->SetTexture((int)m_params.m_textureTag);
 
             mesh->MakeNoise(m_params.m_noiseOctaves, m_params.m_noiseFrequency, m_params.m_noiseAmplitude);
 
@@ -266,8 +266,8 @@ namespace nam
         Mesh* mesh = RENDER_MANAGER->GetRenderItemManager().CreateRenderItem<Mesh>();
         mesh->BuildFromVoxels(voxelWall, m_params.m_color);
 
-        if (m_params.m_textureTag != -1)
-            mesh->SetTexture(m_params.m_textureTag);
+        if ((int)m_params.m_textureTag != -1)
+            mesh->SetTexture((int)m_params.m_textureTag);
 
         m_floorMesh = mesh;
     }

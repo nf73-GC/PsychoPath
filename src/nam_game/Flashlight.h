@@ -19,7 +19,7 @@ public:
 private:
 	StatesManager m_stateManager;
 
-	UIObject* mp_batteryLevelText;
+	UIObject* mp_batteryLevelText = nullptr;
 	UIBatteryCharge* mp_batteryCharge = nullptr;
 
 	Timer m_batteryLevel;
@@ -28,10 +28,10 @@ private:
 	Timer m_desactivateTimer;
 	Timer m_replaceTimer;
 
-	int m_countStroking;
+	int m_countStroking = -1;
 
-	float m_maxIntensity;
-	bool m_playerSwitch;
+	float m_maxIntensity = -1;
+	bool m_playerSwitch = false;
 
 public:
 	void OnInit() override;

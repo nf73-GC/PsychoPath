@@ -62,7 +62,7 @@ Vector<BindData> GameKeybinds::GetAllBindsData()
 {
 	Vector<BindData> datas;
 
-	for (size i = 0; i < m_currentBindCount; i++)
+	for (int i = 0; i < m_currentBindCount; i++)
 	{
 		std::string name = m_bindsOrder[i];
 		auto& bind = m_keybinds[name];

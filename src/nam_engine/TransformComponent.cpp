@@ -503,8 +503,6 @@ namespace nam
     {
         UpdateDirectionVectors();
 
-        XMFLOAT3 error = {};
-
         switch (axis)
         {
         case _Forward:
@@ -515,7 +513,7 @@ namespace nam
             return m_right;
 
         default:
-            return error;
+            return m_forward;
         }
     }
 

@@ -116,7 +116,7 @@ void OptionsScene::InitKeyboardMiniScene(MiniScene& s)
 	XMFLOAT2 txtScale = { 1, 1 };
 	XMFLOAT4 color = { 0.7f, 0.8f, 1.f, alphaButton };
 
-	int offsetY = 0.f;
+	float offsetY = 0.f;
 
 	for (BindData& data : GameKeybinds::GetAllBindsData())
 	{
@@ -155,7 +155,7 @@ void OptionsScene::InitControllerMiniScene(MiniScene& s)
 	XMFLOAT2 txtScale = { 1, 1 };
 	XMFLOAT4 color = { 0.7f, 0.8f, 1.f, alphaButton };
 
-	int offsetY = 0.f;
+	float offsetY = 0.f;
 
 	for (BindData& data : GameKeybinds::GetAllBindsData())
 	{

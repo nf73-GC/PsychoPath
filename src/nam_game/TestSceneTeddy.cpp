@@ -120,8 +120,8 @@ void TestSceneTeddy::CreateGridChunks()
 	float sizeX = chunkMax.x - chunkMin.x;
 	float sizeZ = chunkMax.z - chunkMin.z;
 
-	int nodeAmountX = sizeX / scaleNode;
-	int nodeAmountZ = sizeZ / scaleNode;
+	int nodeAmountX = (int)(sizeX / scaleNode);
+	int nodeAmountZ = (int)(sizeZ / scaleNode);
 
 	Vector <GameObject*> chunkObjects;
 		for (auto& room : c1->GetAllRooms())

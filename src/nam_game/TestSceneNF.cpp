@@ -53,19 +53,6 @@ void TestSceneNF::Init()
 		p_mesh->BuildIcoSphere(0.25f, 4, { 0, 1, 1, 1 });
 		p_mesh->SetTexture((int)TagTexture::_Wood);
 		o->AddComponent(meshComp);
-		o->SetProperties("Test", "test", true);
-
-		o->mp_transform->SetWorldPosition({ 4, 1, 0 });
-	}
-
-	{
-		Collectible* o = CreateGameObject<Collectible>();
-
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildIcoSphere(0.25f, 4, { 0, 1, 1, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Wood);
-		o->AddComponent(meshComp);
 		o->SetProperties(ItemListName::Blue_Key, ItemListDesc::Blue_Key, false);
 
 		o->mp_transform->SetWorldPosition({ 3, 1, 0 });
@@ -137,7 +124,7 @@ void TestSceneNF::Update()
 
 	if (Input::IsKeyDown('T'))
 	{
-		int rdm = Rng::Int(0, m_chunks[0]->GetRoomsCount() - 1);
+		int rdm = Rng::Int(0, (int)m_chunks[0]->GetRoomsCount() - 1);
 
 		m_chunks[0]->ToggleRoom(rdm);
 	}

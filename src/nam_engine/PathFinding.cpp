@@ -42,7 +42,7 @@ namespace nam
 
     Node* Grid::GetNearestNode(XMFLOAT3 pos)
     {
-        float smallestSquaredDist = INT_MAX;
+        float smallestSquaredDist = (float)INT_MAX;
 
         Node* nearest = nullptr;
 
@@ -87,6 +87,8 @@ namespace nam
                 }
             }
         }
+
+        return nullptr;
     }
 
     Node* Grid::GetCheckpoint()
@@ -113,7 +115,7 @@ namespace nam
         std::random_device rd;
         std::mt19937 gen(rd());
 
-        std::uniform_int_distribution<> dist(0, Checkpoints.size() - 1);
+        std::uniform_int_distribution<> dist(0, (int)Checkpoints.size() - 1);
 
         return Checkpoints[dist(gen)];
     }
@@ -244,9 +246,9 @@ namespace nam
     void PathFinding::CalCulateDistanceManatthan(Node* start)
     {
 
-        start->m_distToTarget = std::abs(start->m_pos.x - m_End->m_pos.x)
+        start->m_distToTarget = (int)(std::abs(start->m_pos.x - m_End->m_pos.x)
             + std::abs(start->m_pos.z - m_End->m_pos.z)
-            + std::abs(start->m_pos.y - m_End->m_pos.y);
+            + std::abs(start->m_pos.y - m_End->m_pos.y));
     }
 
 

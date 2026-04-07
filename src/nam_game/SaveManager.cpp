@@ -108,7 +108,7 @@ void SaveManager::SaveDatasInFile(DataType type)
 		return;
 	}
 
-	float currentSessionTime = CHRONO.GetRealTotalTime();
+	float currentSessionTime = (float)CHRONO.GetRealTotalTime();
 	float totalSessionTime = m_currentDatas.playtime + currentSessionTime;
 
 	fileOut << "Playtime " << totalSessionTime << "\n";

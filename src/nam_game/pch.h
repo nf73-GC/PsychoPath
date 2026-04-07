@@ -65,7 +65,8 @@ enum class TagScene : size
 	_Main,
 	_Pause,
 	_GameOver,
-	_Inventory
+	_Inventory,
+	_EndCreditsScene,
 };
 
 #include "FrameworkGame.h"

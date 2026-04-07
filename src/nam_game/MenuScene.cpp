@@ -106,7 +106,7 @@ void MenuScene::Start()
 
 void MenuScene::Update()
 {
-	float total = CHRONO.GetRealTotalTime();
+	float total = (float)CHRONO.GetRealTotalTime();
 
 	float intensity = 0.25f;
 	float factor = 1 + cos(total) * intensity;

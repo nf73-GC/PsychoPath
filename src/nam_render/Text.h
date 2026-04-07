@@ -40,7 +40,7 @@ namespace nam
 		void SetDrawLayer(int drawLayer);
 
 		void SetText(std::string txt);
-		void SetDatas(DirectX::XMFLOAT2 characterSize, DirectX::XMFLOAT4 textColor = { 1, 1, 1, 1 }, size textureTag = _FontPusab, std::string fontName = "Pusab");
+		void SetDatas(DirectX::XMFLOAT2 characterSize, DirectX::XMFLOAT4 textColor = { 1, 1, 1, 1 }, int textureTag = _FontPusab, std::string fontName = "Pusab");
 
 		const DirectX::XMFLOAT2& GetCharacterSize() const;
 		const float& GetKerning() const;

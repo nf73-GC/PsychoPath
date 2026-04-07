@@ -70,6 +70,7 @@ void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, in
 	if (HasComponent<SpriteRendererComponent>())
 		return;
 
+	m_defaultColor = color;
 	m_color = color;
 	m_startPos = pos;
 	m_size = dimensions;
@@ -89,14 +90,14 @@ void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, in
 	buttonComp.OnHovered = [this]()
 	{	
 		m_hovered = true;
-		mp_sprite->SetColor(SaturateColor(2.f));
+		SaturateColor(2.f);
 		mp_sprite->SetTexture(m_texturePressed);
 		AudioManager::PlaySound("ButtonHover", 1.f);
 	};
 	buttonComp.OnLeft = [this]()
 	{
 		m_hovered = false;
-		mp_sprite->SetColor(SaturateColor(1.f));
+		SaturateColor(1.f);
 		mp_sprite->SetTexture(m_textureIdle);
 		AudioManager::PlaySound("ButtonRelease", 1.f);
 	};
@@ -132,6 +133,7 @@ void Button::SetColor(DirectX::XMFLOAT4 color)
 	if (mp_sprite == nullptr)
 		return;
 
+	m_defaultColor = color;
 	m_color = color;
 	mp_sprite->SetColor(m_color);
 }
@@ -162,15 +164,13 @@ void Button::ChangeText(std::string txt)
 	mp_textGO->GetComponent<TextRendererComponent>().mp_text->SetText(txt);
 }
 
-XMFLOAT4 Button::SaturateColor(float scale)
+void Button::SaturateColor(float scale)
 {
-	XMVECTOR color = XMLoadFloat4(&m_color);
+	XMVECTOR color = XMLoadFloat4(&m_defaultColor);
 
 	color *= scale;
-	XMFLOAT4 finalColor = {};
-	XMStoreFloat4(&finalColor, color);
+	XMStoreFloat4(&m_color, color);
+	m_color.w = m_defaultColor.w;
 
-	finalColor.w = m_color.w;
-
-	return finalColor;
+	mp_sprite->SetColor(m_color);
 }

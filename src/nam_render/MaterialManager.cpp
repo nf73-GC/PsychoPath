@@ -32,7 +32,7 @@ namespace nam
 		mat.m_roughness = roughness;
 		mat.m_metalness = metalness;
 
-		RENDER_MANAGER->GetConstantBuffersDatas()->mp_matCB->CopyData(uniqueTag, mat);
+		RENDER_MANAGER->GetConstantBuffersDatas()->mp_matCB->CopyData((int)uniqueTag, mat);
 	}
 	void MaterialManager::ChangeMaterial(size tag, float roughness, float metalness, DirectX::XMFLOAT3 albedo)
 	{
@@ -55,6 +55,6 @@ namespace nam
 		if(metalness != -1)
 			mat.m_metalness = metalness;
 
-		RENDER_MANAGER->GetConstantBuffersDatas()->mp_matCB->CopyData(tag, mat);
+		RENDER_MANAGER->GetConstantBuffersDatas()->mp_matCB->CopyData((int)tag, mat);
 	}
 }

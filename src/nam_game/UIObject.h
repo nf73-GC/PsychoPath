@@ -22,7 +22,7 @@ public:
 	void OnUpdate() override;
 
 	void CreateSprite(XMFLOAT2 pos, XMFLOAT2 size, XMFLOAT4 color, int textureTag);
-	void CreateText(XMFLOAT2 pos, std::string txt, float scale, XMFLOAT4 color, size textureTag = (int)TagTexture::_FontSen, std::string fontName = "Sen");
+	void CreateText(XMFLOAT2 pos, std::string txt, float scale, XMFLOAT4 color, int textureTag = (int)TagTexture::_FontSen, std::string fontName = "Sen");
 
 	void SetUiPosition(XMFLOAT2 pos) override;
 	void TranslateUiPosition(XMFLOAT2 t) override;

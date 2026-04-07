@@ -1,4 +1,5 @@
 #pragma once
+#include <BaseTypes.h>
 
 struct ID3D12PipelineState;
 

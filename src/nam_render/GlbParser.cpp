@@ -49,6 +49,7 @@ namespace nam
 
 		HandleMesh(doc, bin, p_target);
 		HandleAnimations(doc, bin, p_target);
+		return true;
 	}
 
 	void GlbParser::HandleMesh(nlohmann::json& doc, std::vector<u8> bin, Mesh* p_target)
@@ -170,7 +171,7 @@ namespace nam
 		auto& skin = doc["skins"][0];
 		auto& joints = skin["joints"];
 
-		const int boneCount = joints.size();
+		const size boneCount = joints.size();
 		UnMap<int, int> nodeToBone;
 
 		for (int i = 0; i < joints.size(); i++)

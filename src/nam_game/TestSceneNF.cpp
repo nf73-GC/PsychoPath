@@ -45,16 +45,31 @@ void TestSceneNF::Init()
 		mp_noise->SetNoiseComponent("Oof", 2.f, 15.f);
 	}*/
 
-	Collectible* o = CreateGameObject<Collectible>();
+	
 	{
+		Collectible* o = CreateGameObject<Collectible>();
+
 		MeshRendererComponent meshComp;
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildIcoSphere(0.25f, 4, { 1, 1, 1, 1 });
+		p_mesh->BuildIcoSphere(0.25f, 4, { 0, 1, 1, 1 });
 		p_mesh->SetTexture((int)TagTexture::_Wood);
 		o->AddComponent(meshComp);
-		o->SetProperties("Cle bleue", "Une cle trop cool", false);
+		o->SetProperties(ItemListName::Blue_Key, ItemListDesc::Blue_Key, false);
 
 		o->mp_transform->SetWorldPosition({ 3, 1, 0 });
+	}
+
+	{
+		Collectible* o = CreateGameObject<Collectible>();
+
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildIcoSphere(0.25f, 4, { 1, 0, 0, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Wood);
+		o->AddComponent(meshComp);
+		o->SetProperties(ItemListName::Red_Key, ItemListDesc::Red_Key, false);
+
+		o->mp_transform->SetWorldPosition({ 2, 1, 0 });
 	}
 
 	Door* p_door = CreateGameObject<Door>();
@@ -71,12 +86,14 @@ void TestSceneNF::Init()
 
 	ic.InitInteract([this, p_door, &ic]()
 		{
-			if (mp_player->GetInventory().HasItem("Cle bleue") == false)
-				return;
+			if(mp_player->GetInventory().HasItem(ItemListName::Blue_Key))
+			{
+				ic.m_indicator = "o";
+				ic.m_indicatorColor = ic.m_defaultColor;
+				mp_player->GetInventory().UseItem(ItemListName::Blue_Key);
+				p_door->CanOpen(true);
+			}
 
-			ic.m_indicator = "o";
-			ic.m_indicatorColor = ic.m_defaultColor;
-			p_door->CanOpen(true);
 			p_door->ToggleDoor();
 		});
 

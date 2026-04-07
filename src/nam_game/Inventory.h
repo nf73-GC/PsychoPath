@@ -1,4 +1,5 @@
 #pragma once
+#include "ItemsList.h"
 
 class Inventory
 {
@@ -8,6 +9,7 @@ private:
 public:
 	void SwitchInventory();
 	bool HasItem(std::string name);
+	void UseItem(std::string name);
 
 	const bool IsOpened() const;
 };

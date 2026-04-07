@@ -38,7 +38,7 @@ public:
 	void OnDestroy() override;
 
 	void SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, int textureIdle, int texturePressed, std::function<void()> onClick);
-	void AddText(std::string txt, XMFLOAT2 scale, XMFLOAT4 color);
+	void AddText(std::string txt, XMFLOAT2 scale, XMFLOAT4 color, int drawLayerText = 0);
 
 	void SetColor(DirectX::XMFLOAT4 color);
 

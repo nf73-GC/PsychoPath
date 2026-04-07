@@ -11,28 +11,58 @@ void InventoryScene::Init()
 {
 	LoadTextures();
 
+	XMFLOAT2 winCenter = WINDOW->GetCenter(true);
 	XMFLOAT2 winSize = WINDOW->GetSize(true);
 
 	UIObject* menu = CreateGameObject<UIObject>();
-	menu->CreateSprite({ winSize.x * 0.5f, winSize.y * 0.5f }, { winSize.x, winSize.y }, { 0.5f ,0.5f, 0.5f, 0.5f }, (int)TagTexture::_Inventory);
-	menu->mp_sprite->SetDrawLayer(2);
+	menu->CreateSprite({ winSize.x * 0.5f, winSize.y * 0.5f }, { winSize.x, winSize.y }, { 0.5f ,0.5f, 0.5f, 0.75f }, (int)TagTexture::_Inventory);
+	menu->mp_sprite->SetDrawLayer(3);
 
 	UIObject* inventoryText = CreateGameObject<UIObject>();
-	inventoryText->CreateText({ winSize.x * 0.5f, winSize.y * 0.1F }, "Inventory", 1, { 1, 1, 1, 1 });
-	inventoryText->mp_text->SetDrawLayer(1);
+	inventoryText->CreateText({ winSize.x * 0.5f, winSize.y * 0.075f }, "Inventory", 1, { 1, 1, 1, 1 });
+	inventoryText->mp_text->SetDrawLayer(2);
+
+	mp_sprite = CreateGameObject<UIObject>();
+	{
+		mp_sprite->CreateSprite(winCenter, { winSize.x * 0.85f, winSize.y * 0.85f }, {1, 1, 1, 1}, (int)TagTexture::_Inventory);
+		mp_sprite->mp_sprite->SetDrawLayer(0);
+	}
+
+	mp_description = CreateGameObject<UIObject>();
+	{
+		mp_description->CreateText(winCenter, "NONE", 1, { 1, 1, 1, 1 });
+		mp_description->mp_text->SetDrawLayer(-1);
+	}
 }
 
 void InventoryScene::Start()
 {
+	m_isChecking = false;
 	m_refreshDisplay = true;
 
 	AudioManager::PauseCurrentMusic();
 	StartGameObjects();
-	SetActiveAllGameObjects(true);
+
+	mp_description->SetActive(false);
+	mp_sprite->SetActive(false);
 }
 
 void InventoryScene::Update()
 {
+	if (m_isChecking)
+	{
+		if (m_isTriggerCheck)
+		{
+			m_isTriggerCheck = false;
+			return;
+		}
+
+		if (Input::IsKeyDown(VK_LBUTTON) || Input::GetGamePad(0)->IsButtonDown(KeyButton::B))
+			SetActiveCheck(false);
+
+		return;
+	}
+
 	if (m_refreshDisplay == false)
 		return;
 	m_refreshDisplay = false;
@@ -48,7 +78,7 @@ void InventoryScene::Update()
 
 	for(auto& item : m_items)
 	{
-		pos1.y = winStartCenter.y * 0.5f + offsetY;
+		pos1.y = winStartCenter.y * 0.3f + offsetY;
 		pos2.y = pos1.y;
 
 		XMFLOAT2 pos3 = pos2;
@@ -56,6 +86,8 @@ void InventoryScene::Update()
 
 		std::string name = item.first;
 		std::string message = (name + " : X " + std::to_string(item.second.second));
+		
+		Print(name.c_str());
 
 		m_displayList[name]->SetUiPosition(pos1);
 		m_displayList[name]->mp_text->SetText(message);
@@ -66,7 +98,6 @@ void InventoryScene::Update()
 
 		offsetY += 60.f;
 	}
-
 }
 
 void InventoryScene::End()
@@ -94,15 +125,16 @@ void InventoryScene::AddItem(Collectible* c)
 		m_items[name].first = c;
 		m_items[name].second = 1;
 
-		UIObject* inventoryText = CreateGameObject<UIObject>();
-		inventoryText->CreateText({ 0, 0 }, name, 1, { 1, 1, 1, 1 });
-		inventoryText->mp_text->SetDrawLayer(1);
-		m_displayList[name] = inventoryText;
+		UIObject* itemText = CreateGameObject<UIObject>();
+		itemText->CreateText({ 0, 0 }, name, 1, { 1, 1, 1, 1 });
+		itemText->mp_text->SetDrawLayer(2);
+		m_displayList[name] = itemText;
 
 		Button* check = CreateGameObject<Button>();
 		check->SetProperties({ 0, 0 }, { 100, 50 }, color, -1, -1,
 			[this, name]() { CheckItem(name); });
-		check->AddText("Check", { txtSize, txtSize }, {1, 1, 1, 1});
+		check->AddText("Check", { txtSize, txtSize }, {1, 1, 1, 1}, 2);
+
 		m_buttonsList[name].first = check;
 
 		if (c->m_canUse)
@@ -110,7 +142,8 @@ void InventoryScene::AddItem(Collectible* c)
 			Button* use = CreateGameObject<Button>();
 			use->SetProperties({ 0, 0 }, { 100, 50 }, color, -1, -1,
 				[this, name]() { UseItem(name); });
-			use->AddText("Utiliser", { txtSize, txtSize }, { 1, 1, 1, 1 });
+			use->AddText("Utiliser", { txtSize, txtSize }, { 1, 1, 1, 1 }, 2);
+
 			m_buttonsList[name].second = use;
 		}
 		else
@@ -140,6 +173,20 @@ void InventoryScene::UseItem(std::string itemName)
 
 	it->second.first->OnUse();
 	currentAmount -= 1;
+
+	if (currentAmount <= 0)
+	{
+		m_items.erase(itemName);
+
+		m_displayList[itemName]->Destroy();
+		m_displayList.erase(itemName);
+
+		m_buttonsList[itemName].first->Destroy();
+		if(Button* use = m_buttonsList[itemName].second)
+			use->Destroy();
+
+		m_buttonsList.erase(itemName);
+	}
 }
 
 void InventoryScene::CheckItem(std::string itemName)
@@ -149,10 +196,10 @@ void InventoryScene::CheckItem(std::string itemName)
 	if (it == m_items.end())
 		return;
 
-	if (it->second.second <= 0)
-		return;
-
+	m_isChecking = true;
 	it->second.first->OnCheck();
+
+	SetActiveCheck(true, it->second.first->m_description);
 }
 
 bool InventoryScene::HasItem(std::string itemName) const
@@ -164,4 +211,14 @@ bool InventoryScene::HasItem(std::string itemName) const
 
 	//If having more than 0 amount of this item
 	return it->second.second > 0;
+}
+
+void InventoryScene::SetActiveCheck(bool state, std::string desc)
+{
+	m_isTriggerCheck = true;
+	m_isChecking = state;
+
+	mp_sprite->SetActive(state);
+	mp_description->SetActive(state);
+	mp_description->mp_text->SetText(desc);
 }

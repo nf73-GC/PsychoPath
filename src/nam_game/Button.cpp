@@ -104,22 +104,26 @@ void Button::SetProperties(XMFLOAT2 pos, XMFLOAT2 dimensions, XMFLOAT4 color, in
 	AddComponent(buttonComp);
 }
 
-void Button::AddText(std::string txt, XMFLOAT2 scale, XMFLOAT4 color)
+void Button::AddText(std::string txt, XMFLOAT2 scale, XMFLOAT4 color, int drawLayerText)
 {
 	if (mp_textGO != nullptr)
 		return;
+
+	mp_sprite->SetDrawLayer(drawLayerText + 1);
 
 	m_textScale = scale;
 
 	mp_textGO = GetScene()->CreateGameObject<GameObject>();
 	{
-		TextRendererComponent textComp;
+		mp_textGO->AddComponent(TextRendererComponent());
+
+		TextRendererComponent& textComp = mp_textGO->GetComponent<TextRendererComponent>();
 		Text* p_text = textComp.CreateTextInstance();
 		p_text->SetDatas({ 1.f, 1.f }, color, (int)TagTexture::_FontSen, "Sen");
 		p_text->SetText(txt);
-		p_text->SetDrawLayer(0);
+		p_text->SetDrawLayer(drawLayerText);
 		p_text->SetToDynamic(MAX_TEXT_VERTICES, MAX_TEXT_INDICES);
-		mp_textGO->AddComponent(textComp);
+	
 	}
 }
 

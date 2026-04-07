@@ -30,6 +30,12 @@ bool Inventory::HasItem(std::string name)
 	return is->HasItem(name);
 }
 
+void Inventory::UseItem(std::string name)
+{
+	InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
+	is->UseItem(name);
+}
+
 const bool Inventory::IsOpened() const
 {
 	return m_isOpened;

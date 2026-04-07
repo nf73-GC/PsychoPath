@@ -13,30 +13,31 @@ namespace nam
 				if (!c.m_isInPatrol)
 					return;
 
-				if (c.m_isPathFind)
+				if (!c.IsArrived(t))
 				{
-					if (!c.IsArrived(t))
+
+					if (c.m_isPathFind)
 					{
 						c.LookToCheckPoint(t);
 						t.MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
 					}
 				}
-					if (c.m_isInPursuit)
+				else
+				{
+					if (!c.SetNewPosition())
+						c.m_pathfinder.FindPath(c.mp_position);
+
+					if (c.m_path.empty())
 					{
-						if (!c.SetNewPosition())
-							c.m_pathfinder.FindPath(c.mp_position);
+						if (!c.m_isFollowingPlayer)
+							c.StartNewCheckpoint();
+					}
+					else
+					{
+						c.GoToNextPath();
+					}
 
-						if (c.m_path.empty())
-						{
-							if (!c.m_isFollowingPlayer)
-								c.StartNewCheckpoint();
-						}
-						else
-						{
-							c.GoToNextPath();
-						}
-
-				}			
+				}
 				c.mp_grid->ResetGrid();
 				c.m_pathFindingCD -= CHRONO.GetScaledDeltaTime();
 			}

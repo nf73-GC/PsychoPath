@@ -19,20 +19,22 @@ namespace nam
 
     struct Node
     {
-        XMFLOAT3 m_pos;
+        XMFLOAT3 m_pos = {};
 
+        XMINT3 m_nodePos = {};
         char m_data;
         int m_id = -1;
         bool m_isWalkable = false;
         bool m_isVisited = false;
         bool m_isACheckPoint = false;
 
-        int m_distToStart = 0;
-        int m_distToTarget = 0;
+        float m_distToStart = 0;
+        float m_distToTarget = 0;
 
-        int m_totalCost = 0;
+        float m_totalCost = 0;
 
         std::vector<Node*> m_neighbors;
+        std::vector<Node*> m_diagonalNeighbors;
         Node* mp_cameFrom;
 
         void CalculateTotalCost();
@@ -89,6 +91,7 @@ namespace nam
         void ClearPath();
 
         void CheckNeighbors(Node * currentNode );
+        void CheckDiagonalNeighbors(Node* currentNode);
     public:
 
         Node* m_End;

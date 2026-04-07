@@ -121,23 +121,25 @@ namespace nam
     void Grid::InitGrid(Vector<Vector<std::pair<char, XMFLOAT3>>>& FloorGrid)
     {
         Vector<Vector<Node*>> floor;
-
-        for (Vector<std::pair<char, XMFLOAT3>> v : FloorGrid)
+ 
+        for (int i = 0; i < FloorGrid.size(); i++)
         {
             Vector<Node*> row;
-            for (auto pair : v)
+            for (int j = 0; j < FloorGrid[i].size(); j++)
             {
                 Node* n = new Node;
                 n->m_isWalkable = true;
                 n->m_data = ' ';
-                if (pair.first == '|')
+                if (FloorGrid[i][j].first == '|')
                     n->m_isACheckPoint = true;
-                else if (pair.first == '*')
+                else if (FloorGrid[i][j].first == '*')
                     n->m_isWalkable = false;
-                else if (pair.first =! ' ')
+                else if (FloorGrid[i][j].first = !' ')
                     n->m_isVisited = false;
 
-                n->m_pos = pair.second;
+             
+                n->m_pos = FloorGrid[i][j].second;
+                n->m_nodePos = { i, (int)m_grid.size(), j };
                 row.push_back(n);
             }
             floor.push_back(row);
@@ -164,16 +166,67 @@ namespace nam
         {
             for (size_t j = 0; j < floor.m_floorGrid[i].size(); j++)
             {
-                size_t floorNumber = m_grid.size() - 1;
-                if (VerifyNode(floorNumber, i - 1, j))
-                    floor.m_floorGrid[i][j]->m_neighbors.push_back(floor.m_floorGrid[i - 1][j]);
-                if (VerifyNode(floorNumber, i + 1, j))
-                    floor.m_floorGrid[i][j]->m_neighbors.push_back(floor.m_floorGrid[i + 1][j]);
-                if (VerifyNode(floorNumber, i, j - 1))
-                    floor.m_floorGrid[i][j]->m_neighbors.push_back(floor.m_floorGrid[i][j - 1]);
-                if (VerifyNode(floorNumber, i, j + 1))
-                    floor.m_floorGrid[i][j]->m_neighbors.push_back(floor.m_floorGrid[i][j + 1]);
 
+                size_t floorNumber = m_grid.size() - 1;
+
+                if (!VerifyNode(floorNumber, i - 1, j))
+                    continue;
+
+
+                Node* currentCoords = floor.m_floorGrid[i][j];
+
+                if (!currentCoords->m_isWalkable)
+                    continue;
+
+                static const XMINT2 neighborCoords[8] =
+                {
+                    { -1, -1 }, { 0, -1 }, { 1, -1 },
+                    { -1,  0 },            { 1,  0 },
+                    { -1,  1 }, { 0,  1 }, { 1,  1 }
+                };
+
+                for (int k = 0; k < 8; ++k)
+                {
+                    int dl = neighborCoords[k].x;
+                    int dc = neighborCoords[k].y;
+
+                    int newL = i + dl;
+                    int newC = j + dc;
+
+
+                    if (VerifyNode(floorNumber, newL, newC) == false)
+                        continue;
+
+                    Node* pCurrentNeighbor = floor.m_floorGrid[newL][newC];
+
+                    if (!pCurrentNeighbor->m_isWalkable)
+                        continue;
+
+                    float cost = 1.f;
+
+                    if (dl != 0 && dc != 0)
+                    {
+                        int sideX = newL;
+                        int sideY = j;
+
+                        int upX = i;
+                        int upY = newC;
+
+                        if (!floor.m_floorGrid[sideX][sideY]->m_isWalkable)
+                            continue;
+                        if (!floor.m_floorGrid[upX][upY]->m_isWalkable)
+                            continue;
+                        cost = 2; // V2 // 1.41421356f
+                    }
+
+                    if (cost > 1)
+                        currentCoords->m_diagonalNeighbors.push_back(pCurrentNeighbor);
+                    else
+                        currentCoords->m_neighbors.push_back(pCurrentNeighbor);
+
+                    size_t floorNumber = m_grid.size() - 1;
+
+                }
             }
         }
     }
@@ -243,10 +296,9 @@ namespace nam
 
     void PathFinding::CalCulateDistanceManatthan(Node* start)
     {
-
-        start->m_distToTarget = std::abs(start->m_pos.x - m_End->m_pos.x)
-            + std::abs(start->m_pos.z - m_End->m_pos.z)
-            + std::abs(start->m_pos.y - m_End->m_pos.y);
+        start->m_distToTarget = std::abs(start->m_nodePos.x - m_End->m_nodePos.x)
+            + std::abs(start->m_nodePos.z - m_End->m_nodePos.z)
+            + std::abs(start->m_nodePos.y - m_End->m_nodePos.y);
     }
 
 
@@ -278,11 +330,31 @@ namespace nam
             else
             {
                 n->mp_cameFrom = currentNode;
-                n->m_distToStart = currentNode->m_distToStart + 1;
+                n->m_distToStart = currentNode->m_distToStart + 1.f;
                 CalCulateDistanceManatthan(n);
                 n->CalculateTotalCost();
                 m_priorityQueue.push(n);
                 
+            }
+        }
+    }
+
+    void PathFinding::CheckDiagonalNeighbors(Node* currentNode)
+    {
+        for (Node* n : currentNode->m_diagonalNeighbors)
+        {
+            if (!n->m_isWalkable)
+                continue;
+            else if (n->m_isVisited)
+                continue;
+            else
+            {
+                n->mp_cameFrom = currentNode;
+                n->m_distToStart = currentNode->m_distToStart + 1.41421356f;
+                CalCulateDistanceManatthan(n);
+                n->CalculateTotalCost();
+                m_priorityQueue.push(n);
+
             }
         }
     }
@@ -309,6 +381,7 @@ namespace nam
         CalculateTotalCost(start);
 
         CheckNeighbors(start);
+        CheckDiagonalNeighbors(start);
         m_priorityQueue.push(start);
     }
 
@@ -336,6 +409,7 @@ namespace nam
             }
 
             CheckNeighbors(cur);
+            CheckDiagonalNeighbors(cur);
         }
         return false;
     }

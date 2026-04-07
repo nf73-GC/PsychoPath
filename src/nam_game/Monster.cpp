@@ -214,7 +214,8 @@ void Monster::MonsterPatrol()
 	mp_pathComp->m_isInPatrol = true;
 	mp_pathComp->m_isFollowingPlayer = false;
 
-
+	if (mp_pathComp->m_path.empty() && mp_pathComp->IsArrived(*mp_transform))
+		mp_pathComp->StartNewCheckpoint();
 }
 
 void Monster::MonsterFollow()

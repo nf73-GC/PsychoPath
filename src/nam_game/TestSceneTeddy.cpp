@@ -48,10 +48,6 @@ void TestSceneTeddy::Init()
 	CreateGridChunks();
 	mp_monster = CreateGameObject<Monster>();
 	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
-	PathFindingComponent pc;
-
-	pc.InitPathfinding(m_Grid, 1);
-	mp_monster->AddComponent(pc);
 }
 
 void TestSceneTeddy::Start()

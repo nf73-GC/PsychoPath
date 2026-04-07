@@ -6,6 +6,17 @@
 namespace nam
 {
 
+    struct PursuitPoint {
+        XMFLOAT3 position;
+        char value;
+    };
+
+    struct Compare {
+        bool operator()(PursuitPoint a, PursuitPoint b) {
+            return a.value > b.value; 
+        }
+    };
+
     struct Node
     {
         XMFLOAT3 m_pos;

@@ -17,6 +17,8 @@ namespace nam
 
 	void PathFindingComponent::StartNewCheckpoint()
 	{
+		if (m_pathFindingCD > 0)
+			return;
 
 		mp_posToGo = mp_grid->GetCheckpoint();
 			m_pathfinder.InitEndNode(mp_posToGo);
@@ -28,10 +30,15 @@ namespace nam
 		{
 			m_path = m_pathfinder.GetPathNodes();
 			GoToNextPath();
+
+			m_pathFindingCD = 5.f;
 		}
 	}
 	void PathFindingComponent::SetPosToGo(Node* nodeToGo)
 	{
+		if (m_pathFindingCD > 0)
+			return;
+
 		m_pathfinder.InitEndNode(nodeToGo);
 
 		m_isPathFind = m_pathfinder.FindPath(mp_position);
@@ -41,6 +48,8 @@ namespace nam
 		{
 			m_path = m_pathfinder.GetPathNodes();
 			GoToNextPath();
+
+			m_pathFindingCD = 5.f;
 		}
 	}
 	XMFLOAT3& PathFindingComponent::SetStartPosition(size_t floor, size_t col, size_t row)
@@ -83,6 +92,8 @@ namespace nam
 
 	bool PathFindingComponent::IsArrived(TransformComponent& transform)
 	{
+		if (mp_posToGo = nullptr)
+			return false;
 		XMFLOAT3 pos = transform.GetWorldPosition();
 		pos.y = 0;
 		return Maths::XMFLOAT3IsEqual(pos,mp_posToGo->m_pos,0.10f);

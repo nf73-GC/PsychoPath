@@ -35,6 +35,8 @@ private:
 	bool m_isPlayerCaught = false;
 	Timer m_animTimer;
 
+	Vector<Node*> m_pursuitPoints;
+	Node* mp_pursuitTarget;
 public:
 	void OnInit() override;
 	void OnStart() override;
@@ -55,6 +57,7 @@ public:
 
 	void MonsterPursuit();
 
+	bool PursitIsArrived();
 private: 
 	bool IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange);
 

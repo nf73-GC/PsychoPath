@@ -14,13 +14,13 @@ void UISprintBar::OnInit()
 
 	mp_sprintBar = GetScene()->CreateGameObject<UIObject>();
 	{
-		mp_sprintBar->CreateSprite(m_barPos, m_barSize, {1, 1, 1, 1}, - 1);
+		mp_sprintBar->CreateSprite(m_barPos, m_barSize, {1, 1, 1, 0.75f}, - 1);
 		mp_sprintBar->mp_sprite->SetDrawLayer(5);
 	}
 
 	mp_sprintBarSprite = GetScene()->CreateGameObject<UIObject>();
 	{
-		mp_sprintBarSprite->CreateSprite(m_barPos, { m_barSize.x * 1.1f , m_barSize.y * 2.9f }, { 1, 1, 1 ,1 }, (int)TagTexture::_SprintBar);
+		mp_sprintBarSprite->CreateSprite(m_barPos, { m_barSize.x * 1.1f , m_barSize.y * 2.9f }, { 1, 1, 1 ,0.5f }, (int)TagTexture::_SprintBar);
 		mp_sprintBarSprite->mp_sprite->SetDrawLayer(5);
 	}
 }

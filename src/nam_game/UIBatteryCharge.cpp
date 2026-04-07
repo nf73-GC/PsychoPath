@@ -12,13 +12,13 @@ void UIBatteryCharge::OnInit()
 
 	mp_batterySprite = GetScene()->CreateGameObject<UIObject>();
 	{
-		mp_batterySprite->CreateSprite({ 0, 0 }, { m_batterySize.x * 1.4f, m_batterySize.y * 1.8f }, { 1, 1, 1, 1 }, (int)TagTexture::_BatteryCharge);
+		mp_batterySprite->CreateSprite({ 0, 0 }, { m_batterySize.x * 1.4f, m_batterySize.y * 1.8f }, { 1, 1, 1, 0.5f }, (int)TagTexture::_BatteryCharge);
 		mp_batterySprite->mp_sprite->SetDrawLayer(2);
 	}
 
 	mp_batteryCharge = GetScene()->CreateGameObject<UIObject>();
 	{
-		mp_batteryCharge->CreateSprite({ 0, 0 }, m_batterySize, {1, 1, 1, 1}, - 1);
+		mp_batteryCharge->CreateSprite({ 0, 0 }, m_batterySize, {1, 1, 1, 0.75f}, - 1);
 		mp_batteryCharge->mp_sprite->SetDrawLayer(1);
 	}
 	
@@ -28,7 +28,7 @@ void UIBatteryCharge::OnInit()
 	{
 		XMFLOAT2 winSize = WINDOW->GetSize(true);
 
-		mp_batteryCountText->CreateText({ winSize.x - 125.f, winSize.y - 150.f }, " ", 0.75f, {1, 1, 1, 1});
+		mp_batteryCountText->CreateText({ winSize.x - 125.f, winSize.y - 150.f }, " ", 0.75f, {1, 1, 1, 0.75f});
 		mp_batteryCountText->mp_text->SetDrawLayer(0);
 	}	
 }

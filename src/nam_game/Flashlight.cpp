@@ -37,7 +37,7 @@ void Flashlight::OnInit()
 	{
 		XMFLOAT2 winSize = WINDOW->GetSize(true);
 
-		mp_batteryLevelText->CreateText({ winSize.x - 125.f, winSize.y - 125.f }, " ", 0.75f, { 1, 1, 1, 1 });
+		mp_batteryLevelText->CreateText({ winSize.x - 125.f, winSize.y - 125.f }, " ", 0.75f, { 1, 1, 1, 0.75f });
 		mp_batteryLevelText->mp_text->SetDrawLayer(0);
 	}
 }

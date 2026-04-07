@@ -16,7 +16,6 @@ public:
 private:
 	bool m_forceReplacement = true;
 
-
 	XMFLOAT2 m_textScale = { 1, 1 };
 
 	bool m_hovered = true;

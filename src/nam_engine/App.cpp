@@ -228,7 +228,7 @@ namespace nam
 	void App::Start()
 	{
 		RENDER_MANAGER->BuildOthers();
-		LoadTextures();
+ 		LoadTextures();
 		RENDER_MANAGER->EndInit();
 
 		CameraDefaultSettings();

@@ -16,12 +16,9 @@ namespace nam
 	}
 
 	void PathFindingComponent::StartNewCheckpoint()
-	{	
-
-			m_pathfinder.InitEndNode(mp_grid->GetCheckpoint());
-
-			m_isPathFind = m_pathfinder.FindPath(mp_position);
-
+	{
+		m_pathfinder.InitEndNode(mp_grid->GetCheckpoint());
+		m_isPathFind = m_pathfinder.FindPath(mp_position);
 
 		if (m_isPathFind)
 		{
@@ -38,9 +35,6 @@ namespace nam
 
 		m_isPathFind = m_pathfinder.FindPath(mp_position);
 
-		if (m_pathFindingCD > 0)
-			return;
-
 		if (m_isPathFind)
 		{
 			m_path = m_pathfinder.GetPathNodes();
@@ -53,10 +47,16 @@ namespace nam
 	{
 		if (mp_position != nullptr)
 		{
-			mp_grid->GetNodesFromID(m_id)->m_id = 0;
-			mp_grid->GetNodesFromID(m_id)->m_isWalkable = true;
+			Node* node = mp_grid->GetNodesFromID(m_id);
+
+			if (node != nullptr)
+			{
+				node->m_id = 0;
+				node->m_isWalkable = true;
+			}
 		}
-		Node * n = mp_grid->GetNode(floor, col, row);
+
+		Node* n = mp_grid->GetNode(floor, col, row);
 		n->m_id = m_id;
 		mp_position = n;
 		StartNewCheckpoint();
@@ -96,7 +96,7 @@ namespace nam
 
 		XMFLOAT3 pos = transform.GetWorldPosition();
 		pos.y = 0;
-		return Maths::XMFLOAT3IsEqual(pos,mp_posToGo->m_pos,0.10f);
+		return Maths::XMFLOAT3IsEqual(pos, mp_posToGo->m_pos, 0.10f);
 	}
 
 	void PathFindingComponent::LookToCheckPoint(TransformComponent& transform)
@@ -108,6 +108,6 @@ namespace nam
 		transform.LookToWorld(dir);
 	}
 
-	
+
 
 }

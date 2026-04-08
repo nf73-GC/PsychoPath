@@ -11,8 +11,8 @@ namespace nam
 		int m_id = -1;
 
 		Vector<Node*> m_path;
-		Node* mp_position;
-		Node* mp_posToGo;
+		Node* mp_position = nullptr;
+		Node* mp_posToGo = nullptr;
 
 
 		PathFinding m_pathfinder;

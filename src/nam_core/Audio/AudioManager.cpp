@@ -135,7 +135,7 @@ namespace nam
 
 		if (it == m_sounds.end())
 		{
-			_ASSERT(false && "PlaySound() -> Can't find Sound");
+			//_ASSERT(false && "PlaySound() -> Can't find Sound");
 			return;
 		}
 

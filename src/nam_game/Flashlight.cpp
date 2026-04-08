@@ -12,15 +12,15 @@ void Flashlight::OnInit()
 	m_stateManager.Init({ StatesFlashlight::_ON, StatesFlashlight::_OFF, StatesFlashlight::_RELOAD, StatesFlashlight::_BATTERY_DOWN, StatesFlashlight::_STROKING});
 	m_stateManager.SetExclusiveActiveState(StatesFlashlight::_OFF);
 
+	m_maxIntensity = MAX_INTENSITY;
+
 	LightComponent lc;
 	Light* pl = lc.CreateLightInstance();
-	pl->SetToSpotLight(m_maxIntensity, { 0.f, 1.f, 0.f }, 14.f, { 0, 0, 0 }
-	, cosf(6.f * DEGREE_TO_RADIAN), cosf(15.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
+	pl->SetToSpotLight(m_maxIntensity, { 0.f, 1.f, 0.f }, 20.f, { 0, 0, 0 }
+	, cosf(6.f * DEGREE_TO_RADIAN), cosf(20.f * DEGREE_TO_RADIAN), { 1.f, 1.f, 0.85f });
 	AddComponent(lc);
 
 	mp_batteryCharge = GetScene()->CreateGameObject<UIBatteryCharge>();
-
-	m_maxIntensity = MAX_INTENSITY;
 
 	m_batteryLevel.Init(MAX_BATTERY, true, true);
 	m_strokingTimer.Init(BATTERY_PAUSE_BETWEEN_STROKING, false, true);

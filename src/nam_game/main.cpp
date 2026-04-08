@@ -39,7 +39,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	App* app = App::Get(hInstance, 1280, 720);
 	LoadFontSheets(app);
 
-	SaveManager::FillDatasFromFile();
+	SaveManager::GetDatasFromFile();
 	SaveManager::GetPlaytimeFromFile();
 
 	ColliderSystem* cs = ECS.AddSystem<ColliderSystem>();

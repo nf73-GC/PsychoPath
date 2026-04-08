@@ -33,4 +33,9 @@ public:
 	bool HasItem(std::string itemName) const;
 
 	void SetActiveCheck(bool state, std::string desc = " ");
+
+	const UnMap<std::string, std::pair<Collectible*, u8>>& GetItems() const;
+
+	void FillInventoryFromFile();
+	void ResetInventory();
 };

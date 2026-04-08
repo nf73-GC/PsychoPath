@@ -1,5 +1,4 @@
 #pragma once
-
 namespace ItemListName
 {
 	constexpr const char* Blue_Key = "Cle bleue";

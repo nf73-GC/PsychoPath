@@ -5,6 +5,8 @@
 
 #include "InteractComponent.h"
 
+#include "Collectible.h"
+
 void Inventory::SwitchInventory()
 {
 	m_isOpened =  !m_isOpened;
@@ -41,4 +43,21 @@ const bool Inventory::IsOpened() const
 	return m_isOpened;
 }
 
+const UnMap<std::string, std::pair<Collectible*, u8>>& Inventory::GetItems() const
+{
+	InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
+
+	return is->GetItems();
+}
+
+void Inventory::FillInventoryFromFile()
+{
+	InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
+}
+
+void Inventory::ResetInventory()
+{
+	InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
+
+}
 

@@ -213,3 +213,21 @@ void InventoryScene::SetActiveCheck(bool state, std::string desc)
 	mp_description->SetActive(state);
 	mp_description->mp_text->SetText(desc);
 }
+
+const UnMap<std::string, std::pair<Collectible*, u8>>& InventoryScene::GetItems() const
+{
+	return m_items;
+}
+
+void InventoryScene::FillInventoryFromFile()
+{
+
+}
+
+void InventoryScene::ResetInventory()
+{
+	for (auto& item : m_items)
+	{
+
+	}
+}

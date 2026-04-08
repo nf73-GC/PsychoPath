@@ -106,7 +106,12 @@ void TestSceneNF::Start()
 
 	//XMFLOAT3 pos = SaveManager::GetDatas().playerPos;
 
-	mp_player->mp_transform->SetWorldPosition({15.f, 1, 0});
+	//Proto
+	//mp_player->mp_transform->SetWorldPosition({ 3.f, 1, 0 });
+
+	//Final
+	mp_player->mp_transform->SetWorldPosition({ 15.f, 1, 0 });
+
 	mp_monster->mp_transform->SetWorldPosition({ 0, 1, 0 });
 
 	StartGameObjects();
@@ -164,5 +169,9 @@ void TestSceneNF::CreateTestChunks()
 	Chunk* c1 = new Chunk(this);
 	m_chunks[0] = c1;
 
-	BlenderSceneCustom::Load(L"../../res/Blender/FinalScene/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/FinalScene/Textures/", c1);
+	//Proto
+	BlenderSceneCustom::Load(L"../../res/Blender/scene_testFlow.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
+
+	//Final
+	//BlenderSceneCustom::Load(L"../../res/Blender/FinalScene/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/FinalScene/Textures/", c1);
 }

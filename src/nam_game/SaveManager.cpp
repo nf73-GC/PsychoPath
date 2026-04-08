@@ -4,12 +4,12 @@
 #include <fstream>
 
 UIObject* SaveManager::mp_savingText = nullptr;
-SaveDatas SaveManager::m_currentDatas = {};
+SaveDatas SaveManager::m_saveDatas = {};
 Timer SaveManager::m_displayTimer = {};
 
 float SaveManager::m_playTime = 0.f;
 
-void SaveManager::FillDatasFromFile()
+void SaveManager::GetDatasFromFile()
 {
 	std::ifstream file(PATH_SAVE);
 
@@ -18,6 +18,8 @@ void SaveManager::FillDatasFromFile()
 		_ASSERT(false && "File can't be open !\n");
 		return;
 	}
+
+	m_saveDatas.inventory.datas.clear();
 
 	std::string line;
 	while (std::getline(file, line))
@@ -32,7 +34,36 @@ void SaveManager::FillDatasFromFile()
 			XMFLOAT3 pos = {};
 			ss >> pos.x; ss >> pos.y; ss >> pos.z;
 
-			m_currentDatas.playerPos = pos;
+			m_saveDatas.playerPos = pos;
+		}
+
+		if (prefix == "Inventory")
+		{
+			std::string word = "START";
+			ss >> word;
+
+			while (word != "END")
+			{
+				std::string itemName = "";
+
+				while (word != "|")
+				{
+					itemName += word + " ";
+					ss >> word; // read next word of this item
+				}
+
+				itemName = itemName.substr(0, itemName.size() - 1);
+
+				u8 itemAmount = 0;
+
+				ss >> word; // skip the first |
+
+				itemAmount = std::stoi(word);
+				ss >> word; // to second |
+				ss >> word; // to next ItemName
+
+				m_saveDatas.inventory.datas.push_back({ itemName, itemAmount });
+			}
 		}
 	}
 
@@ -41,7 +72,7 @@ void SaveManager::FillDatasFromFile()
 
 const SaveDatas& SaveManager::GetDatas()
 {
-	return m_currentDatas;
+	return m_saveDatas;
 }
 
 void SaveManager::SaveDatasInFile()
@@ -77,8 +108,17 @@ void SaveManager::SaveDatasInFile()
 
 	XMFLOAT3 pos = p_player->mp_transform->GetWorldPosition();
 	fileOut << "Position " << pos.x << " " << pos.y << " " << pos.z << "\n";
-	fileOut.close();
 
+	auto& items = p_player->GetInventory().GetItems();
+
+	fileOut << "Inventory ";
+	for(auto& item : items)
+	{
+		fileOut << item.first << " | " << (int)item.second.second << " | ";
+	} 
+	fileOut << "END\n";
+
+	fileOut.close();
 	Print("Saving !");
 }
 

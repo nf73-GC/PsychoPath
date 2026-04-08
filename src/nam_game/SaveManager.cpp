@@ -75,8 +75,6 @@ void SaveManager::SaveDatasInFile()
 		return;
 	}
 
-	p_player->GetInventory()
-
 	XMFLOAT3 pos = p_player->mp_transform->GetWorldPosition();
 	fileOut << "Position " << pos.x << " " << pos.y << " " << pos.z << "\n";
 	fileOut.close();

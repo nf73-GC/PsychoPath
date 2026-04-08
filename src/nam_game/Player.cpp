@@ -21,7 +21,7 @@ void Player::OnInit()
 
 	MeshRendererComponent meshComp;
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
-	m_size = { 0.5f, 1.f, 0.5f };
+	m_size = { 0.5f, 1.75f, 0.5f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
 	p_mesh->SetVisibilty(false);
 

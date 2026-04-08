@@ -6,9 +6,16 @@ constexpr const char* PATH_PLAYTIME = "../../res/Save/playtime.txt";
 
 class UIObject;
 
+struct InventoryDatas
+{
+	std::vector<std::string, u8> datas;
+};
+
 struct SaveDatas
 {
 	DirectX::XMFLOAT3 playerPos;
+
+	InventoryDatas inventory;
 };
 
 struct SaveManager

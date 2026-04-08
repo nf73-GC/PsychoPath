@@ -5,7 +5,6 @@ class EndCreditsScene : public Scene
 {
 	Timer m_animTimer;
 
-
 public:
 	void Init() override;
 	void Start() override;

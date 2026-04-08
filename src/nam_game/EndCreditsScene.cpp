@@ -8,7 +8,7 @@ void EndCreditsScene::Init()
 	XMFLOAT2 winCenter = WINDOW->GetCenter(true);
 	LoadAssets();
 
-	m_animTimer.Init(10.f);
+	m_animTimer.Init(7.f);
 
 	UIObject* p_title = CreateGameObject<UIObject>();
 	{
@@ -18,8 +18,14 @@ void EndCreditsScene::Init()
 
 	UIObject* p_label = CreateGameObject<UIObject>();
 	{
-		p_label->CreateText({ winCenter.x, winCenter.y * 1.1f }, "Fin de la Demo", 1.f, { 1, 1, 1, 0.75f });
+		p_label->CreateText({ winCenter.x, winCenter.y * 1.15f }, "Fin de la Demo", 2.f, { 1, 1, 1, 0.75f });
 		p_label->mp_text->SetDrawLayer(0);
+	}
+
+	UIObject* p_credits = CreateGameObject<UIObject>();
+	{
+		p_credits->CreateText({ winCenter.x, winCenter.y * 1.6f }, "Developpeurs :\n\n" "   BLuSQuirel\n" "         nf73\n" "         Ted\n\n", 1, {1, 1, 0, 0.75f});
+		p_credits->mp_text->SetDrawLayer(0);
 	}
 }
 

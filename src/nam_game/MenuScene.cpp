@@ -67,7 +67,7 @@ void MenuScene::Init()
 
 	mp_textTitle = CreateGameObject<UIObject>();
 	{
-		mp_textTitle->CreateText({ middle.x, middle.y * 0.4f }, "Psycho Paths", 4.f, { 0.5f, 0, 0, 0.5f }, (int)TagTexture::_FontSpooky, "Spooky");
+		mp_textTitle->CreateText({ middle.x, middle.y * 0.4f }, "Psycho Paths", 4.f, { 0.5f, 0, 0, 0.75f }, (int)TagTexture::_FontSpooky, "Spooky");
 		mp_textTitle->mp_text->SetDrawLayer(0);
 	}
 

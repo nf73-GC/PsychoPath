@@ -79,8 +79,6 @@ void FootstepNoise::HandleNoise(Player* p_player)
 			m_previousState = Player::States::_RUN;
 		}
 	}
-
-	Print(m_frequencyTimer.GetProgress());
 }
 
 void FootstepNoise::MakeNoise(NoiseComponent& nc, std::string name, float range)

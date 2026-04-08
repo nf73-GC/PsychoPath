@@ -67,13 +67,15 @@ void SaveManager::SaveDatasInFile()
 	if (!fileOut.is_open())
 		return;
 
-	GameObject* p_player = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
+	Player* p_player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
 
 	if (p_player == nullptr)
 	{
 		_ASSERT("Player nullptr in Save");
 		return;
 	}
+
+	p_player->GetInventory()
 
 	XMFLOAT3 pos = p_player->mp_transform->GetWorldPosition();
 	fileOut << "Position " << pos.x << " " << pos.y << " " << pos.z << "\n";
@@ -137,4 +139,5 @@ float SaveManager::SavePlaytimeInFile()
 	float totalSessionTime = m_playTime + currentSessionTime;
 
 	fileOut << "Playtime " << totalSessionTime << "\n";
+	CHRONO.Reset();
 }

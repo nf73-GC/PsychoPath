@@ -65,12 +65,25 @@ void TestSceneNF::Init()
 
 		MeshRendererComponent meshComp;
 		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildCylinder(0.25f, 20 , 0.5f, { 1, 0, 0, 1 });
+		p_mesh->BuildCylinder(0.1f, 20 , 0.25f, {0, 1, 0, 1 });
 		p_mesh->SetTexture((int)TagTexture::_Wood);
 		b->AddComponent(meshComp);
 
 		b->mp_transform->SetWorldPosition({6, 1, 0 });
 	}
+
+	{
+		Battery* b = CreateGameObject<Battery>();
+
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildCylinder(0.1f, 20, 0.25f, { 0, 1, 0, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Wood);
+		b->AddComponent(meshComp);
+
+		b->mp_transform->SetWorldPosition({ 5, 1, 0 });
+	}
+
 	{
 		Collectible* o = CreateGameObject<Collectible>();
 
@@ -98,6 +111,7 @@ void TestSceneNF::Init()
 		{
 			if(mp_player->GetInventory().HasItem(ItemListName::Blue_Key))
 			{
+				AudioManager::PlaySound("DoorOpenLocked");
 				ic.m_indicator = "o";
 				ic.m_indicatorColor = ic.m_defaultColor;
 				mp_player->GetInventory().UseItem(ItemListName::Blue_Key);
@@ -139,13 +153,6 @@ void TestSceneNF::Update()
 	{
 		SaveManager::SaveDatasInFile();
 	}
-
-	if (Input::IsKeyDown('T'))
-	{
-		int rdm = Rng::Int(0, (int)m_chunks[0]->GetRoomsCount() - 1);
-
-		m_chunks[0]->ToggleRoom(rdm);
-	}
 }
 
 void TestSceneNF::End()
@@ -161,24 +168,10 @@ void TestSceneNF::LoadAssets()
 
 	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
 	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
-
-	AudioManager::LoadMusic("Seeking", "../../res/Musics/seeking.wav", 0.4f);
-	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.3f);
-
-	AudioManager::LoadSound("Flashlight", "../../res/Sfx/flashlight.wav", 1.5f);
-	AudioManager::LoadSound("FlashReload", "../../res/Sfx/flash_reload.wav", 0.5f);
-
-	AudioManager::LoadSound("Run", "../../res/Sfx/run.wav", 1.f);
-	AudioManager::LoadSound("Walk", "../../res/Sfx/walk.wav", 0.75f);
-
-	AudioManager::LoadSound("Jumpscare2", "../../res/Sfx/jumpscare2.wav", 1.f);
-	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
 }
 
 void TestSceneNF::CreateTestChunks()
 {
-	float roomSize = 10.f;
-
 	Chunk* c1 = new Chunk(this);
 	m_chunks[0] = c1;
 

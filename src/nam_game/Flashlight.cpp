@@ -26,20 +26,10 @@ void Flashlight::OnInit()
 	m_strokingTimer.Init(BATTERY_PAUSE_BETWEEN_STROKING, false, true);
 	m_desactivateTimer.Init(0.1f, false, true);
 	m_activateTimer.Init(0.1f, false, true);
-	m_replaceTimer.Init(3.f, false, true);
+	m_replaceTimer.Init(2.f, false, true);
 
 	m_isActive = false;
 	m_playerSwitch = false;
-
-	//////////////////////////
-
-	mp_batteryLevelText = GetScene()->CreateGameObject<UIObject>();
-	{
-		XMFLOAT2 winSize = WINDOW->GetSize(true);
-
-		mp_batteryLevelText->CreateText({ winSize.x - 125.f, winSize.y - 125.f }, " ", 0.75f, { 1, 1, 1, 0.75f });
-		mp_batteryLevelText->mp_text->SetDrawLayer(0);
-	}
 }
 
 void Flashlight::OnStart()
@@ -77,12 +67,6 @@ void Flashlight::OnUpdate()
 		m_stateManager.ActivateState(StatesFlashlight::_STROKING);
 	}
 
-	//Debug Text
-	{
-		std::string tlevel = Utils::GetFloatDisplay(m_batteryLevel.GetProgress(), 2);
-		std::string txt = "Batterie : " + tlevel;
-		mp_batteryLevelText->mp_text->SetText(txt);
-	}
 }
 
 void Flashlight::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
@@ -228,7 +212,6 @@ void Flashlight::StrokingLight(float dt)
 void Flashlight::SetActiveUI(bool state)
 {
 	mp_batteryCharge->SetActiveUI(state);
-	mp_batteryLevelText->SetActive(state);
 }
 
 void Flashlight::SetFlashLightOff()

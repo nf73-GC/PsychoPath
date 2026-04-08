@@ -19,7 +19,6 @@ public:
 private:
 	StatesManager m_stateManager;
 
-	UIObject* mp_batteryLevelText = nullptr;
 	UIBatteryCharge* mp_batteryCharge = nullptr;
 
 	Timer m_batteryLevel;

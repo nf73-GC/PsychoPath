@@ -67,7 +67,9 @@ namespace nam
 						auto a = SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetGameObject(e);
 
 						if (c.OnTrigger != nullptr)
+						{
 							c.OnTrigger();
+						}
 					}
 				}
 			}

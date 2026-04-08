@@ -10,7 +10,7 @@ constexpr float PLAYER_PAUSE_BETWEEN_SLIDE = 2.5f;
 
 //FLASHLIGHT
 constexpr float MAX_INTENSITY = 1.f;
-constexpr float MAX_BATTERY = 500.f;
+constexpr float MAX_BATTERY = 300.f;
 constexpr float BATTERY_PAUSE_BETWEEN_STROKING = 5.f;
 
 //UI 											

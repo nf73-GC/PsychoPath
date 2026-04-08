@@ -91,7 +91,10 @@ void Door::CanOpen(bool canOpen)
 void Door::ToggleDoor()
 {
 	if (m_canOpen == false)
+	{
+		AudioManager::PlaySound("DoorLocked");
 		return;
+	}
 
 	GameObject* p_player = GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Player);
 
@@ -113,6 +116,7 @@ void Door::ToggleDoor()
 		return;
 
 	m_isOnAnimation = true;
+	AudioManager::PlaySound("DoorOpen");
 
 	if (m_isClosed == false)
 		return;

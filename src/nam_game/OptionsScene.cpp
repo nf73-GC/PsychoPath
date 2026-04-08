@@ -102,7 +102,7 @@ void OptionsScene::ActivateMiniScene(int type)
 
 void OptionsScene::LoadAssets()
 {
-
+	AudioManager::LoadSound("SaveButton", "../../res/Sfx/savebutton.wav", 1.f);
 }
 
 void OptionsScene::InitKeyboardMiniScene(MiniScene& s)
@@ -461,10 +461,11 @@ void OptionsScene::CreateBottomGlobalObjects(XMFLOAT2 txtScale, XMFLOAT4 color)
 	{
 		save->SetProperties({ winSize.x - 250.f, winSize.y - 37.5f }, backButtonSize, color, -1, -1,
 			[save]()
-			{	GameKeybinds::SaveBindsInFile();
+			{	
+				GameKeybinds::SaveBindsInFile();
 				GeneralConfigs::SaveGeneralInFile();
 				save->mp_sprite->SetColor({ 0.5f, 0.5f, 0.5f, 0.5f });
-				AudioManager::PlaySound("ButtonRelease");
+				AudioManager::PlaySound("SaveButton");
 			});
 
 		save->AddText("Sauver", txtScale, { 1, 1, 1, alphaTxt });

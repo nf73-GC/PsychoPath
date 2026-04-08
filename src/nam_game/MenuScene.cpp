@@ -27,7 +27,9 @@ void MenuScene::Init()
 	Button* play = CreateGameObject<Button>();
 	{
 		play->SetProperties({ middle.x, middle.y * 0.9f }, buttonSize, color, -1, -1,
-			[]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+			[]() {
+					SaveManager::GetNewDatas();
+					SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
 					SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true); });
 
 		play->AddText("Commencer", txtScale, { 1, 1, 1, alphaTxt });
@@ -36,8 +38,11 @@ void MenuScene::Init()
 	Button* load = CreateGameObject<Button>();
 	{
 		load->SetProperties({ middle.x, middle.y * 1.2f }, buttonSize, color, -1, -1,
-			[]() { SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
-		SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true); });
+			[]()
+			{ 
+				SaveManager::GetDatasFromFile();
+				SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+				SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, true); });
 
 		load->AddText("Continuer", txtScale, { 1, 1, 1, alphaTxt });
 	}

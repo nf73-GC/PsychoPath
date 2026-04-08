@@ -28,7 +28,6 @@ void Inventory::SwitchInventory()
 bool Inventory::HasItem(std::string name)
 {
 	InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
-
 	return is->HasItem(name);
 }
 
@@ -53,11 +52,12 @@ const UnMap<std::string, std::pair<Collectible*, u8>>& Inventory::GetItems() con
 void Inventory::FillInventoryFromFile()
 {
 	InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
+	is->FillInventoryFromFile();
 }
 
 void Inventory::ResetInventory()
 {
 	InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
-
+	is->ResetInventory();
 }
 

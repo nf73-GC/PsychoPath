@@ -103,7 +103,7 @@ void GameOverScene::LoadAssets()
 	APP->LoadTexture(L"protoBG.dds", (int)TagTexture::_MenuBackground, true);
 
 	AudioManager::LoadMusic("Calm2", "../../res/Musics/calm2.mp3", 0.75f);
-	AudioManager::LoadSound("Revive", "../../res/Sfx/revive.wav", 1.5f);
+	AudioManager::LoadSound("Revive", "../../res/Sfx/revive.wav", 1.f);
 }
 
 void GameOverScene::HandleTextDisplay()

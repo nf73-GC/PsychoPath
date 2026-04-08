@@ -1,2 +1,2 @@
-Position 1.91885 0.75 -1.18105
-Inventory Cle rouge | 1 | END
+Position 15.267 1.125 0.368809
+Inventory END

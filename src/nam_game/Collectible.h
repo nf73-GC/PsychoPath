@@ -9,15 +9,6 @@ public:
 
 public:
 	void SetProperties(std::string name, std::string description, bool canUse);
-
-	void OnInit() override;
-	void OnStart() override;
-	void OnUpdate() override;
-	void OnEnd() override;
-	
-	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
-	void OnDestroy() override;
-
 	virtual void OnUse() { };
 	virtual void OnCheck() { };
 };

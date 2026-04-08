@@ -7,9 +7,13 @@
 
 #include "Button.h"
 
+#include "SaveManager.h"
+
+#include "Battery.h"
+
 void InventoryScene::Init()
 {
-	LoadTextures();
+	LoadAssets();
 
 	XMFLOAT2 winCenter = WINDOW->GetCenter(true);
 	XMFLOAT2 winSize = WINDOW->GetSize(true);
@@ -19,7 +23,7 @@ void InventoryScene::Init()
 	menu->mp_sprite->SetDrawLayer(3);
 
 	UIObject* inventoryText = CreateGameObject<UIObject>();
-	inventoryText->CreateText({ winSize.x * 0.5f, winSize.y * 0.075f }, "Inventory", 1, { 1, 1, 1, 1 });
+	inventoryText->CreateText({ winSize.x * 0.5f, winSize.y * 0.075f }, "Inventaire", 1, { 1, 1, 1, 1 });
 	inventoryText->mp_text->SetDrawLayer(2);
 
 	mp_sprite = CreateGameObject<UIObject>();
@@ -30,14 +34,16 @@ void InventoryScene::Init()
 
 	mp_description = CreateGameObject<UIObject>();
 	{
-		mp_description->CreateText(winCenter, "NONE", 1, { 1, 1, 1, 1 });
+		mp_description->CreateText(winCenter, "Aucune", 1, { 1, 1, 1, 1 });
 		mp_description->mp_text->SetDrawLayer(-1);
 	}
 }
 
 void InventoryScene::Start()
 {
+	m_refreshDisplay = true;
 	m_isChecking = false;
+	AudioManager::PlaySound("OpenInv");
 	AudioManager::PauseCurrentMusic();
 
 	StartGameObjects();
@@ -61,6 +67,11 @@ void InventoryScene::Update()
 
 		return;
 	}
+
+	if (m_refreshDisplay == false)
+		return;
+
+	m_refreshDisplay = false;
 
 	XMFLOAT2 winStartCenter = WINDOW->GetCenter(true);
 	float offsetY = 0.f;
@@ -95,16 +106,14 @@ void InventoryScene::Update()
 
 void InventoryScene::End()
 {
+	AudioManager::PlaySound("CloseInv");
 	AudioManager::ResumeCurrentMusic();
-}
-
-void InventoryScene::LoadTextures()
-{
-	APP->LoadTexture(L"../../res/Textures/UI/inventoryUI.dds", (int)TagTexture::_Inventory, false);
 }
 
 void InventoryScene::AddItem(Collectible* c)
 {
+	m_refreshDisplay = true;
+
 	std::string name = c->m_name;
 	auto it = m_items.find(name);
 
@@ -150,6 +159,8 @@ void InventoryScene::AddItem(Collectible* c)
 
 void InventoryScene::UseItem(std::string itemName)
 {
+	m_refreshDisplay = true;
+
 	auto it = m_items.find(itemName);
 
 	if (it == m_items.end())
@@ -176,6 +187,8 @@ void InventoryScene::UseItem(std::string itemName)
 
 		m_buttonsList.erase(itemName);
 	}
+
+	AudioManager::PlaySound("OnUse");
 
 	return;
 }
@@ -206,12 +219,15 @@ bool InventoryScene::HasItem(std::string itemName) const
 
 void InventoryScene::SetActiveCheck(bool state, std::string desc)
 {
+	XMFLOAT2 winCenter = WINDOW->GetCenter(true);
+
 	m_isTriggerCheck = true;
 	m_isChecking = state;
 
 	mp_sprite->SetActive(state);
 	mp_description->SetActive(state);
 	mp_description->mp_text->SetText(desc);
+	mp_description->SetUiPosition(winCenter);
 }
 
 const UnMap<std::string, std::pair<Collectible*, u8>>& InventoryScene::GetItems() const
@@ -221,13 +237,80 @@ const UnMap<std::string, std::pair<Collectible*, u8>>& InventoryScene::GetItems(
 
 void InventoryScene::FillInventoryFromFile()
 {
+	ResetInventory();
 
+	InventoryDatas& inventory = SaveManager::GetDatas().inventory;
+
+	for (auto& item : inventory.datas)
+	{
+		std::string name = item.first;
+		u8 amount = item.second;
+
+		Collectible* p_instance = nullptr;
+
+		if (name == ItemListName::Battery)
+		{
+			Battery* p_battery = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<Battery>();
+			p_instance = p_battery;
+		}
+		else if (name == ItemListName::Blue_Key)
+		{
+			Collectible* o = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<Collectible>();
+			o->SetProperties(ItemListName::Blue_Key, ItemListDesc::Blue_Key, false);
+			p_instance = o;
+		}
+		else if (name == ItemListName::Red_Key)
+		{
+			Collectible* o = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<Collectible>();
+			o->SetProperties(ItemListName::Red_Key, ItemListDesc::Red_Key, false);
+			p_instance = o;
+		}
+
+		if (p_instance == nullptr)
+			continue;
+
+		p_instance->SetActive(false);
+		for (size_t i = 0; i < amount; i++)
+		{
+			AddItem(p_instance);
+		}
+
+		int a = 0;
+	}
 }
 
 void InventoryScene::ResetInventory()
 {
+	m_refreshDisplay = true;
+
 	for (auto& item : m_items)
 	{
+		std::string name = item.first;
 
+		m_displayList[name]->Destroy();
+		m_displayList.erase(name);
+
+		m_buttonsList[name].first->Destroy();
+		if (Button* use = m_buttonsList[name].second)
+			use->Destroy();
+
+		m_buttonsList.erase(name);
 	}
+
+	for (auto& item : m_items)
+	{
+		item.second.first->Destroy();
+	}
+
+	m_items.clear();
+}
+
+void InventoryScene::LoadAssets()
+{
+	APP->LoadTexture(L"../../res/Textures/UI/inventoryUI.dds", (int)TagTexture::_Inventory, false);
+
+	AudioManager::LoadSound("PickUp", "../../res/Sfx/pickup.wav", 1.5f);
+	AudioManager::LoadSound("OpenInv", "../../res/Sfx/openInv.wav", 0.75f);
+	AudioManager::LoadSound("CloseInv", "../../res/Sfx/closeInv.wav", 0.75f);
+	AudioManager::LoadSound("OnUse", "../../res/Sfx/onUse.wav", 1.f);
 }

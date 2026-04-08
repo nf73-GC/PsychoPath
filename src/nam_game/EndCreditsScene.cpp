@@ -8,7 +8,7 @@ void EndCreditsScene::Init()
 	XMFLOAT2 winCenter = WINDOW->GetCenter(true);
 	LoadAssets();
 
-	m_animTimer.Init(7.f);
+	m_animTimer.Init(10.f);
 
 	UIObject* p_title = CreateGameObject<UIObject>();
 	{
@@ -68,5 +68,5 @@ void EndCreditsScene::HandleAnimation(float dt)
 
 void EndCreditsScene::LoadAssets()
 {
-	AudioManager::LoadMusic("EndMusic", "../../res/Musics/endmusic.mp3", 0.4f);
+	AudioManager::LoadMusic("EndMusic", "../../res/Musics/endmusic.mp3", 0.75f);
 }

@@ -64,10 +64,13 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
+	m_batteryCount = 0;
 	GetComponent<PhysicComponent>().ResetVelocity(true, true, true);
 	m_isPaused = false;
 	CHRONO.SetFreezeState(m_isPaused);
 	SetActiveUI(!m_isPaused);
+
+	m_inventory.FillInventoryFromFile();
 }
 
 void Player::OnUpdate()

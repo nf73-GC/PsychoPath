@@ -70,7 +70,13 @@ void SaveManager::GetDatasFromFile()
 	Print("Loading Save !");
 }
 
-const SaveDatas& SaveManager::GetDatas()
+void SaveManager::GetNewDatas()
+{
+	m_saveDatas.playerPos = { 3.f, 1.f, 0.f };
+	m_saveDatas.inventory = {};
+}
+
+SaveDatas& SaveManager::GetDatas()
 {
 	return m_saveDatas;
 }
@@ -166,12 +172,12 @@ void SaveManager::GetPlaytimeFromFile()
 	}
 }
 
-float SaveManager::SavePlaytimeInFile()
+void SaveManager::SavePlaytimeInFile()
 {
 	std::ofstream fileOut(PATH_PLAYTIME, std::ios::trunc);
 
 	if (!fileOut.is_open())
-		return 0.f;
+		return;
 
 	float currentSessionTime = (float)CHRONO.GetRealTotalTime();
 	float totalSessionTime = m_playTime + currentSessionTime;

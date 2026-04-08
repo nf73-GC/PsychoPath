@@ -26,13 +26,14 @@ struct SaveManager
 	static float m_playTime;
 public:
 	static void GetDatasFromFile();
+	static void GetNewDatas();
 
-	static const SaveDatas& GetDatas();
+	static SaveDatas& GetDatas();
 
 	static void SaveDatasInFile();
 	static void UpdateDisplay(float dt);
 
 	static void GetPlaytimeFromFile();
-	static float SavePlaytimeInFile();
+	static void SavePlaytimeInFile();
 };
 

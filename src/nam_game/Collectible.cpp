@@ -15,40 +15,11 @@ void Collectible::SetProperties(std::string name, std::string description, bool 
 		{
 			InventoryScene* p_is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory);
 			p_is->AddItem(this);
+			AudioManager::PlaySound("PickUp");
 			SetActive(false);
 		});
 
 	AddComponent(ic);
 	AddBoxCollider((int)TagCollision::_Decor);
-}
-
-void Collectible::OnInit()
-{
-
-}
-
-void Collectible::OnStart()
-{
-
-}
-
-void Collectible::OnUpdate()
-{
-
-}
-
-void Collectible::OnEnd()
-{
-
-}
-
-void Collectible::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)
-{
-
-}
-
-void Collectible::OnDestroy()
-{
-
 }
 

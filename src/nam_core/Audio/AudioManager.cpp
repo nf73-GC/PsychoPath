@@ -30,8 +30,6 @@ namespace nam
 
 	void AudioManager::UpdateSoundsPool()
 	{
-		//Print("Sounds Active : ", m_activeSounds.size());
-
 		for (auto it = m_activeSounds.begin(); it != m_activeSounds.end();)
 		{
 			if (!ma_sound_is_playing(*it))
@@ -85,7 +83,6 @@ namespace nam
 
 		if (it != m_sounds.end())
 		{
-			_ASSERT(false && "LoadSound() -> Sound already Loaded !");
 			return;
 		}
 
@@ -108,7 +105,6 @@ namespace nam
 
 		if (it != m_musics.end())
 		{
-			_ASSERT(false && "LoadMusic() -> Music already Loaded !");
 			return;
 		}
 
@@ -135,7 +131,7 @@ namespace nam
 
 		if (it == m_sounds.end())
 		{
-			//_ASSERT(false && "PlaySound() -> Can't find Sound");
+			_ASSERT(false && "PlaySound() -> Can't find Sound");
 			return;
 		}
 

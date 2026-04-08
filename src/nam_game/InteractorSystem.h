@@ -7,7 +7,7 @@ namespace nam
 {
 	class InteractorSystem : public ISystem
 	{
-		bool m_objectDetected;
+		bool m_objectDetected = false;
 		UIObject* mp_indicator = nullptr;
 
 	public:

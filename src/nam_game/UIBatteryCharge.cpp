@@ -26,7 +26,7 @@ void UIBatteryCharge::OnInit()
 	{
 		XMFLOAT2 winSize = WINDOW->GetSize(true);
 
-		mp_batteryCountText->CreateText({ winSize.x - 125.f, winSize.y - 150.f }, " ", 0.75f, {1, 1, 1, 0.75f});
+		mp_batteryCountText->CreateText({ winSize.x - 125.f, winSize.y - 125.f }, " ", 0.75f, {1, 1, 1, 0.75f});
 		mp_batteryCountText->mp_text->SetDrawLayer(0);
 	}	
 }

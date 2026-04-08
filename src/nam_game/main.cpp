@@ -25,21 +25,40 @@
 
 using namespace nam;
 
-inline void LoadFontSheets(App* p_app)
+inline static void LoadCommonAssets(App* p_app)
+{
+	AudioManager::LoadMusic("Seeking", "../../res/Musics/seeking.wav", 0.4f);
+	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.3f);
+
+	AudioManager::LoadSound("Flashlight", "../../res/Sfx/flashlight.wav", 1.5f);
+	AudioManager::LoadSound("FlashReload", "../../res/Sfx/flash_reload.wav", 0.5f);
+
+	AudioManager::LoadSound("Run", "../../res/Sfx/run.wav", 1.f);
+	AudioManager::LoadSound("Walk", "../../res/Sfx/walk.wav", 0.75f);
+
+	AudioManager::LoadSound("Jumpscare2", "../../res/Sfx/jumpscare2.wav", 1.f);
+	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
+
+	AudioManager::LoadSound("DoorOpen", "../../res/Sfx/door_open.wav", 0.5f);
+	AudioManager::LoadSound("DoorLocked", "../../res/Sfx/door_locked.wav", 0.5f);
+	AudioManager::LoadSound("DoorOpenLocked", "../../res/Sfx/door_open_locked.wav", 0.75f);
+}
+
+inline static void LoadFontSheets(App* p_app)
 {
 	FontManager::LoadFnt("Sen", "../../res/Font Sheets/sen.fnt");
-	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
+	p_app->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
 
 	FontManager::LoadFnt("Spooky", "../../res/Font Sheets/spooky.fnt");
-	APP->LoadTexture(L"../../res/Font Sheets/spooky.dds", (int)TagTexture::_FontSpooky, false);
+	p_app->LoadTexture(L"../../res/Font Sheets/spooky.dds", (int)TagTexture::_FontSpooky, false);
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, int cmdShow)
 {
 	App* app = App::Get(hInstance, 1280, 720);
 	LoadFontSheets(app);
+	LoadCommonAssets(app);
 
-	SaveManager::GetDatasFromFile();
 	SaveManager::GetPlaytimeFromFile();
 
 	ColliderSystem* cs = ECS.AddSystem<ColliderSystem>();

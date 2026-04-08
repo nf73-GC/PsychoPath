@@ -49,7 +49,6 @@ namespace nam
 		}
 
 		m_gameObjectsToDestroy.clear();
-		UpdateTransformComps();
 	}
 
 	void Scene::UpdateTransformComps()

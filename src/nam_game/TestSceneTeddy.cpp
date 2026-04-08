@@ -133,8 +133,8 @@ void TestSceneTeddy::CreateGridChunks()
 		{
 			for (GameObject* go : room.second->GetGameObjects())
 			{
-				/*if (!go->IsTag((int)TagObject::_Floor))
-					continue;*/
+				if (go->HasComponent<BoxColliderComponent>() == false)
+					continue;
 
 				chunkObjects.push_back(go);
 			}
@@ -191,15 +191,14 @@ void TestSceneTeddy::CreateGridChunks()
 
 				if (found)
 				{
-					std::cout << "[ ]";
+					std::cout << " ";
 					row.first = ' ';
-
 					row.second = position;
 				}
 				else
 				{
-					std::cout << "[*]";
-					row.first = '*';
+					std::cout << "#";
+					row.first = '#';
 					row.second = position;
 				}
 				col.push_back(row);

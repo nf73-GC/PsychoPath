@@ -18,13 +18,13 @@ class InventoryScene : public Scene
 	UIObject* mp_sprite = nullptr;
 	UIObject* mp_description = nullptr;
 
+	bool m_refreshDisplay = true;
 public:
 	void Init() override;
 	void Start() override;
 	void Update() override;
 	void End() override;
 
-	void LoadTextures();
 	void AddItem(Collectible* c);
 
 	void UseItem(std::string itemName);
@@ -38,4 +38,8 @@ public:
 
 	void FillInventoryFromFile();
 	void ResetInventory();
+
+private:
+	void LoadAssets();
+
 };

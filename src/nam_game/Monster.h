@@ -21,7 +21,7 @@ private:
 
 	//Stats
 	float m_height = 2.f;
-	float m_speed = 1.f;
+	float m_speed = 1.5f;
 	float m_fov = XM_PIDIV4;
 	float m_visionRange = 8.f;
 
@@ -35,10 +35,8 @@ private:
 	Timer m_animTimer;
 
 	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> m_pursuitPoints;
+
 public:
-
-
-
 	void OnInit() override;
 	void OnStart() override;
 	void OnUpdate() override;

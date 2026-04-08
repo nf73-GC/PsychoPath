@@ -11,6 +11,9 @@
 #include "Chunk.h"
 #include "Room.h"
 
+#include "SavePoint.h"
+#include "Door.h"
+
 static int TexturesLoaded = 0;
 inline void MakeCustomGeometry(
     Vector<float> vertices,
@@ -58,6 +61,51 @@ inline void MakeCustomGeometry(
     p_mesh->UpdateCenterExtend();
 }
 
+inline XMFLOAT3 GetBoundingBox(Vector<float> vertices, Vector<u32> indices)
+{
+    size_t vertexCount = vertices.size() / 8;
+
+    Mesh tmpMesh;
+    Vector<Vertex>& meshVertices = tmpMesh.m_vertices;
+    Vector<u32>& meshIndices = tmpMesh.m_indices;
+
+    meshVertices.resize(vertexCount);
+
+    for (size_t i = 0; i < vertexCount; i++)
+    {
+        size_t vIndex = i * 8;
+        Vertex v;
+        v.m_pos = {
+            vertices[vIndex],
+            vertices[vIndex + 2],
+            vertices[vIndex + 1]
+        };
+
+        v.m_uv = {
+            vertices[vIndex + 3],
+            1.f - vertices[vIndex + 4]
+        };
+
+        v.m_normal = {
+            vertices[vIndex + 5],
+            vertices[vIndex + 7],
+            vertices[vIndex + 6],
+        };
+
+        meshVertices[i] = v;
+    }
+
+    meshIndices.resize(indices.size());
+    size_t reverseIndice = indices.size() - 1;
+    for (size_t i = 0; i < indices.size(); ++i)
+        meshIndices[reverseIndice - i] = indices[i];
+
+    tmpMesh.UpdateMinMaxBounds();
+    tmpMesh.UpdateCenterExtend();
+
+    return { tmpMesh.m_extend.x * 2.f, tmpMesh.m_extend.y * 2.f, tmpMesh.m_extend.z * 2.f };
+}
+
 std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size tagScene, std::wstring textureFolder, Chunk* p_chunk)
 {
     App* p_app = APP;
@@ -86,15 +134,18 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
             continue;
 
         std::string name = obj.value("n", "Unnamed");
-        GameObject* p_go = p_scene->CreateGameObject<GameObject>();
+
+        GameObject* p_go = HandleGameObjectType(p_scene, name);
         p_go->m_name = name;
 
         HandleTransform(obj, p_go);
-        Mesh* p_mesh = HandleMesh(obj, p_go);
+
+        XMFLOAT3 boundingBox = {};
+        Mesh* p_mesh = HandleMesh(obj, name, p_go, boundingBox);
         HandleMaterial(name, p_mesh);
         HandleTexture(obj, p_mesh, textureFolder);
-        HandleCollider(name, p_go);
-   
+        HandleCollider(name, p_go, boundingBox);
+    
         HandleTagFloor(name, p_go);
         HandleTagWall(name, p_go);
 
@@ -106,6 +157,34 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
     p_chunk->SetActive(true);
 
     return allCreatedObj;
+}
+
+GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
+{
+    GameObject* p_ref = nullptr;
+
+    auto hasName = [&](std::string txt, std::string n) -> bool
+        {
+            std::regex pattern(txt);
+            return std::regex_search(name, pattern);
+        };
+
+    if (hasName(Regexword::SAVE, name))
+    {
+        SavePoint* sp = s->CreateGameObject<SavePoint>();
+        p_ref = sp;
+    }
+    else if (hasName(Regexword::DOOR, name))
+    {
+        Door* p_door = s->CreateGameObject<Door>();
+        p_ref = p_door;
+    }
+    else
+    {
+        p_ref = s->CreateGameObject<GameObject>();
+    }
+
+    return p_ref;
 }
 
 void BlenderSceneCustom::HandleTransform(nlohmann::json::value_type& obj, GameObject* p_go)
@@ -140,8 +219,11 @@ void BlenderSceneCustom::HandleTransform(nlohmann::json::value_type& obj, GameOb
 
 void BlenderSceneCustom::HandleMaterial(std::string name, Mesh* p_mesh)
 {
+    if (p_mesh == nullptr)
+        return;
+
     std::smatch matMatch;
-    std::regex patternMat("M([0-9]+)");
+    std::regex patternMat(Regexword::MATERIAL);
 
     if (std::regex_search(name, matMatch, patternMat))
     {
@@ -153,6 +235,9 @@ void BlenderSceneCustom::HandleMaterial(std::string name, Mesh* p_mesh)
 }
 void BlenderSceneCustom::HandleTexture(nlohmann::json::value_type& obj, Mesh* p_mesh, std::wstring textureFolder)
 {
+    if (p_mesh == nullptr)
+        return;
+
     std::string baseColorTex = {};
 
     if (obj.contains("tx"))
@@ -179,7 +264,7 @@ void BlenderSceneCustom::HandleTexture(nlohmann::json::value_type& obj, Mesh* p_
     }
 }
 
-Mesh* BlenderSceneCustom::HandleMesh(nlohmann::json::value_type& obj, GameObject* p_go)
+Mesh* BlenderSceneCustom::HandleMesh(nlohmann::json::value_type& obj, std::string name, GameObject* p_go, XMFLOAT3& boundingBox)
 {
     std::vector<float> vertices;
     std::vector<uint32_t> indices;
@@ -195,6 +280,12 @@ Mesh* BlenderSceneCustom::HandleMesh(nlohmann::json::value_type& obj, GameObject
             indices = mesh["i"].get<Vector<u32>>();
     }
 
+    boundingBox = GetBoundingBox(vertices, indices);
+
+    std::regex noMesh(Regexword::NO_MESH);
+    if (std::regex_search(name, noMesh))
+        return nullptr;
+
     p_go->AddComponent(MeshRendererComponent());
     MeshRendererComponent& meshComp = p_go->GetComponent<MeshRendererComponent>();
     Mesh* p_mesh = meshComp.CreateMeshInstance();
@@ -203,25 +294,31 @@ Mesh* BlenderSceneCustom::HandleMesh(nlohmann::json::value_type& obj, GameObject
     return p_mesh;
 }
 
-void BlenderSceneCustom::HandleCollider(std::string name, GameObject* p_go)
+void BlenderSceneCustom::HandleCollider(std::string name, GameObject* p_go, const XMFLOAT3& boundingBox)
 {
-    std::regex patternCollider("P");
-
+    std::regex patternCollider(Regexword::COLLIDER);
     if (std::regex_search(name, patternCollider))
     {
         p_go->AddBoxCollider((int)TagCollision::_Decor);
 
-        PhysicComponent pc;
-        pc.m_bounciness = 0.f;
-        pc.m_isKinematic = true;
-        pc.m_useGravity = false;
+        if (p_go->HasComponent<MeshRendererComponent>() == false)
+        {
+            p_go->GetComponent<BoxColliderComponent>().CreateManualBox(boundingBox, false);
+        }
+        else
+        {
+            PhysicComponent pc;
+            pc.m_bounciness = 0.f;
+            pc.m_isKinematic = true;
+            pc.m_useGravity = false;
 
-        p_go->AddComponent(pc);
+            p_go->AddComponent(pc);
+        }
     }
 }
 void BlenderSceneCustom::HandleTagFloor(std::string name, GameObject* p_go)
 {
-    std::regex patternTagFloor("floor");
+    std::regex patternTagFloor(Regexword::FLOOR);
 
     if (std::regex_search(name, patternTagFloor))
     {
@@ -231,7 +328,7 @@ void BlenderSceneCustom::HandleTagFloor(std::string name, GameObject* p_go)
 
 void BlenderSceneCustom::HandleTagWall(std::string name, GameObject* p_go)
 {
-    std::regex patternTagWall("wall");
+    std::regex patternTagWall(Regexword::WALL);
 
     if (std::regex_search(name, patternTagWall))
     {
@@ -242,7 +339,7 @@ void BlenderSceneCustom::HandleTagWall(std::string name, GameObject* p_go)
 void BlenderSceneCustom::HandleChunkRoom(Chunk* p_chunk, Scene* p_scene, std::string name, GameObject* p_go)
 {
     std::smatch roomMatch;
-    std::regex patternRoom("R([0-9]+)");
+    std::regex patternRoom(Regexword::ROOM);
 
     if (std::regex_search(name, roomMatch, patternRoom))
     {

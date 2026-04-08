@@ -9,6 +9,26 @@ namespace nam
 
 class Chunk;
 
+namespace Regexword
+{
+	//Names with variables
+	constexpr const char* MATERIAL = "M([0-9]+)";
+	constexpr const char* ROOM = "R([0-9]+)";
+
+	//Specific classes
+	constexpr const char* SAVE = "save";
+	constexpr const char* DOOR = "door";
+
+	//Specific behaviors
+	constexpr const char* TRIGGER = "TRIGGER";
+	constexpr const char* COLLIDER = "P";
+	constexpr const char* NO_MESH = "NOMESH";
+
+	//Tags to set
+	constexpr const char* FLOOR = "floor";
+	constexpr const char* WALL = "wall";
+}
+
 //Specific to Game
 class BlenderSceneCustom
 {
@@ -16,13 +36,15 @@ public:
 	static Vector<GameObject*> Load(std::wstring jsonFile, size tagScene, std::wstring textureFolder, Chunk* p_chunk);
 
 private:
+	static GameObject* HandleGameObjectType(Scene* s, std::string name);
+
 	static void HandleTransform(nlohmann::json::value_type& obj, GameObject* p_go);
 	static void HandleMaterial(std::string name, Mesh* p_mesh);
 	static void HandleTexture(nlohmann::json::value_type& obj, Mesh* p_mesh, std::wstring textureFolder);
 
-	static Mesh* HandleMesh(nlohmann::json::value_type& obj, GameObject* p_go);
+	static Mesh* HandleMesh(nlohmann::json::value_type& obj, std::string name, GameObject* p_go, XMFLOAT3& boundingBox);
+	static void HandleCollider(std::string name, GameObject* p_go, const XMFLOAT3& boundingBox);
 
-	static void HandleCollider(std::string name, GameObject* p_go);
 	static void HandleTagFloor(std::string name, GameObject* p_go);
 	static void HandleTagWall(std::string name, GameObject* p_go);
 

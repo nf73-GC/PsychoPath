@@ -64,6 +64,7 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
+	SetPursuitMode(false);
 	m_batteryCount = 0;
 	GetComponent<PhysicComponent>().ResetVelocity(true, true, true);
 	m_isPaused = false;
@@ -140,7 +141,12 @@ void Player::CheckStates(float dt)
 	if (m_stateManager.IsActiveState(States::_RUN) == true)
 	{
 		m_speed = PLAYER_RUN_SPEED * dt;
-		m_sprintLimit -= dt;
+
+		if (m_pursuitMode)
+			m_sprintLimit = PLAYER_RUN_LIMIT;
+		else
+			m_sprintLimit -= dt;
+
 		mp_sprintBar->UpdateBar(m_sprintLimit);
 		if (m_sprintLimit <= 0.f)
 		{
@@ -464,6 +470,11 @@ void Player::SetActiveUI(bool state)
 Inventory& Player::GetInventory()
 {
 	return m_inventory;
+}
+
+void Player::SetPursuitMode(bool state)
+{
+	m_pursuitMode = state;
 }
 
 void Player::Climb()

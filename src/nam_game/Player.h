@@ -35,6 +35,8 @@ private :
 
 	Inventory m_inventory;
 
+	bool m_pursuitMode = false;
+
 	bool m_isGrounded = false;
 	bool m_isClimbing = false;
 	bool m_doSlide = false;
@@ -84,6 +86,7 @@ public:
 
 	Inventory& GetInventory();
 
+	void SetPursuitMode(bool state);
 private:
 	void UpdateChilds();
 

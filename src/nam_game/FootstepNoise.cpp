@@ -53,7 +53,7 @@ void FootstepNoise::HandleNoise(Player* p_player)
 		}
 		else
 		{
-			m_frequencyTimer.SetTargetTime(0.8f);
+			m_frequencyTimer.SetTargetTime(0.9f);
 			m_previousState = Player::States::_WALK;
 		}	
 	}
@@ -75,7 +75,7 @@ void FootstepNoise::HandleNoise(Player* p_player)
 		}
 		else
 		{
-			m_frequencyTimer.SetTargetTime(0.4f);
+			m_frequencyTimer.SetTargetTime(0.3f);
 			m_previousState = Player::States::_RUN;
 		}
 	}

@@ -12,6 +12,7 @@
 #include "SaveManager.h"
 
 #include "Collectible.h"
+#include "SavePoint.h"
 
 #include "Battery.h"
 
@@ -72,31 +73,6 @@ void TestSceneNF::Init()
 		b->mp_transform->SetWorldPosition({6, 1, 0 });
 	}
 
-	{
-		Battery* b = CreateGameObject<Battery>();
-
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildCylinder(0.1f, 20, 0.25f, { 0, 1, 0, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Wood);
-		b->AddComponent(meshComp);
-
-		b->mp_transform->SetWorldPosition({ 5, 1, 0 });
-	}
-
-	{
-		Collectible* o = CreateGameObject<Collectible>();
-
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildIcoSphere(0.25f, 4, { 1, 0, 0, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Wood);
-		o->AddComponent(meshComp);
-		o->SetProperties(ItemListName::Red_Key, ItemListDesc::Red_Key, false);
-
-		o->mp_transform->SetWorldPosition({ 2, 1, 0 });
-	}
-
 	Door* p_door = CreateGameObject<Door>();
 	p_door->SetTag((int)TagObject::_Door_Closed);
 	p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f, false);
@@ -134,10 +110,10 @@ void TestSceneNF::Start()
 	//XMFLOAT3 pos = SaveManager::GetDatas().playerPos;
 
 	//Proto
-	//mp_player->mp_transform->SetWorldPosition({ 3.f, 1, 0 });
+	mp_player->mp_transform->SetWorldPosition({ 3.f, 1, 0 });
 
 	//Final
-	mp_player->mp_transform->SetWorldPosition({ 15.f, 1, 0 });
+	//mp_player->mp_transform->SetWorldPosition({ 15.f, 1, 0 });
 
 	mp_monster->mp_transform->SetWorldPosition({ 0, 1, 0 });
 

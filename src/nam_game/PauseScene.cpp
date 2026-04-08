@@ -23,7 +23,7 @@ void PauseScene::Init()
 
 	UIObject* p_pause = CreateGameObject<UIObject>();
 	{
-		p_pause->CreateText({ winCenter.x, winCenter.y }, "Pause", 5, {0.5f, 0, 0, 0.5f}, (int)TagTexture::_FontSpooky, "Spooky");
+		p_pause->CreateText({ winCenter.x, winCenter.y }, "Pause", 5, {0.5f, 0, 0, 0.75f}, (int)TagTexture::_FontSpooky, "Spooky");
 		p_pause->mp_text->SetDrawLayer(-2);
 	}
 

@@ -104,10 +104,10 @@ void TestSceneNF::Start()
 
 	AudioManager::PlayMusic("Ambient2", 1.f, true, true);
 
-	XMFLOAT3 pos = SaveManager::GetDatas().playerPos;
+	//XMFLOAT3 pos = SaveManager::GetDatas().playerPos;
 
-	mp_player->mp_transform->SetWorldPosition(pos);
-	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
+	mp_player->mp_transform->SetWorldPosition({15.f, 1, 0});
+	mp_monster->mp_transform->SetWorldPosition({ 0, 1, 0 });
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
@@ -164,5 +164,5 @@ void TestSceneNF::CreateTestChunks()
 	Chunk* c1 = new Chunk(this);
 	m_chunks[0] = c1;
 
-	BlenderSceneCustom::Load(L"../../res/Blender/scene_testFlow.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
+	BlenderSceneCustom::Load(L"../../res/Blender/FinalScene/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/FinalScene/Textures/", c1);
 }

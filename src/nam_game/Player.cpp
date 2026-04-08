@@ -17,7 +17,7 @@ void Player::OnInit()
 
 	MeshRendererComponent meshComp;
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
-	m_size = { 0.5f, 1.f, 0.5f };
+	m_size = { 0.5f, 1.5f, 0.5f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
 	p_mesh->SetVisibilty(false);
 
@@ -212,20 +212,6 @@ void Player::CheckState(float dt)
 
 	}
 
-	//Time Before Slide Again
-	if (m_doSlide == true)
-	{
-		m_timeBeforeSlide.Resume();
-		m_timeBeforeSlide.Update(dt);
-		if (m_timeBeforeSlide.IsTargetReached() == true)
-		{
-			m_timeBeforeSlide.ResetProgress();
-			m_timeBeforeSlide.Pause();
-
-			m_doSlide = false;
-		}
-	}
-
 	//Text Debug
 	{
 		Text* t = mp_textCanJump->GetComponent<TextRendererComponent>().mp_text;
@@ -396,6 +382,7 @@ void Player::Jump(float _impulse)
 
 void Player::Crouch()
 {
+
 	if (m_stateManager.IsActiveState(States::_RUN) == true && m_doSlide == false && m_isGrounded == true)
 	{
 		m_stateManager.ActivateState(States::_SLIDE);
@@ -404,25 +391,22 @@ void Player::Crouch()
 	{
 		m_stateManager.ActivateState(States::_CROUCH);
 	}
-	XMFLOAT3 pos = mp_transform->GetWorldPosition();
-	pos.y -= m_size.y * 0.25f;
-	mp_transform->SetWorldPosition(pos);
-	XMFLOAT3 scale = m_size;
-	scale.y *= 0.5f;
-	mp_transform->SetWorldScale(scale);	
-}
+	mp_transform->SetWorldScale({ 1.0f, 0.5f, 1.0f });
 
+	XMFLOAT3 pos = mp_transform->GetWorldPosition();
+	pos.y -= 0.375f;
+	mp_transform->SetWorldPosition(pos);
+}
 void Player::StandUp()
 {
 	if (m_stateManager.IsActiveState(States::_SLIDE) == true)
 		m_stateManager.DesactivateState(States::_SLIDE);
 	if (m_stateManager.IsActiveState(States::_CROUCH) == true)
 		m_stateManager.DesactivateState(States::_CROUCH);
+	mp_transform->SetWorldScale({ 1.0f, 1.0f, 1.0f });
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
-	pos.y += m_size.y * 0.25f;
+	pos.y += 0.375f;
 	mp_transform->SetWorldPosition(pos);
-	XMFLOAT3 scale = { 1.f, 2.f, 1.f };
-	mp_transform->SetWorldScale(m_size);
 }
 
 void Player::SetActiveUI(bool state)

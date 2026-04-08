@@ -16,8 +16,8 @@ public:
 	void CreateGrid();
 	void LoadAssets();
 	void CreateFloor(float x, float z);
-	void CreateVerticalWall(float x, float z);
-	void CreateHorizontalWall(float x, float z);
+	void CreateHWall(float x, float z);
+	void CreateVWall(float x, float z);
 
 };
 

@@ -183,9 +183,6 @@ void Monster::OnDestroy()
 void Monster::ActivatePursuit()
 {
 	m_stateManager.SetExclusiveActiveState(Monster::States::_PURSUIT);
-
-	mp_transform->SetWorldPosition(m_pursuitPoints.top().position);
-	m_pursuitPoints.pop();
 }
 
 void Monster::SetSeek(bool state)
@@ -264,17 +261,15 @@ void Monster::MonsterPursuit()
 	if(mp_pathComp)
 		mp_pathComp->m_isInPatrol = false;
 
+	if (PursitIsArrived())
+	{
+		m_pursuitPoints.pop();
+	}
 	if (m_pursuitPoints.empty())
 	{
 		m_stateManager.SetExclusiveActiveState(States::_IDLE);
 		return;
 	}
-
-	if (PursitIsArrived())
-	{
-		m_pursuitPoints.pop();
-	}
-
 	XMFLOAT3 dir = Maths::GetDirection(mp_transform->GetWorldPosition(), m_pursuitPoints.top().position);
 	dir.y = 0;
 	XMStoreFloat3(&dir, XMVector3Normalize(XMLoadFloat3(&dir)));
@@ -286,8 +281,8 @@ void Monster::MonsterPursuit()
 bool Monster::PursitIsArrived()
 {
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
-	pos.y = 0;
-	return Maths::XMFLOAT3IsEqual(pos, m_pursuitPoints.top().position, 0.10f);
+	pos.y = m_pursuitPoints.top().position.y;
+	return Maths::XMFLOAT3IsEqual(pos, m_pursuitPoints.top().position, 0.50f);
 }
 
 bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange)

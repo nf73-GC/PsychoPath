@@ -9,9 +9,25 @@ void MonsterEscapeScene::Init()
 	mp_player = CreateGameObject<Player>();
 	mp_monster = CreateGameObject<Monster>();
 
-	PathFindingComponent pc;
+	CreateFloor(5, 5);
+	GameObject* object = CreateGameObject<GameObject>();
 
-	mp_monster->AddComponent(pc);
+	MeshRendererComponent ObjectMeshComp;
+	Mesh* p_mesh = ObjectMeshComp.CreateMeshInstance();
+	p_mesh->BuildBox({ 10, 1, 10 }, { 1, 1, 1, 1 });
+	object->AddComponent(ObjectMeshComp);
+	object->SetTag((int)TagObject::_Floor);
+	object->m_name = "cube";
+	object->AddBoxCollider((int)TagCollision::_Decor);
+	object->mp_transform->SetWorldPosition({ 4,0,4 });
+
+	PhysicComponent physc;
+	physc.m_isKinematic = true;
+	physc.m_useGravity = false;
+	object->AddComponent(physc);
+
+	PathFindingComponent pathc;
+	mp_monster->AddComponent(pathc);
 }
 
 void MonsterEscapeScene::Start()
@@ -19,10 +35,12 @@ void MonsterEscapeScene::Start()
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 
-	mp_player->mp_transform->SetWorldPosition({ 0,2,0 });
+	mp_player->mp_transform->SetWorldPosition({ 0,4,0 });
 
+	mp_monster->mp_transform->SetWorldPosition({ 0,0,-5 });
 	mp_monster->AddPursuitPoints(m_pursuitPoints);
 	mp_monster->ActivatePursuit();
+
 
 }
 
@@ -57,15 +75,12 @@ void MonsterEscapeScene::LoadAssets()
 }
 void MonsterEscapeScene::CreateGrid()
 {
-
-
-
 	Mesh* WallMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	WallMesh->BuildBox({ 1, 1, 0.1f }, { 1,1,1,1 });
 
 	Vector<Vector<char>> grid =
 	{
-		{' ',' ',' ',' ','1',' ',' ','2'},
+		{'1',' ',' ',' ',' ',' ',' ','2'},
 		{'*','*','*','*','*','*','*',' '},
 		{'5',' ',' ',' ',' ','6','|',' '},
 		{' ','|','*','*','*',' ','|',' '},
@@ -75,20 +90,18 @@ void MonsterEscapeScene::CreateGrid()
 		{'4',' ',' ',' ',' ',' ',' ','3'},
 	};
 
-	CreateFloor(grid.size(), grid[0].size());
+//	CreateFloor(grid.size(), grid[0].size());
 
 	for (int i = 0; i < grid.size(); i++)
 	{
 		for (int j = 0; j < grid[i].size(); j++)
 		{
 			if (grid[i][j] == '*')
-			{
-
-			}
-				//CreateVerticalWall(i, j);
+				CreateVWall(i, j);
+				
 			else if (grid[i][j] == '|')
-			{
-			}//CreateHorizontalWall(i, j);
+				CreateHWall(i, j);
+
 			else if (grid[i][j] != ' ')
 			{
 				PursuitPoint pp ;
@@ -104,37 +117,31 @@ void MonsterEscapeScene::CreateGrid()
 
 void MonsterEscapeScene::CreateFloor(float x, float z)
 {
-
-	Mesh* mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	mesh->BuildBox({ 1, 1, 1 }, { 1, 1, 1, 1 });
-	mesh->SetTexture((int)TagTexture::_Floor);
-
 	GameObject* p_floor = CreateGameObject<GameObject>();
 	p_floor->SetTag((int)TagObject::_Floor);
 
 	MeshRendererComponent meshComp;
-	meshComp.SetMeshInstance(mesh);
+	Mesh* mesh = meshComp.CreateMeshInstance();
+	mesh->BuildBox({x, 1, z}, { 1, 1, 1, 1 });
+	mesh->SetTexture((int)TagTexture::_Floor);
 
 	p_floor->AddComponent(meshComp);
 	p_floor->AddBoxCollider((int)TagCollision::_Decor);
 
-	PhysicComponent pc;
+
+	p_floor->AddComponent<PhysicComponent>(PhysicComponent());
+	PhysicComponent& pc = p_floor->GetComponent<PhysicComponent>();
 	pc.m_useGravity = false;
 	pc.m_isKinematic = true;
 
-	p_floor->AddComponent(pc);
-
 	XMFLOAT3 floorPos = { (int)x*0.5f ,0 ,(int)z *0.5f };
-	p_floor->mp_transform->SetWorldPosition(floorPos);
-	p_floor->mp_transform->SetWorldScale({ x +6 ,0, z  +6});
-
-
+	p_floor->mp_transform->SetWorldPosition({0, 0, 0});
 }
 
-void MonsterEscapeScene::CreateVerticalWall(float x, float z)
+void MonsterEscapeScene::CreateHWall(float x, float z)
 {
 	Mesh* mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	mesh->BuildBox({ 1, 1, 0.1f }, { 1,1,1,1 });
+	mesh->BuildBox({ 1,3,0.1}, { 1,1,1,1 });
 	mesh->SetTexture((int)TagTexture::_Wall);
 	GameObject* p_wall = CreateGameObject<GameObject>();
 
@@ -154,17 +161,15 @@ void MonsterEscapeScene::CreateVerticalWall(float x, float z)
 
 	p_wall->AddComponent(pc);
 
-	XMFLOAT3 Wallpos = { x,0,z };
-	Wallpos.y += 1.01f;
-	Wallpos.z += 1 * 0.5f;
+	XMFLOAT3 Wallpos = { x,3,z };
 
 	p_wall->mp_transform->SetWorldPosition(Wallpos);
 }
 
-void MonsterEscapeScene::CreateHorizontalWall(float x, float z)
+void MonsterEscapeScene::CreateVWall(float x, float z)
 {
 	Mesh* mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	mesh->BuildBox({ 1, 1, 0.1f }, { 1,1,1,1 });
+	mesh->BuildBox({ 1, 3, 0.1f }, { 1,1,1,1 });
 	mesh->SetTexture((int)TagTexture::_Wall);
 	GameObject* p_wall = CreateGameObject<GameObject>();
 
@@ -184,9 +189,7 @@ void MonsterEscapeScene::CreateHorizontalWall(float x, float z)
 
 	p_wall->AddComponent(pc);
 
-	XMFLOAT3 Wallpos = { x,0,z };
-	Wallpos.y += 1.01f;
-	Wallpos.z += 1 * 0.5f;
+	XMFLOAT3 Wallpos = { x,3,z };
 
 	p_wall->mp_transform->SetWorldPosition(Wallpos);
 	p_wall->mp_transform->SetLocalYPR(XM_PIDIV2, 0, 0);

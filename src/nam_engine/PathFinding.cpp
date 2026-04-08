@@ -13,7 +13,7 @@ namespace nam
         if (m_data =! ' ')
             return;
         mp_cameFrom = nullptr;
-        m_distToStart = 0;
+        m_distToStart = INTMAX_MAX;
         m_distToTarget = 0;
         m_totalCost = 0;
         m_isVisited = false;
@@ -216,13 +216,10 @@ namespace nam
                             continue;
                         if (!floor.m_floorGrid[upX][upY]->m_isWalkable)
                             continue;
-                        cost = 2; // V2 // 1.41421356f
+                        cost = 1.41421356f; // V2 // 1.41421356f
                     }
 
-                    if (cost > 1)
-                        currentCoords->m_diagonalNeighbors.push_back(pCurrentNeighbor);
-                    else
-                        currentCoords->m_neighbors.push_back(pCurrentNeighbor);
+                        currentCoords->m_neighbors.push_back({ pCurrentNeighbor,cost });
 
                     size_t floorNumber = m_grid.size() - 1;
 
@@ -321,43 +318,29 @@ namespace nam
 
     void PathFinding::CheckNeighbors(Node* currentNode)
     {
-        for (Node* n : currentNode->m_neighbors)
+
+        for (auto& n : currentNode->m_neighbors)
         {
-            if (!n->m_isWalkable)
+            if (!n.first->m_isWalkable)
                 continue;
-            else if (n->m_isVisited)
+            else if (n.first->m_isVisited)
                 continue;
-            else
+            
+            float minimalDist = currentNode->m_distToStart + n.second; 
+
+            if (minimalDist < n.first->m_distToStart)
             {
-                n->mp_cameFrom = currentNode;
-                n->m_distToStart = currentNode->m_distToStart + 1.f;
-                CalCulateDistanceManatthan(n);
-                n->CalculateTotalCost();
-                m_priorityQueue.push(n);
+                n.first->mp_cameFrom = currentNode;
+                n.first->m_distToStart = currentNode->m_distToStart + 1.f;
+                CalCulateDistanceManatthan(n.first);
+                n.first->CalculateTotalCost();
+                m_priorityQueue.push(n.first);
                 
             }
         }
     }
 
-    void PathFinding::CheckDiagonalNeighbors(Node* currentNode)
-    {
-        for (Node* n : currentNode->m_diagonalNeighbors)
-        {
-            if (!n->m_isWalkable)
-                continue;
-            else if (n->m_isVisited)
-                continue;
-            else
-            {
-                n->mp_cameFrom = currentNode;
-                n->m_distToStart = currentNode->m_distToStart + 1.41421356f;
-                CalCulateDistanceManatthan(n);
-                n->CalculateTotalCost();
-                m_priorityQueue.push(n);
 
-            }
-        }
-    }
 
     PathFinding::~PathFinding()
     {
@@ -380,8 +363,6 @@ namespace nam
         CalCulateDistanceManatthan(start);
         CalculateTotalCost(start);
 
-        CheckNeighbors(start);
-        CheckDiagonalNeighbors(start);
         m_priorityQueue.push(start);
     }
 
@@ -409,7 +390,6 @@ namespace nam
             }
 
             CheckNeighbors(cur);
-            CheckDiagonalNeighbors(cur);
         }
         return false;
     }

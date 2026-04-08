@@ -180,6 +180,14 @@ void Monster::OnDestroy()
 {
 }
 
+void Monster::ActivatePursuit()
+{
+	m_stateManager.SetExclusiveActiveState(Monster::States::_PURSUIT);
+
+	mp_transform->SetWorldPosition(m_pursuitPoints.top().position);
+	m_pursuitPoints.pop();
+}
+
 void Monster::SetSeek(bool state)
 {
 	m_seek = state;
@@ -214,8 +222,6 @@ void Monster::MonsterPatrol()
 	mp_pathComp->m_isInPatrol = true;
 	mp_pathComp->m_isFollowingPlayer = false;
 
-	if (mp_pathComp->m_path.empty() && mp_pathComp->IsArrived(*mp_transform))
-		mp_pathComp->StartNewCheckpoint();
 }
 
 void Monster::MonsterFollow()
@@ -257,17 +263,8 @@ void Monster::MonsterPursuit()
 {
 	if(mp_pathComp)
 		mp_pathComp->m_isInPatrol = false;
-	if (!mp_pathComp->m_isInPursuit)
-	{
-		mp_pathComp->m_isInPursuit = true;
-		mp_pathComp->m_path = m_pursuitPoints;
-		mp_pathComp->m_isPathFind = true;
-		mp_pathComp->m_isFollowingPlayer = false;
-		mp_pathComp->m_isInPatrol = false;
 
-	}
-
-	if (mp_pathComp->m_path.empty())
+	if (m_pursuitPoints.empty())
 	{
 		m_stateManager.SetExclusiveActiveState(States::_IDLE);
 		return;
@@ -275,11 +272,10 @@ void Monster::MonsterPursuit()
 
 	if (PursitIsArrived())
 	{
-		mp_pursuitTarget = m_pursuitPoints.back();
-		m_pursuitPoints.pop_back();
+		m_pursuitPoints.pop();
 	}
 
-	XMFLOAT3 dir = Maths::GetDirection(mp_transform->GetWorldPosition(), mp_pursuitTarget->m_pos);
+	XMFLOAT3 dir = Maths::GetDirection(mp_transform->GetWorldPosition(), m_pursuitPoints.top().position);
 	dir.y = 0;
 	XMStoreFloat3(&dir, XMVector3Normalize(XMLoadFloat3(&dir)));
 	mp_transform->LookToWorld(dir);
@@ -291,7 +287,7 @@ bool Monster::PursitIsArrived()
 {
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	pos.y = 0;
-	return Maths::XMFLOAT3IsEqual(pos, mp_pursuitTarget->m_pos, 0.10f);
+	return Maths::XMFLOAT3IsEqual(pos, m_pursuitPoints.top().position, 0.10f);
 }
 
 bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange)
@@ -377,4 +373,15 @@ void Monster::HandleJumpscareAnimation()
 	XMStoreFloat3(&monsterPos, monsterPosV);
 
 	mp_transform->SetWorldPosition(monsterPos);
+}
+
+void Monster::AddPursuitPoints(Vector<PursuitPoint>& pursuitpoints)
+{
+	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> empty;
+	m_pursuitPoints.swap(empty);
+
+	for (PursuitPoint& pp : pursuitpoints)
+	{
+		m_pursuitPoints.push(pp);
+	}
 }

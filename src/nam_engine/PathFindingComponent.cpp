@@ -18,13 +18,10 @@ namespace nam
 	void PathFindingComponent::StartNewCheckpoint()
 	{	
 
-		mp_posToGo = mp_grid->GetCheckpoint();
-			m_pathfinder.InitEndNode(mp_posToGo);
+			m_pathfinder.InitEndNode(mp_grid->GetCheckpoint());
 
 			m_isPathFind = m_pathfinder.FindPath(mp_position);
 
-			if (m_pathFindingCD > 0)
-				return;
 
 		if (m_isPathFind)
 		{
@@ -75,6 +72,8 @@ namespace nam
 
 	void PathFindingComponent::GoToNextPath()
 	{
+		if (m_path.empty())
+			return;
 		mp_posToGo = m_path.back();
 		m_path.pop_back();
 	}

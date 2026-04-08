@@ -71,6 +71,14 @@ void TestSceneTeddy::Start()
 
 void TestSceneTeddy::Update()
 {
+	if (Input::IsKeyDown('A'))
+	{
+		CHRONO.SetTimeWarp(5.f);
+	}
+	else if (Input::IsKeyUp('A'))
+	{
+		CHRONO.SetTimeWarp(1.f);
+	}
 	if (Input::IsKeyDown('P'))
 	{
 		Print("x : ", mp_player->mp_transform->GetWorldPosition().x, " z : ", mp_player->mp_transform->GetWorldPosition().z);

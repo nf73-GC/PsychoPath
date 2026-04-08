@@ -28,9 +28,9 @@ void Player::OnInit()
 
 	AddBoxCollider();
 
-	PhysicComponent pc;
-	pc.m_bounciness = 0.f;
-	AddComponent(pc);
+	//PhysicComponent pc;
+	//pc.m_bounciness = 0.f;
+	//AddComponent(pc);
 
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_HIDE,States::_DEATH });
 	m_stateManager.SetExclusiveActiveState(States::_IDLE);
@@ -371,7 +371,7 @@ void Player::Move(float speed)
 	if (m_localMoveDir.x == 0 && m_localMoveDir.z == 0)
 		return;
 
-	GetComponent<PhysicComponent>().ResetVelocity(true, false, true);
+	//GetComponent<PhysicComponent>().ResetVelocity(true, false, true);
 	m_stateManager.DesactivateState(States::_IDLE);
 	m_stateManager.ActivateState(States::_WALK);
 

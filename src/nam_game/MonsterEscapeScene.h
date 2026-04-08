@@ -7,7 +7,7 @@ class MonsterEscapeScene :  public Scene
 {
 	Player * mp_player = nullptr;
 	Monster* mp_monster = nullptr;
-	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> pursuitPointList;
+	Vector<PursuitPoint> m_pursuitPoints;
 public:
 	void Init() override;
 	void Start() override;

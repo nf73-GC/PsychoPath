@@ -28,13 +28,12 @@ namespace nam
         bool m_isVisited = false;
         bool m_isACheckPoint = false;
 
-        float m_distToStart = 0;
+        float m_distToStart = INTMAX_MAX;
         float m_distToTarget = 0;
 
         float m_totalCost = 0;
 
-        std::vector<Node*> m_neighbors;
-        std::vector<Node*> m_diagonalNeighbors;
+        std::vector<std::pair<Node*,float>> m_neighbors;
         Node* mp_cameFrom;
 
         void CalculateTotalCost();
@@ -91,7 +90,6 @@ namespace nam
         void ClearPath();
 
         void CheckNeighbors(Node * currentNode );
-        void CheckDiagonalNeighbors(Node* currentNode);
     public:
 
         Node* m_End;

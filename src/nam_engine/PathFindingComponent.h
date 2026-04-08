@@ -19,7 +19,6 @@ namespace nam
 		bool m_isInPatrol = false;
 		bool m_isPathFind = false;
 		bool m_isFollowingPlayer = false;
-		bool m_isInPursuit = false;
 		float m_pathFindingCD = 0.f;
 		void InitPathfinding(Grid* grid,int id);
 		void setPatrol(bool choice);

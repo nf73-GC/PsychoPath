@@ -6,7 +6,6 @@ class Monster : public nam::GameObject
 public:
 	PathFindingComponent* mp_pathComp = nullptr;
 
-private:
 	enum States
 	{
 		_IDLE,
@@ -15,16 +14,16 @@ private:
 		_PURSUIT,
 		Count
 	};
-
-	StatesManager m_stateManager;
-
+private:
+	
 	Mesh* mp_mesh = nullptr;
+	StatesManager m_stateManager;
 
 	//Stats
 	float m_height = 2.f;
 	float m_speed = 1.f;
 	float m_fov = XM_PIDIV4;
-	float m_visionRange = 15.f;
+	float m_visionRange = 8.f;
 
 	//Seeking
 	Timer m_afkTimer; 
@@ -35,9 +34,11 @@ private:
 	bool m_isPlayerCaught = false;
 	Timer m_animTimer;
 
-	Vector<Node*> m_pursuitPoints;
-	Node* mp_pursuitTarget;
+	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> m_pursuitPoints;
 public:
+
+
+
 	void OnInit() override;
 	void OnStart() override;
 	void OnUpdate() override;
@@ -46,6 +47,8 @@ public:
 	void CheckStates();
 	void OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo) override;
 	void OnDestroy() override;
+
+	void ActivatePursuit();
 
 	void SetSeek(bool state);
 
@@ -58,11 +61,14 @@ public:
 	void MonsterPursuit();
 
 	bool PursitIsArrived();
+
+	void AddPursuitPoints(Vector<PursuitPoint>& pursuitpoints);
 private: 
 	bool IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange);
 
 	bool IsPlayerInCone(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player);
 
 	void HandleJumpscareAnimation();
+
 };
 

@@ -430,10 +430,9 @@ void Player::Crouch()
 
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	pos.y -= m_size.y * 0.25f;
+
 	mp_transform->SetWorldPosition(pos);
-	XMFLOAT3 scale = m_size;
-	scale.y *= 0.5f;
-	mp_transform->SetWorldScale(scale);	
+	mp_transform->SetWorldScale({1, 0.5f, 1});
 }
 
 void Player::StandUp()
@@ -442,11 +441,12 @@ void Player::StandUp()
 		m_stateManager.DesactivateState(States::_SLIDE);
 	if (m_stateManager.IsActiveState(States::_CROUCH) == true)
 		m_stateManager.DesactivateState(States::_CROUCH);
+
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	pos.y += m_size.y * 0.25f;
+
 	mp_transform->SetWorldPosition(pos);
-	XMFLOAT3 scale = { 1.f, 2.f, 1.f };
-	mp_transform->SetWorldScale(m_size);
+	mp_transform->SetWorldScale({1, 1, 1});
 }
 
 void Player::SetActiveUI(bool state)

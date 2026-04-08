@@ -172,6 +172,11 @@ void Monster::OnDestroy()
 {
 }
 
+void Monster::ActivatePursuit()
+{
+	m_stateManager.SetExclusiveActiveState(Monster::States::_PURSUIT);
+}
+
 void Monster::SetSeek(bool state)
 {
 	m_seek = state;
@@ -206,8 +211,6 @@ void Monster::MonsterPatrol()
 	mp_pathComp->m_isInPatrol = true;
 	mp_pathComp->m_isFollowingPlayer = false;
 
-	if (mp_pathComp->m_path.empty() && mp_pathComp->IsArrived(*mp_transform))
-		mp_pathComp->StartNewCheckpoint();
 }
 
 void Monster::MonsterFollow()
@@ -262,6 +265,29 @@ void Monster::MonsterPursuit()
 {
 	if(mp_pathComp)
 		mp_pathComp->m_isInPatrol = false;
+
+	if (PursitIsArrived())
+	{
+		m_pursuitPoints.pop();
+	}
+	if (m_pursuitPoints.empty())
+	{
+		m_stateManager.SetExclusiveActiveState(States::_IDLE);
+		return;
+	}
+	XMFLOAT3 dir = Maths::GetDirection(mp_transform->GetWorldPosition(), m_pursuitPoints.top().position);
+	dir.y = 0;
+	XMStoreFloat3(&dir, XMVector3Normalize(XMLoadFloat3(&dir)));
+	mp_transform->LookToWorld(dir);
+
+	mp_transform->MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
+}
+
+bool Monster::PursitIsArrived()
+{
+	XMFLOAT3 pos = mp_transform->GetWorldPosition();
+	pos.y = m_pursuitPoints.top().position.y;
+	return Maths::XMFLOAT3IsEqual(pos, m_pursuitPoints.top().position, 0.50f);
 }
 
 bool Monster::IsSeeingPlayer(XMFLOAT3 m, XMFLOAT3 p, GameObject* p_player, float visionRange)
@@ -347,4 +373,15 @@ void Monster::HandleJumpscareAnimation()
 	XMStoreFloat3(&monsterPos, monsterPosV);
 
 	mp_transform->SetWorldPosition(monsterPos);
+}
+
+void Monster::AddPursuitPoints(Vector<PursuitPoint>& pursuitpoints)
+{
+	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> empty;
+	m_pursuitPoints.swap(empty);
+
+	for (PursuitPoint& pp : pursuitpoints)
+	{
+		m_pursuitPoints.push(pp);
+	}
 }

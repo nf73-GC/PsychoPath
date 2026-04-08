@@ -17,9 +17,9 @@ namespace nam
 
 		PathFinding m_pathfinder;
 		bool m_isInPatrol = false;
-		bool m_isPathFind;
+		bool m_isPathFind = false;
 		bool m_isFollowingPlayer = false;
-
+		float m_pathFindingCD = 0.f;
 		void InitPathfinding(Grid* grid,int id);
 		void setPatrol(bool choice);
 

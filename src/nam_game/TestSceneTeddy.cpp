@@ -46,33 +46,38 @@ void TestSceneTeddy::Init()
 
 	CreateGridChunks();
 	mp_monster = CreateGameObject<Monster>();
-	mp_monster->mp_transform->SetWorldPosition({ 10, 1, 0 });
-
-	PathFindingComponent pc;
+	PathFindingComponent pc ;
 	pc.InitPathfinding(m_Grid, 1);
 	mp_monster->AddComponent(pc);
+
 }
 
 void TestSceneTeddy::Start()
 {
-	APP->SetAmbientLightColor({ 1, 1, 1 });
-
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 
+	if (mp_monster->mp_pathComp)
+	{
+		XMFLOAT3 position = mp_monster->mp_pathComp->SetStartPosition(0, 36, 1);
+		mp_monster->mp_transform->SetWorldPosition({ position.x,1,position.z });
+	}
+	APP->SetAmbientLightColor({ 1, 1, 1 });
+
 	mp_player->mp_transform->SetWorldPosition({ 0, 5, 0 });
 
-	PathFindingComponent* pc = mp_monster->mp_pathComp;
-
-	if (pc == nullptr)
-		return;
-
-	XMFLOAT3 position = pc->SetStartPosition(0, 36, 1);
-	mp_monster->mp_transform->SetWorldPosition({ position.x,1,position.z });
 }
 
 void TestSceneTeddy::Update()
 {
+	if (Input::IsKeyDown('A'))
+	{
+		CHRONO.SetTimeWarp(5.f);
+	}
+	else if (Input::IsKeyUp('A'))
+	{
+		CHRONO.SetTimeWarp(1.f);
+	}
 	if (Input::IsKeyDown('P'))
 	{
 		Print("x : ", mp_player->mp_transform->GetWorldPosition().x, " z : ", mp_player->mp_transform->GetWorldPosition().z);

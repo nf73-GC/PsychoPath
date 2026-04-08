@@ -13,6 +13,8 @@
 
 #include "Collectible.h"
 
+#include "Battery.h"
+
 void TestSceneNF::Init()
 {
 	LoadAssets();
@@ -58,6 +60,17 @@ void TestSceneNF::Init()
 		o->mp_transform->SetWorldPosition({ 3, 1, 0 });
 	}
 
+	{
+		Battery* b = CreateGameObject<Battery>();
+
+		MeshRendererComponent meshComp;
+		Mesh* p_mesh = meshComp.CreateMeshInstance();
+		p_mesh->BuildCylinder(0.25f, 20 , 0.5f, { 1, 0, 0, 1 });
+		p_mesh->SetTexture((int)TagTexture::_Wood);
+		b->AddComponent(meshComp);
+
+		b->mp_transform->SetWorldPosition({6, 1, 0 });
+	}
 	{
 		Collectible* o = CreateGameObject<Collectible>();
 

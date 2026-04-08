@@ -14,8 +14,6 @@ private:
 	UIObject* mp_batteryCharge = nullptr;
 	UIObject* mp_batteryCountText = nullptr;
 
-	int m_batteryCount = 0;
-
 public:
 	void OnInit() override;
 	void OnStart() override;

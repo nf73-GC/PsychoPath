@@ -280,8 +280,11 @@ void Player::HandleInputs()
 	//RELOAD
 	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_ReloadLight)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_ReloadLight)))
 	{
-		DecreaseBatteryCount();
-		mp_flashlight->StartReplaceTimer();
+		if (m_batteryCount > 0)
+		{
+			DecreaseBatteryCount();
+			mp_flashlight->StartReplaceTimer();
+		}
 	}
 
 	if (m_stateManager.IsActiveState(States::_CLIMB) == true)
@@ -495,7 +498,7 @@ void Player::DownClimb()
 	appCamera->mp_transform->SetWorldRotation(rotation);*/
 }
 
-int Player::GetBatteryCount()
+const int Player::GetBatteryCount() const
 {
 	return m_batteryCount;
 }

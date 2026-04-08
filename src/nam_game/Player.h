@@ -76,7 +76,7 @@ public:
 	void Climb();
 	void DownClimb();
 
-	int GetBatteryCount();
+	const int GetBatteryCount() const;
 	void IncreaseBatteryCount();
 	void DecreaseBatteryCount();
 

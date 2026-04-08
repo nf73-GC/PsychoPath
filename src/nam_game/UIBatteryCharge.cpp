@@ -21,8 +21,6 @@ void UIBatteryCharge::OnInit()
 		mp_batteryCharge->CreateSprite({ 0, 0 }, m_batterySize, {1, 1, 1, 0.75f}, - 1);
 		mp_batteryCharge->mp_sprite->SetDrawLayer(1);
 	}
-	
-	m_batteryCount = 0;
 
 	mp_batteryCountText = GetScene()->CreateGameObject<UIObject>();
 	{
@@ -40,7 +38,12 @@ void UIBatteryCharge::OnStart()
 
 void UIBatteryCharge::OnUpdate()
 {
-	mp_batteryCountText->mp_text->SetText("Recharges : " + std::to_string(m_batteryCount));
+	Player* p_player = (Player*)GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Player);
+
+	if (p_player == nullptr)
+		return;
+
+	mp_batteryCountText->mp_text->SetText("Recharges : " + std::to_string(p_player->GetBatteryCount()));
 }
 
 void UIBatteryCharge::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInfo)

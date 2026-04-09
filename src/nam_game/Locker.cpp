@@ -9,14 +9,13 @@ void Locker::OnInit()
 
 	AddBoxCollider();
 
-	mp_transform->SetWorldPosition({ 0,1,0 });
-
 	InteractComponent ic;
 	ic.InitInteract([this]()
 		{
 			XMFLOAT3 lockerPos = mp_transform->GetWorldPosition();
 			Player* player = (Player*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Player);
 			player->SwitchHideState();
+
 			player->mp_transform->SetWorldPosition(lockerPos);
 			Flashlight* flashlight = (Flashlight*)SCENE_MANAGER.GetScene((int)TagScene::_Main)->GetFirstGameObjectWithTag((int)TagObject::_Flashlight);
 			flashlight->SetFlashLightOff();

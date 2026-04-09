@@ -3,7 +3,6 @@
 
 class Locker : public GameObject
 {
-private:
 public:
 	void OnInit() override;
 	void OnStart() override;

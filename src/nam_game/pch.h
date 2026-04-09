@@ -14,6 +14,7 @@ enum class TagMaterial : size
 {
 	_METAL,
 	_MONSTER,
+	_ITEM,
 };
 
 enum class TagTexture : size

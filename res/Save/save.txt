@@ -1,2 +1,3 @@
-Position 7.04755 1.125 0.141774
+Flashlight 1
+Position 1.79605 1.125 0.0158342
 Inventory END

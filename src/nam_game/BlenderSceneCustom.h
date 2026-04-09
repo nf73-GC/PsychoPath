@@ -8,6 +8,7 @@ namespace nam
 }
 
 class Chunk;
+class GameScene;
 
 namespace Regexword
 {
@@ -17,9 +18,13 @@ namespace Regexword
 
 	//for Monster behavior
 	constexpr const char* CHECKPOINT = "cp";
-	constexpr const char* PURSUITPOINT = "pp";
+	constexpr const char* PURSUITPOINT = "pp([0-9]+)";
 
 	//Specific classes
+	constexpr const char* FLASHLIGHT = "flashlight";
+	constexpr const char* FIRST_KEY = "firstkey";
+	constexpr const char* LOCKER = "locker";
+	constexpr const char* EQUATION_SHEET = "equationsheet";
 	constexpr const char* SAVE = "save";
 	constexpr const char* DOOR = "door";
 	constexpr const char* BATTERY = "battery";
@@ -54,6 +59,9 @@ private:
 
 	static void HandleTagFloor(std::string name, GameObject* p_go);
 	static void HandleTagWall(std::string name, GameObject* p_go);
+
+	static void HandlePathCheckpoint(GameScene* gs, std::string name, GameObject*& p_go);
+	static void HandlePursuitPoint(GameScene* gs, std::string name, GameObject* p_go);
 
 	static void HandleChunkRoom(Chunk* p_chunk, Scene* p_scene, std::string name, GameObject* p_go);
 };

@@ -16,7 +16,7 @@ namespace nam
 
     struct PursuitPoint {
         XMFLOAT3 position;
-        char value;
+        int value;
     };
 
     struct Compare {

@@ -40,8 +40,6 @@ void MonsterEscapeScene::Start()
 	mp_monster->mp_transform->SetWorldPosition({ 0,0,-5 });
 	mp_monster->AddPursuitPoints(m_pursuitPoints);
 	mp_monster->ActivatePursuit();
-
-
 }
 
 void MonsterEscapeScene::Update()

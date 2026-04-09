@@ -360,6 +360,9 @@ namespace nam
         start->mp_cameFrom = nullptr;
         start->m_distToStart = 0;
 
+        if (m_End == nullptr)
+            return;
+
         CalCulateDistanceManatthan(start);
         CalculateTotalCost(start);
 
@@ -368,6 +371,9 @@ namespace nam
 
     bool PathFinding::FindPath( Node* start)
     {
+        if (start == nullptr)
+            return false;
+
         ClearPriorityQueue();
         ClearPath();
 

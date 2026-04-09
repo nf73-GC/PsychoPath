@@ -14,8 +14,12 @@
 #include "SavePoint.h"
 #include "Door.h"
 #include "Battery.h"
+#include "Locker.h"
+#include "FlashlightCollectible.h"
 
 #include "InteractComponent.h"
+
+#include "GameScene.h"
 
 static int TexturesLoaded = 0;
 inline void MakeCustomGeometry(
@@ -114,6 +118,12 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
     App* p_app = APP;
     Scene* p_scene = SCENE_MANAGER.GetScene(tagScene);
 
+    GameScene* p_test = dynamic_cast<GameScene*>(p_scene);
+    Grid* p_grid = nullptr;
+
+    if (p_test != nullptr)
+        p_grid = p_test->GetGrid();
+
     if (p_scene == nullptr)
         return {};
 
@@ -151,6 +161,9 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
         HandleTagFloor(name, p_go);
         HandleTagWall(name, p_go);
 
+        HandlePathCheckpoint(p_test, name, p_go);
+        HandlePursuitPoint(p_test, name, p_go);
+
         HandleChunkRoom(p_chunk, p_scene, name, p_go);
 
         allCreatedObj.push_back(p_go);
@@ -171,7 +184,31 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
             return std::regex_search(name, pattern);
         };
 
-    if (hasName(Regexword::SAVE, name))
+    if (hasName(Regexword::FIRST_KEY, name))
+    {
+        Collectible* c = s->CreateGameObject<Collectible>();
+        c->SetProperties(ItemListName::FirstKey, ItemListDesc::FirstKey, false);
+
+        p_ref = c;
+    }
+    else if (hasName(Regexword::FLASHLIGHT, name))
+    {
+        FlashlightCollectible* f = s->CreateGameObject<FlashlightCollectible>();
+        p_ref = f;
+    }
+    else if (hasName(Regexword::EQUATION_SHEET, name))
+    {
+        Collectible* c = s->CreateGameObject<Collectible>();
+        c->SetProperties(ItemListName::EquationSheet, ItemListDesc::EquationSheet, false);
+
+        p_ref = c;
+    }
+    else if (hasName(Regexword::LOCKER, name))
+    {
+        Locker* l = s->CreateGameObject<Locker>();
+        p_ref = l;
+    }
+    else if (hasName(Regexword::SAVE, name))
     {
         SavePoint* sp = s->CreateGameObject<SavePoint>();
         p_ref = sp;
@@ -366,8 +403,42 @@ void BlenderSceneCustom::HandleTagWall(std::string name, GameObject* p_go)
     }
 }
 
+void BlenderSceneCustom::HandlePathCheckpoint(GameScene* gs, std::string name, GameObject*& p_go)
+{
+    if (gs == nullptr)
+        return;
+
+    std::regex patternCP(Regexword::CHECKPOINT);
+    if (std::regex_search(name, patternCP) == false)
+        return;
+
+    gs->m_pathCPpositions.push_back(p_go->mp_transform->GetWorldPosition());
+    p_go->Destroy();
+    p_go = nullptr;
+}
+
+void BlenderSceneCustom::HandlePursuitPoint(GameScene* gs, std::string name, GameObject* p_go)
+{
+    if (gs == nullptr)
+        return;
+
+    std::smatch match;
+    std::regex patternPP(Regexword::PURSUITPOINT);
+    if (std::regex_search(name, match, patternPP) == false)
+        return;
+
+    int nb = std::stoi(match[1]);
+
+    gs->m_pursuitPoints.push_back(PursuitPoint{ p_go->mp_transform->GetWorldPosition(), nb});
+    p_go->Destroy();
+    p_go = nullptr;
+}
+
 void BlenderSceneCustom::HandleChunkRoom(Chunk* p_chunk, Scene* p_scene, std::string name, GameObject* p_go)
 {
+    if (p_go == nullptr)
+        return;
+
     std::smatch roomMatch;
     std::regex patternRoom(Regexword::ROOM);
 

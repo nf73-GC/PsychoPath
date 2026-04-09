@@ -29,6 +29,17 @@ void SaveManager::GetDatasFromFile()
 
 		ss >> prefix;
 
+		if (prefix == "Flashlight")
+		{
+			int val = -1;
+			ss >> val;
+
+			if (val > 0)
+				m_saveDatas.hasFlashlight = true;
+			else
+				m_saveDatas.hasFlashlight = false;
+		}
+
 		if (prefix == "Position")
 		{
 			XMFLOAT3 pos = {};
@@ -111,6 +122,9 @@ void SaveManager::SaveDatasInFile()
 		_ASSERT("Player nullptr in Save");
 		return;
 	}
+
+	int hasFlash = p_player->HasFlashlight() ? 1 : 0;
+	fileOut << "Flashlight " << hasFlash << "\n";
 
 	XMFLOAT3 pos = p_player->mp_transform->GetWorldPosition();
 	fileOut << "Position " << pos.x << " " << pos.y << " " << pos.z << "\n";

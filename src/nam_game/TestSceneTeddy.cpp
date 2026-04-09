@@ -54,6 +54,8 @@ void TestSceneTeddy::Init()
 
 void TestSceneTeddy::Start()
 {
+	AudioManager::PlayMusic("Ambient2", 1.f, true, false);
+
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
 

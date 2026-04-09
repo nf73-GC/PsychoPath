@@ -28,16 +28,17 @@ using namespace nam;
 inline static void LoadCommonAssets(App* p_app)
 {
 	AudioManager::LoadMusic("Seeking", "../../res/Musics/seeking.wav", 0.4f);
-	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.3f);
+	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.25f);
+	AudioManager::LoadMusic("Intense", "../../res/Musics/intense.wav", 0.75f);
 
 	AudioManager::LoadSound("Flashlight", "../../res/Sfx/flashlight.wav", 1.5f);
 	AudioManager::LoadSound("FlashReload", "../../res/Sfx/flash_reload.wav", 0.5f);
 
-	AudioManager::LoadSound("Run", "../../res/Sfx/run.wav", 1.f);
-	AudioManager::LoadSound("Walk", "../../res/Sfx/walk.wav", 0.75f);
+	AudioManager::LoadSound("Run", "../../res/Sfx/run.wav", 0.75f);
+	AudioManager::LoadSound("Walk", "../../res/Sfx/walk.wav", 0.5f);
 
 	AudioManager::LoadSound("Jumpscare2", "../../res/Sfx/jumpscare2.wav", 1.f);
-	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
+	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 6.f);
 
 	AudioManager::LoadSound("DoorOpen", "../../res/Sfx/door_open.wav", 0.5f);
 	AudioManager::LoadSound("DoorLocked", "../../res/Sfx/door_locked.wav", 0.5f);
@@ -70,7 +71,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	ECS.AddSystem<PathFindingSystem>();
 
 	SCENE_MANAGER.CreateScene<MenuScene>((int)TagScene::_MainMenu);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, false);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_MainMenu, true);
 
 	SCENE_MANAGER.CreateScene<OptionsScene>((int)TagScene::_Options);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, false);
@@ -88,7 +89,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_GameOver, false);
 
 	SCENE_MANAGER.CreateScene<EndCreditsScene>((int)TagScene::_EndCreditsScene);
-	SCENE_MANAGER.SetActiveScene((int)TagScene::_EndCreditsScene, true);
+	SCENE_MANAGER.SetActiveScene((int)TagScene::_EndCreditsScene, false);
 
 	InteractorSystem* is = ECS.AddSystem<InteractorSystem>();
 	is->InitTextInteract();

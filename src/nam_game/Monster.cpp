@@ -145,6 +145,9 @@ void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInf
 		{
 			APP->SetAmbientLightColor({ 0.1f, 0, 0 });
 
+			AudioManager::StopCurrentMusic();
+			AudioManager::PlaySound("Jumpscare2", 1.f);
+
 			Player* p_player = (Player*)gameObject;
 			p_player->SetActiveUI(false);
 
@@ -156,8 +159,8 @@ void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInf
 			XMStoreFloat3(&toMonster, toMonsterV);
 			p_cam->mp_transform->LookToWorld(toMonster);
 
-				 m_stateManager.SetExclusiveActiveState(States::_IDLE);
-			AudioManager::PlaySound("Jumpscare2", 1.f);
+			m_stateManager.SetExclusiveActiveState(States::_IDLE);
+
 			MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 			//GetComponent<PhysicComponent>().m_isKinematic = true;
 			gameObject->SetActive(false);
@@ -175,6 +178,7 @@ void Monster::OnDestroy()
 void Monster::ActivatePursuit()
 {
 	m_stateManager.SetExclusiveActiveState(Monster::States::_PURSUIT);
+	AudioManager::PlayMusic("Intense", 1.f, true, false);
 }
 
 void Monster::SetSeek(bool state)
@@ -183,13 +187,10 @@ void Monster::SetSeek(bool state)
 
 	if (m_seek)
 	{
-		AudioManager::PlaySound("Laughs", 1.f, mp_transform->GetWorldPosition(), true);
-		AudioManager::PlayMusic("Seeking", 1.f, true, true);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 	}
 	else
 	{
-		AudioManager::PlayMusic("Ambient2", 1.f, true, true);
 		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
 		m_afkTimer.ResetProgress();
 	}
@@ -253,6 +254,8 @@ void Monster::TriggerFollow()
 	if (m_stateManager.IsActiveState(States::_PATROL))
 	{
 		m_stateManager.SetExclusiveActiveState(States::_FOLLOW);
+		AudioManager::PlayMusic("Seeking", 1.f, true, false);
+		AudioManager::PlaySound("Laughs", 1.f, mp_transform->GetWorldPosition(), true);
 
 		if (mp_pathComp)
 			mp_pathComp->m_path.clear();

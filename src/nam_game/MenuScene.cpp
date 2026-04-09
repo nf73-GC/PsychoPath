@@ -123,6 +123,7 @@ void MenuScene::Update()
 
 void MenuScene::End()
 {
+	AudioManager::StopCurrentMusic();
 }
 
 void MenuScene::LoadAssets()

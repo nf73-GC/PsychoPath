@@ -59,6 +59,7 @@ public:
 
 	void MonsterPursuit();
 
+
 	bool PursitIsArrived();
 
 	void AddPursuitPoints(Vector<PursuitPoint>& pursuitpoints);

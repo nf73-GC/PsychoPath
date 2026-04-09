@@ -7,6 +7,7 @@
 #include "Chunk.h"
 #include "Room.h"
 #include "PathFinding.h"
+#include "DigiCodeObject.h"
 
 void TestSceneTeddy::Init()
 {
@@ -44,6 +45,9 @@ void TestSceneTeddy::Init()
 	InteractComponent ic;
 	object->AddComponent(ic);
 
+	DigiCodeObject* digicode = CreateGameObject< DigiCodeObject>();
+	digicode->InitCode("0000");
+	digicode->m_isActiveCode = true;
 	CreateGridChunks();
 	mp_monster = CreateGameObject<Monster>();
 	PathFindingComponent pc;
@@ -63,6 +67,7 @@ void TestSceneTeddy::Start()
 	{
 		XMFLOAT3 position = mp_monster->mp_pathComp->SetStartPosition(0, 36, 1);
 		mp_monster->mp_transform->SetWorldPosition({ position.x,1,position.z });
+
 	}
 	APP->SetAmbientLightColor({ 1, 1, 1 });
 
@@ -107,6 +112,8 @@ void TestSceneTeddy::LoadAsset()
 	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
 
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
+
+	APP->LoadTexture(L"../../res/Assets/Stalker/Monster_Base_Color.dds", (int)TagTexture::_Stalker, false);
 }
 
 void TestSceneTeddy::CreateGridChunks()

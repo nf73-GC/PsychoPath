@@ -211,7 +211,6 @@ void Monster::MonsterPatrol()
 
 	mp_pathComp->m_isInPatrol = true;
 	mp_pathComp->m_isFollowingPlayer = false;
-
 }
 
 void Monster::MonsterFollow()

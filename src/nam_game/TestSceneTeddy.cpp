@@ -42,8 +42,12 @@ void TestSceneTeddy::Init()
 	object->AddBoxCollider();
 	object->mp_transform->SetWorldPosition({ 9,2,0 });
 
+	Door* door = CreateGameObject<Door>();
+	door->SetProperties({ 0.5f,1,0.1 }, true, true, XM_PIDIV2, 1, false);
+	door->mp_transform->SetWorldPosition({ 8,0,3 });
+	door->m_name = "door";
 	InteractComponent ic;
-	object->AddComponent(ic);
+	door->AddComponent(ic);
 
 	DigiCodeObject* digicode = CreateGameObject< DigiCodeObject>();
 	digicode->InitCode("0000");
@@ -53,6 +57,7 @@ void TestSceneTeddy::Init()
 	PathFindingComponent pc;
 	pc.InitPathfinding(m_Grid, 1);
 	mp_monster->AddComponent(pc);
+
 
 }
 

@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Door.h"
 
+#include "InteractComponent.h"
+
 void Door::OnInit()
 {
 	SetBehavior();
@@ -20,6 +22,12 @@ void Door::OnInit()
 
 void Door::OnStart()
 {
+	if (m_dims.width == 0 && m_dims.depth == 0)
+	{
+		Mesh* p_mesh = GetComponent<MeshRendererComponent>().mp_mesh;
+		m_dims = { p_mesh->m_extend.x * 2.f, p_mesh->m_extend.y * 2.f, p_mesh->m_extend.z * 2.f };
+	}
+
 	int pivotSens = m_rightPivot ? 1 : -1;
 
 	m_pivotPoint = mp_transform->GetWorldPosition();
@@ -83,6 +91,8 @@ void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, flo
 	if (animDuration > 0)
 		m_animTimer.SetTargetTime(animDuration);
 
+	AddComponent<InteractComponent>(InteractComponent());
+
 	if (HasComponent<MeshRendererComponent>())
 		return;
 
@@ -103,10 +113,18 @@ void Door::CanOpen(bool canOpen)
 
 void Door::ToggleDoor()
 {
+	InteractComponent& ic = GetComponent<InteractComponent>();
 	if (m_canOpen == false)
 	{
+		ic.m_indicator = "x";
+		ic.m_indicatorColor = { 1, 0, 0, 0.75f };
 		AudioManager::PlaySound("DoorLocked");
 		return;
+	}
+	else
+	{
+		ic.m_indicator = 'o';
+		ic.m_indicatorColor = ic.m_defaultColor;
 	}
 
 	GameObject* p_player = GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Player);

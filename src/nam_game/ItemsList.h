@@ -1,15 +1,17 @@
 #pragma once
 namespace ItemListName
 {
+	constexpr const char* Flashlight = "Lampe torche";
 	constexpr const char* Battery = "Batterie";
-	constexpr const char* Blue_Key = "Cle bleue";
-	constexpr const char* Red_Key = "Cle rouge";
+	constexpr const char* FirstKey = "Clef";
+	constexpr const char* EquationSheet = "Feuille perdue";
 }
 
 namespace ItemListDesc
 {
+	constexpr const char* Flashlight = "Une lampe tout a fait banale, utilisez la pour vous eclairer !";
 	constexpr const char* Battery = "Permet de mettre une recharge dans votre lampe torche,\nappuyez ensuite sur le bouton Recharger\npour l'utiliser et remplir entierement\nson niveau de batterie. A utiliser avec parcimonie !";
-	constexpr const char* Blue_Key = "Une cle trop cool pour\nouvrir la porte en bois";
-	constexpr const char* Red_Key = "Une cle speciale qui\nsert a rien la mdr";
+	constexpr const char* FirstKey = "Une clef, essayez peut_etre\nd'ouvrir une porte avec ?";
+	constexpr const char* EquationSheet = "x = 6\n\n9x + 3 + 7x + 122 = ???"; //506 answer
 }
 

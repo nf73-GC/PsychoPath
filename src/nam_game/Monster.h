@@ -34,7 +34,7 @@ private:
 	bool m_isPlayerCaught = false;
 	Timer m_animTimer;
 
-	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> m_pursuitPoints;
+	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> m_pursuitPoints = {};
 
 public:
 	void OnInit() override;

@@ -13,6 +13,14 @@
 
 #include "SavePoint.h"
 #include "Door.h"
+#include "Battery.h"
+#include "Locker.h"
+#include "FlashlightCollectible.h"
+#include "EndscreenTrigger.h"
+
+#include "InteractComponent.h"
+
+#include "GameScene.h"
 
 static int TexturesLoaded = 0;
 inline void MakeCustomGeometry(
@@ -111,6 +119,12 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
     App* p_app = APP;
     Scene* p_scene = SCENE_MANAGER.GetScene(tagScene);
 
+    GameScene* p_test = dynamic_cast<GameScene*>(p_scene);
+    Grid* p_grid = nullptr;
+
+    if (p_test != nullptr)
+        p_grid = p_test->GetGrid();
+
     if (p_scene == nullptr)
         return {};
 
@@ -136,7 +150,6 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
         std::string name = obj.value("n", "Unnamed");
 
         GameObject* p_go = HandleGameObjectType(p_scene, name);
-        p_go->m_name = name;
 
         HandleTransform(obj, p_go);
 
@@ -146,8 +159,13 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
         HandleTexture(obj, p_mesh, textureFolder);
         HandleCollider(name, p_go, boundingBox);
     
+        HandleLight(name, p_go);
+
         HandleTagFloor(name, p_go);
         HandleTagWall(name, p_go);
+
+        HandlePathCheckpoint(p_test, name, p_go);
+        HandlePursuitPoint(p_test, name, p_go);
 
         HandleChunkRoom(p_chunk, p_scene, name, p_go);
 
@@ -169,7 +187,31 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
             return std::regex_search(name, pattern);
         };
 
-    if (hasName(Regexword::SAVE, name))
+    if (hasName(Regexword::FIRST_KEY, name))
+    {
+        Collectible* c = s->CreateGameObject<Collectible>();
+        c->SetProperties(ItemListName::FirstKey, ItemListDesc::FirstKey, false);
+
+        p_ref = c;
+    }
+    else if (hasName(Regexword::FLASHLIGHT, name))
+    {
+        FlashlightCollectible* f = s->CreateGameObject<FlashlightCollectible>();
+        p_ref = f;
+    }
+    else if (hasName(Regexword::EQUATION_SHEET, name))
+    {
+        Collectible* c = s->CreateGameObject<Collectible>();
+        c->SetProperties(ItemListName::EquationSheet, ItemListDesc::EquationSheet, false);
+
+        p_ref = c;
+    }
+    else if (hasName(Regexword::LOCKER, name))
+    {
+        Locker* l = s->CreateGameObject<Locker>();
+        p_ref = l;
+    }
+    else if (hasName(Regexword::SAVE, name))
     {
         SavePoint* sp = s->CreateGameObject<SavePoint>();
         p_ref = sp;
@@ -177,11 +219,39 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
     else if (hasName(Regexword::DOOR, name))
     {
         Door* p_door = s->CreateGameObject<Door>();
+
+        bool right = false;
+        if (hasName("rPivot", name))
+            right = true;
+        
+        bool locked = false;
+        if (hasName("locked", name))
+            locked = true;
+
+        p_door->SetProperties({ 0, 0, 0 }, right, false, XM_PIDIV2, 0.75f, !locked);
+
+        InteractComponent& ic = p_door->GetComponent<InteractComponent>();
+        ic.InitInteract([p_door, &ic]()
+    	    {
+    		    p_door->ToggleDoor();
+    	    });
+
         p_ref = p_door;
+    }
+    else if (hasName(Regexword::BATTERY, name))
+    {
+        Battery* p_battery = s->CreateGameObject<Battery>();
+        p_ref = p_battery;
+    }
+    else if (hasName(Regexword::ENDSCREEN, name))
+    {
+        EndscreenTrigger* t = s->CreateGameObject<EndscreenTrigger>();
+        p_ref = t;
     }
     else
     {
         p_ref = s->CreateGameObject<GameObject>();
+        p_ref->m_name = name;
     }
 
     return p_ref;
@@ -307,6 +377,11 @@ void BlenderSceneCustom::HandleCollider(std::string name, GameObject* p_go, cons
         }
         else
         {
+            std::regex patternNoPhysic(Regexword::NOREPULSE);
+
+            if (std::regex_search(name, patternNoPhysic))
+                return;
+
             PhysicComponent pc;
             pc.m_bounciness = 0.f;
             pc.m_isKinematic = true;
@@ -336,8 +411,55 @@ void BlenderSceneCustom::HandleTagWall(std::string name, GameObject* p_go)
     }
 }
 
+void BlenderSceneCustom::HandleLight(std::string name, GameObject* p_go)
+{
+    std::regex patternLight(Regexword::LIGHT);
+
+    if (std::regex_search(name, patternLight))
+    {
+        LightComponent lc;
+        Light* p_light = lc.CreateLightInstance();
+        p_light->SetToPointLight(1.f, { 0, 0, 0 }, 5.f, { 1, 1, 1 });
+        p_go->AddComponent(lc);
+    }
+}
+
+void BlenderSceneCustom::HandlePathCheckpoint(GameScene* gs, std::string name, GameObject*& p_go)
+{
+    if (gs == nullptr)
+        return;
+
+    std::regex patternCP(Regexword::CHECKPOINT);
+    if (std::regex_search(name, patternCP) == false)
+        return;
+
+    gs->m_pathCPpositions.push_back(p_go->mp_transform->GetWorldPosition());
+    p_go->Destroy();
+    p_go = nullptr;
+}
+
+void BlenderSceneCustom::HandlePursuitPoint(GameScene* gs, std::string name, GameObject* p_go)
+{
+    if (gs == nullptr)
+        return;
+
+    std::smatch match;
+    std::regex patternPP(Regexword::PURSUITPOINT);
+    if (std::regex_search(name, match, patternPP) == false)
+        return;
+
+    int nb = std::stoi(match[1]);
+
+    gs->m_pursuitPoints.push_back(PursuitPoint{ p_go->mp_transform->GetWorldPosition(), nb});
+    p_go->Destroy();
+    p_go = nullptr;
+}
+
 void BlenderSceneCustom::HandleChunkRoom(Chunk* p_chunk, Scene* p_scene, std::string name, GameObject* p_go)
 {
+    if (p_go == nullptr)
+        return;
+
     std::smatch roomMatch;
     std::regex patternRoom(Regexword::ROOM);
 

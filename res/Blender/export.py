@@ -96,5 +96,5 @@ def export_scene(filepath):
     with open(filepath,"w") as f:
         json.dump(data, f, separators=(',',':'))
 
-output_path = os.path.join("C:/Users/tpanechou\Documents/GitHub/lyo-2-amiga-s2p4-02/res/Blender","scene_test.json")
+output_path = os.path.join("C:/Users/Nathan/Documents/Github/lyo-2-amiga-s2p4-02/res/Blender/","scene_test.json")
 export_scene(output_path)

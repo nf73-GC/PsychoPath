@@ -5,8 +5,7 @@
 #include "MeshRendererComponent.h"
 #include "ClimbingObject.h"
 #include "FootstepNoise.h"
-
-using namespace DirectX;
+#include "SaveManager.h"
 
 #include "GameKeybinds.h"
 #include "GeneralConfigs.h"
@@ -21,7 +20,7 @@ void Player::OnInit()
 
 	MeshRendererComponent meshComp;
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
-	m_size = { 0.5f, 1.75f, 0.5f };
+	m_size = { 0.5f, 1.5f, 0.5f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
 	p_mesh->SetVisibilty(false);
 
@@ -31,12 +30,14 @@ void Player::OnInit()
 
 	PhysicComponent pc;
 	pc.m_bounciness = 0.f;
+	pc.m_isKinematic = true;
 	AddComponent(pc);
 
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_HIDE,States::_DEATH });
 	m_stateManager.SetExclusiveActiveState(States::_IDLE);
 
 	mp_flashlight = GetScene()->CreateGameObject<Flashlight>();
+
 	mp_sprintBar = GetScene()->CreateGameObject<UISprintBar>();
 	mp_transform->AddChild(mp_flashlight->mp_transform);
 
@@ -64,7 +65,9 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	SetPursuitMode(false);
+	SaveDatas& dat = SaveManager::GetDatas();
+
+	SetPursuitMode(dat.hasFlashlight);
 	m_batteryCount = 0;
 	GetComponent<PhysicComponent>().ResetVelocity(true, true, true);
 	m_isPaused = false;
@@ -81,6 +84,8 @@ void Player::OnUpdate()
 
 	if (CHRONO.IsFrozen())
 		return;
+
+	SetHasFlashlight(m_hasFlashlight);
 
 	AudioManager::SetListenerData(mp_transform->GetWorldPosition(), mp_transform->GetLocalAxis(LocalAxis::_Forward), mp_transform->GetLocalAxis(LocalAxis::_Up));
 	AppChrono& chrono = App::Get()->GetChrono();
@@ -283,16 +288,20 @@ void Player::HandleInputs()
 	//FLASHLIGHT
 	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_ToggleLight)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_ToggleLight)))
 	{
-		mp_flashlight->SwitchLight();
+		if(m_hasFlashlight)
+			mp_flashlight->SwitchLight();
 	}
 
 	//RELOAD
 	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_ReloadLight)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_ReloadLight)))
 	{
-		if (m_batteryCount > 0)
+		if (m_hasFlashlight)
 		{
-			DecreaseBatteryCount();
-			mp_flashlight->StartReplaceTimer();
+			if (m_batteryCount > 0)
+			{
+				DecreaseBatteryCount();
+				mp_flashlight->StartReplaceTimer();
+			}
 		}
 	}
 
@@ -475,6 +484,22 @@ Inventory& Player::GetInventory()
 void Player::SetPursuitMode(bool state)
 {
 	m_pursuitMode = state;
+}
+
+void Player::SetHasFlashlight(bool state)
+{
+	m_hasFlashlight = state;
+
+	if (CHRONO.IsFrozen())
+		return;
+
+	mp_flashlight->SetActiveUI(state);
+	mp_flashlight->SetActive(state);
+}
+
+const bool Player::HasFlashlight() const
+{
+	return m_hasFlashlight;
 }
 
 void Player::Climb()

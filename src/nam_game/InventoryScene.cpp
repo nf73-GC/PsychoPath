@@ -253,16 +253,10 @@ void InventoryScene::FillInventoryFromFile()
 			Battery* p_battery = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<Battery>();
 			p_instance = p_battery;
 		}
-		else if (name == ItemListName::Blue_Key)
+		else if (name == ItemListName::FirstKey)
 		{
 			Collectible* o = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<Collectible>();
-			o->SetProperties(ItemListName::Blue_Key, ItemListDesc::Blue_Key, false);
-			p_instance = o;
-		}
-		else if (name == ItemListName::Red_Key)
-		{
-			Collectible* o = SCENE_MANAGER.GetScene((int)TagScene::_Main)->CreateGameObject<Collectible>();
-			o->SetProperties(ItemListName::Red_Key, ItemListDesc::Red_Key, false);
+			o->SetProperties(ItemListName::FirstKey, ItemListDesc::FirstKey, false);
 			p_instance = o;
 		}
 

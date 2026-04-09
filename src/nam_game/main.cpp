@@ -12,6 +12,8 @@
 #include "TestSceneNF.h"
 #include "TestSceneTeddy.h"
 #include "TestSceneLilian.h"
+
+#include "GameScene.h"
 #include "MenuScene.h"
 #include "GameOverScene.h"
 #include "OptionsScene.h"
@@ -27,6 +29,17 @@ using namespace nam;
 
 inline static void LoadCommonAssets(App* p_app)
 {
+	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);
+	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
+	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_ITEM, 0.f, 0.25f, { 1, 1, 1 });
+
+	APP->LoadTexture(L"wall.dds", (int)TagTexture::_Wall, true);
+	APP->LoadTexture(L"carrelage.dds", (int)TagTexture::_Floor, true);
+	APP->LoadTexture(L"wood.dds", (int)TagTexture::_Wood, true);
+
+	APP->LoadTexture(L"../../res/Sprites/sprintBar.dds", (int)TagTexture::_SprintBar, false);
+	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
+
 	AudioManager::LoadMusic("Seeking", "../../res/Musics/seeking.wav", 0.4f);
 	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.25f);
 	AudioManager::LoadMusic("Intense", "../../res/Musics/intense.wav", 0.75f);
@@ -76,7 +89,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	SCENE_MANAGER.CreateScene<OptionsScene>((int)TagScene::_Options);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, false);
 
-	SCENE_MANAGER.CreateScene<TestSceneTeddy>((int)TagScene::_Main);
+	SCENE_MANAGER.CreateScene<GameScene>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, false);
 
 	SCENE_MANAGER.CreateScene<PauseScene>((int)TagScene::_Pause);

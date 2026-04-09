@@ -24,7 +24,8 @@ public :
 	};
 
 	StatesManager m_stateManager;
-private : 
+
+private:
 	XMFLOAT3 m_size = {0, 0, 0};
 
 	Flashlight* mp_flashlight = nullptr;
@@ -57,6 +58,7 @@ private :
 	XMFLOAT3 m_currentClimbNormal;
 	bool m_enterCollideClimb = false;
 
+	bool m_hasFlashlight = false;
 public:
 	void OnInit() override;
 	void OnStart() override;
@@ -87,6 +89,9 @@ public:
 	Inventory& GetInventory();
 
 	void SetPursuitMode(bool state);
+	void SetHasFlashlight(bool state);
+	const bool HasFlashlight() const;
+
 private:
 	void UpdateChilds();
 

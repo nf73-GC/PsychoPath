@@ -13,7 +13,8 @@ struct InventoryDatas
 
 struct SaveDatas
 {
-	DirectX::XMFLOAT3 playerPos;
+	bool hasFlashlight = false;
+	DirectX::XMFLOAT3 playerPos = { 26.4202f, 1, 0.382489f };
 	InventoryDatas inventory;
 };
 

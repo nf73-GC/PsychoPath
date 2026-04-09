@@ -12,7 +12,6 @@ void Monster::OnInit()
 
 	mp_mesh->LoadObj(L"../../res/Assets/Stalker/Stalker.obj");
 	mp_mesh->SetTexture((int)TagTexture::_Stalker);
-	//mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
 
 	MeshRendererComponent meshComp;
 	meshComp.SetMeshInstance(mp_mesh);
@@ -32,7 +31,7 @@ void Monster::OnStart()
 	else
 		mp_pathComp = nullptr;
 
-	m_stateManager.SetExclusiveActiveState(States::_IDLE);
+	m_stateManager.SetExclusiveActiveState(States::_PATROL);
 
 	m_afkTimer.ResetProgress();
 	m_dontSeePlayerTimer.ResetProgress();
@@ -263,24 +262,26 @@ void Monster::MonsterPursuit()
 		mp_pathComp->m_isInPatrol = false;
 
 	if (PursitIsArrived())
-	{
 		m_pursuitPoints.pop();
-	}
+
 	if (m_pursuitPoints.empty())
 	{
 		m_stateManager.SetExclusiveActiveState(States::_IDLE);
 		return;
 	}
+
 	XMFLOAT3 dir = Maths::GetDirection(mp_transform->GetWorldPosition(), m_pursuitPoints.top().position);
-	dir.y = 0;
+
 	XMStoreFloat3(&dir, XMVector3Normalize(XMLoadFloat3(&dir)));
 	mp_transform->LookToWorld(dir);
-
 	mp_transform->MoveWorld(m_speed * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
 }
 
 bool Monster::PursitIsArrived()
 {
+	if (m_pursuitPoints.empty())
+		return false;
+
 	XMFLOAT3 pos = mp_transform->GetWorldPosition();
 	pos.y = m_pursuitPoints.top().position.y;
 	return Maths::XMFLOAT3IsEqual(pos, m_pursuitPoints.top().position, 0.50f);
@@ -373,8 +374,7 @@ void Monster::HandleJumpscareAnimation()
 
 void Monster::AddPursuitPoints(Vector<PursuitPoint>& pursuitpoints)
 {
-	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> empty;
-	m_pursuitPoints.swap(empty);
+	m_pursuitPoints = {};
 
 	for (PursuitPoint& pp : pursuitpoints)
 	{

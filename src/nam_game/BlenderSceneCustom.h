@@ -8,6 +8,7 @@ namespace nam
 }
 
 class Chunk;
+class GameScene;
 
 namespace Regexword
 {
@@ -17,16 +18,25 @@ namespace Regexword
 
 	//for Monster behavior
 	constexpr const char* CHECKPOINT = "cp";
-	constexpr const char* PURSUITPOINT = "pp";
+	constexpr const char* PURSUITPOINT = "pp([0-9]+)";
 
 	//Specific classes
+	constexpr const char* FLASHLIGHT = "flashlight";
+	constexpr const char* FIRST_KEY = "firstkey";
+	constexpr const char* LOCKER = "Locker";
+	constexpr const char* EQUATION_SHEET = "equationsheet";
 	constexpr const char* SAVE = "save";
 	constexpr const char* DOOR = "door";
+	constexpr const char* BATTERY = "battery";
+	constexpr const char* ENDSCREEN = "endscreen";
 
 	//Specific behaviors
-	constexpr const char* TRIGGER = "TRIGGER";
+	constexpr const char* LIGHT = "light";
+	constexpr const char* TRIGGER = "trigger";
 	constexpr const char* COLLIDER = "P";
-	constexpr const char* NO_MESH = "NOMESH";
+	constexpr const char* NOREPULSE = "NR";
+
+	constexpr const char* NO_MESH = "nomesh";
 
 	//Tags to set
 	constexpr const char* FLOOR = "floor";
@@ -51,6 +61,10 @@ private:
 
 	static void HandleTagFloor(std::string name, GameObject* p_go);
 	static void HandleTagWall(std::string name, GameObject* p_go);
+
+	static void HandleLight(std::string name, GameObject* p_go);
+	static void HandlePathCheckpoint(GameScene* gs, std::string name, GameObject*& p_go);
+	static void HandlePursuitPoint(GameScene* gs, std::string name, GameObject* p_go);
 
 	static void HandleChunkRoom(Chunk* p_chunk, Scene* p_scene, std::string name, GameObject* p_go);
 };

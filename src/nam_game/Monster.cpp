@@ -82,8 +82,11 @@ void Monster::OnUpdate()
 		if (m_dontSeePlayerTimer.IsTargetReached())
 		{
 			if (m_stateManager.IsActiveState(States::_FOLLOW))
+			{
+				AudioManager::PlayMusic("Ambient2", 1.f, true, false);
 				m_stateManager.SetExclusiveActiveState(States::_PATROL);
-
+			}
+			
 			SetSeek(false);
 			return;
 		}
@@ -180,11 +183,9 @@ void Monster::SetSeek(bool state)
 
 	if (m_seek)
 	{
-		//MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 	}
 	else
 	{
-		//MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
 		m_afkTimer.ResetProgress();
 	}
 

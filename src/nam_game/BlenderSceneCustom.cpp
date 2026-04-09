@@ -18,6 +18,8 @@
 #include "FlashlightCollectible.h"
 #include "EndscreenTrigger.h"
 
+#include "DigiCodeObject.h"
+
 #include "InteractComponent.h"
 
 #include "GameScene.h"
@@ -237,6 +239,19 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
     	    });
 
         p_ref = p_door;
+    }
+    else if (hasName(Regexword::DIGICODE, name))
+    {
+        std::smatch match;
+        std::regex pattern(Regexword::DIGICODE);
+        if (std::regex_search(name, match, pattern))
+        {
+            DigiCodeObject* dc = s->CreateGameObject<DigiCodeObject>();
+            dc->InitCode(match[1]);
+            dc->m_isActiveCode = true;
+
+            p_ref = dc;
+        }
     }
     else if (hasName(Regexword::BATTERY, name))
     {

@@ -84,8 +84,6 @@ void TestSceneNF::Init()
 	ic.m_indicatorColor = { 1, 0, 0, 0.75f };
 	ic.InitInteract([this, p_door, &ic]()
 		{
-			p_door->CanOpen(true);
-
 			if(mp_player->GetInventory().HasItem(ItemListName::Blue_Key))
 			{
 				AudioManager::PlaySound("DoorOpenLocked");

@@ -10,7 +10,7 @@ namespace nam
 
     void Node::ResetData()
     {
-        if (m_data =! ' ')
+        if (m_data != NodeType::Empty)
             return;
         mp_cameFrom = nullptr;
         m_distToStart = INTMAX_MAX;
@@ -43,7 +43,6 @@ namespace nam
     Node* Grid::GetNearestNode(XMFLOAT3 pos)
     {
         float smallestSquaredDist = (float)INT_MAX;
-
         Node* nearest = nullptr;
 
         for (Floor& f : m_grid)
@@ -63,14 +62,14 @@ namespace nam
                     if (squaredDist < smallestSquaredDist)
                     {
                         nearest = n;
-
                         smallestSquaredDist = squaredDist;
                     }
                         
                 }
             }
         }
-          return nearest;
+
+        return nearest;
     }
 
 
@@ -112,12 +111,11 @@ namespace nam
             }
         }
 
-        std::random_device rd;
-        std::mt19937 gen(rd());
+        if (Checkpoints.empty())
+            return nullptr;
 
-        std::uniform_int_distribution<> dist(0, (int)Checkpoints.size() - 1);
-
-        return Checkpoints[dist(gen)];
+        int index = Rng::Int(0, (int)Checkpoints.size() - 1);
+        return Checkpoints[index];
     }
 
     void Grid::InitGrid(Vector<Vector<std::pair<char, XMFLOAT3>>>& FloorGrid)
@@ -131,21 +129,21 @@ namespace nam
             {
                 Node* n = new Node;
                 n->m_isWalkable = true;
-                n->m_data = ' ';
-                if (FloorGrid[i][j].first == '|')
+                n->m_data = NodeType::Empty;
+                if (FloorGrid[i][j].first == NodeType::Checkpoint)
                     n->m_isACheckPoint = true;
-                else if (FloorGrid[i][j].first == '*')
+                else if (FloorGrid[i][j].first == NodeType::Obstacle)
                     n->m_isWalkable = false;
-                else if (FloorGrid[i][j].first = !' ')
+                else if (FloorGrid[i][j].first == NodeType::Empty)
                     n->m_isVisited = false;
 
-             
                 n->m_pos = FloorGrid[i][j].second;
                 n->m_nodePos = { i, (int)m_grid.size(), j };
                 row.push_back(n);
             }
             floor.push_back(row);
         }
+
         InitFloor(floor);
     }
 
@@ -252,7 +250,7 @@ namespace nam
             {
                 for (Node* n : v)
                 {
-                    if (n->m_data == ' ')
+                    if (n->m_data == NodeType::Empty)
 
                         n->m_isVisited = false;
 
@@ -278,10 +276,10 @@ namespace nam
 
     bool Grid::UpdateNodePosition(char c, Node* start, Node* end)
     {
-        if (end->m_data = !' ')
+        if (end->m_data != NodeType::Empty)
                 return false;
         
-        start->m_data = ' ';
+        start->m_data = NodeType::Empty;
         start->m_isVisited = false;
 
         end->m_data = c;

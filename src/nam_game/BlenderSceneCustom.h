@@ -15,6 +15,10 @@ namespace Regexword
 	constexpr const char* MATERIAL = "M([0-9]+)";
 	constexpr const char* ROOM = "R([0-9]+)";
 
+	//for Monster behavior
+	constexpr const char* CHECKPOINT = "cp";
+	constexpr const char* PURSUITPOINT = "pp";
+
 	//Specific classes
 	constexpr const char* SAVE = "save";
 	constexpr const char* DOOR = "door";

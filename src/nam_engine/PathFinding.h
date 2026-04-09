@@ -3,6 +3,14 @@
 #include <ContainerSequential.h>
 #include <ContainerAdapter.h>
 #include <string>
+
+namespace NodeType
+{
+    constexpr char Empty = 'o';
+    constexpr char Obstacle = '*';
+    constexpr char Checkpoint = '|';
+}
+
 namespace nam
 {
 

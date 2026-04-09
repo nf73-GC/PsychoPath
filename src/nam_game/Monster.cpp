@@ -244,7 +244,7 @@ void Monster::MonsterFollow()
 		lookDir.y = 0.f;
 
 		mp_transform->LookToWorld(lookDir);
-		mp_transform->MoveWorld(CHRONO.GetScaledDeltaTime() * m_speed, _Forward, { 1, 0, 1 });
+		mp_transform->MoveWorld(m_speed * CHRONO.GetScaledDeltaTime(), _Forward, { 1, 0, 1 });
 	}
 }
 
@@ -280,7 +280,7 @@ void Monster::MonsterPursuit()
 	XMStoreFloat3(&dir, XMVector3Normalize(XMLoadFloat3(&dir)));
 	mp_transform->LookToWorld(dir);
 
-	mp_transform->MoveWorld(2 * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
+	mp_transform->MoveWorld(m_speed * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
 }
 
 bool Monster::PursitIsArrived()

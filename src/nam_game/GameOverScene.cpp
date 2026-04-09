@@ -61,7 +61,7 @@ void GameOverScene::Update()
 		}
 	}
 
-	float dt = CHRONO.GetScaledDeltaTime();
+	float dt = CHRONO.GetRealDeltaTime();
 
 	//Animation after Texts Display
 	if (m_animationBegin == false)

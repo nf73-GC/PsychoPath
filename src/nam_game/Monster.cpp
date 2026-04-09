@@ -12,7 +12,6 @@ void Monster::OnInit()
 
 	mp_mesh->LoadObj(L"../../res/Assets/Stalker/Stalker.obj");
 	mp_mesh->SetTexture((int)TagTexture::_Stalker);
-	//mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
 
 	MeshRendererComponent meshComp;
 	meshComp.SetMeshInstance(mp_mesh);
@@ -32,7 +31,7 @@ void Monster::OnStart()
 	else
 		mp_pathComp = nullptr;
 
-	m_stateManager.SetExclusiveActiveState(States::_IDLE);
+	m_stateManager.SetExclusiveActiveState(States::_PATROL);
 
 	m_afkTimer.ResetProgress();
 	m_dontSeePlayerTimer.ResetProgress();

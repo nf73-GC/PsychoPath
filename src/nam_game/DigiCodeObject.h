@@ -8,7 +8,6 @@ class DigiCodeObject : public GameObject
 	std::string m_CodeValues;
 	std::string m_Code;
 
-	
 	UnMap<int, GameObject* > m_buttons;
 public:
 	bool m_isActiveCode = false;

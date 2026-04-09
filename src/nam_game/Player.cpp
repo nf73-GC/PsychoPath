@@ -30,6 +30,7 @@ void Player::OnInit()
 
 	PhysicComponent pc;
 	pc.m_bounciness = 0.f;
+	pc.m_isKinematic = false;
 	AddComponent(pc);
 
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_HIDE,States::_DEATH });
@@ -64,7 +65,9 @@ void Player::OnInit()
 
 void Player::OnStart()
 {
-	SetPursuitMode(SaveManager::GetDatas().hasFlashlight);
+	SaveDatas& dat = SaveManager::GetDatas();
+
+	SetPursuitMode(dat.hasFlashlight);
 	m_batteryCount = 0;
 	GetComponent<PhysicComponent>().ResetVelocity(true, true, true);
 	m_isPaused = false;

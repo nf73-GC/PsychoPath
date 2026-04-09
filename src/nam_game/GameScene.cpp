@@ -24,10 +24,14 @@ void GameScene::Init()
 
 void GameScene::Start()
 {
+	APP->SetAmbientLightColor({ 1, 1, 1 });
 	AudioManager::PlayMusic("Ambient2", 1.f, true, false);
 
 	StartGameObjects();
 	SetActiveAllGameObjects(true);
+
+	SaveDatas& dat = SaveManager::GetDatas();
+	mp_player->mp_transform->SetWorldPosition(dat.playerPos);
 
 	if (mp_monster->mp_pathComp)
 	{
@@ -35,14 +39,14 @@ void GameScene::Start()
 		mp_monster->mp_transform->SetWorldPosition({ position.x, 1, position.z });
 	}
 
-	mp_player->mp_transform->SetWorldPosition({ 0, 1, 0 });
-
 	mp_monster->AddPursuitPoints(m_pursuitPoints);
 	mp_monster->ActivatePursuit();
 }
 
 void GameScene::Update()
 {
+	SaveManager::UpdateDisplay(CHRONO.GetRealDeltaTime());
+
 	if (Input::IsKeyDown('P'))
 	{
 		SaveManager::SaveDatasInFile();
@@ -72,7 +76,7 @@ void GameScene::CreateGridAndChunks()
 	Chunk* c1 = new Chunk(this);
 	m_chunks.push_back(c1);
 
-	BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
+	BlenderSceneCustom::Load(L"../../res/Blender/FinalScene/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/FinalScene/Textures/", c1);
 
 	float scaleNode = 0.5f;
 	float halfScaleNode = scaleNode * 0.5f;

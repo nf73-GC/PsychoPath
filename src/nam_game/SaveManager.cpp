@@ -83,8 +83,6 @@ void SaveManager::GetDatasFromFile()
 
 void SaveManager::GetNewDatas()
 {
-	m_saveDatas.playerPos = { 3.f, 1.f, 0.f };
-	m_saveDatas.inventory = {};
 }
 
 SaveDatas& SaveManager::GetDatas()

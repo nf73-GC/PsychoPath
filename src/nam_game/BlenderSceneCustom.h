@@ -29,6 +29,7 @@ namespace Regexword
 	constexpr const char* DOOR = "door";
 	constexpr const char* BATTERY = "battery";
 	constexpr const char* ENDSCREEN = "endscreen";
+	constexpr const char* DIGICODE = "digicode([0-9]+)";
 
 	//Specific behaviors
 	constexpr const char* LIGHT = "light";

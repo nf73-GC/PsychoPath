@@ -23,7 +23,7 @@ private:
 	float m_height = 2.f;
 	float m_speed = 1.5f;
 	float m_fov = XM_PIDIV4;
-	float m_visionRange = 10.f;
+	float m_visionRange = 7.5f;
 
 	//Seeking
 	Timer m_afkTimer; 

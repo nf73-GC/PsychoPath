@@ -10,9 +10,7 @@ void DigiCodeObject::OnInit()
 	Mesh* p_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	p_mesh->BuildBox({ 0.05f, 0.05f, 0.05f }, { 0.5f, 0.5f, 0.5f, 1 });
 
-
 	mp_codeInterface = GetScene()->CreateGameObject<UIObject>();
-
 
 	for (int i = 0; i < 10; i++)
 	{
@@ -31,8 +29,6 @@ void DigiCodeObject::OnInit()
 				this->m_CodeValues += std::to_string(i);
 			});
 		go->AddComponent(ic);
-
-	
 
 		go->AddBoxCollider((int)TagCollision::_Decor);
 		m_buttons[i] = go;
@@ -148,6 +144,7 @@ void DigiCodeObject::OnUpdate()
 		if (m_CodeValues == m_Code)
 		{
 			m_isActiveCode = false;
+
 			InteractComponent& ic = m_door->GetComponent<InteractComponent>();
 			ic.InitInteract([this, &ic]()
 				{
@@ -158,7 +155,7 @@ void DigiCodeObject::OnUpdate()
 		else
 			m_CodeValues.clear();
 	}
-	std::string codeValue = "code : " + m_CodeValues;
+	std::string codeValue = "Code : " + m_CodeValues;
 	mp_codeInterface->mp_text->SetText(codeValue);
 }
 
@@ -169,7 +166,6 @@ void DigiCodeObject::InitClosestDoor()
 
 	for (GameObject * go : GetScene()->GetAllGameObjects())
 	{
-
 		std::regex pattern("door");
 		if (std::regex_search(go->m_name, pattern))
 		{
@@ -180,7 +176,7 @@ void DigiCodeObject::InitClosestDoor()
 
 			if (squaredDist < smallestSquaredDist)
 			{
-				closestDoor = (Door *)go;
+				closestDoor = (Door*)go;
 				smallestSquaredDist = squaredDist;
 			}
 		}

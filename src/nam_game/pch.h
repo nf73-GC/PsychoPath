@@ -29,6 +29,7 @@ enum class TagTexture : size
 	_Inventory,
 	_SprintBar,
 	_BatteryCharge,
+	_Stalker
 };
 
 enum class TagCollision : size

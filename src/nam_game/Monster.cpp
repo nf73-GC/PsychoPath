@@ -10,15 +10,9 @@ void Monster::OnInit()
 	m_animTimer.Init(1.f);
 	mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 
-	float eyeHeight = m_height * 0.5f - 0.25f;
-	for (int x = -1; x < 2; x += 2)
-	{
-		mp_mesh->BuildIcoSphere(0.1f, 3, { 1, 1, 1, 1 }, { (float)x * 0.15f, eyeHeight, 0.25f });
-		mp_mesh->BuildIcoSphere(0.075f, 3, { 0, 0, 0, 1 }, { (float)x * 0.15f, eyeHeight, 0.3f });
-	}
-
-	mp_mesh->BuildCapsule(0.25f, 10, 10, m_height, { 0, 0, 1, 1 });
-	mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
+	mp_mesh->LoadObj(L"../../res/Assets/Stalker/Stalker.obj");
+	mp_mesh->SetTexture((int)TagTexture::_Stalker);
+	//mp_mesh->SetMaterialTag((int)TagMaterial::_MONSTER);
 
 	MeshRendererComponent meshComp;
 	meshComp.SetMeshInstance(mp_mesh);
@@ -38,7 +32,7 @@ void Monster::OnStart()
 	else
 		mp_pathComp = nullptr;
 
-	m_stateManager.SetExclusiveActiveState(States::_PATROL);
+	m_stateManager.SetExclusiveActiveState(States::_IDLE);
 
 	m_afkTimer.ResetProgress();
 	m_dontSeePlayerTimer.ResetProgress();
@@ -161,7 +155,7 @@ void Monster::OnCollision(u32 self, u32 other, const CollisionInfo& collisionInf
 
 			m_stateManager.SetExclusiveActiveState(States::_IDLE);
 
-			MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
+			//MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 			//GetComponent<PhysicComponent>().m_isKinematic = true;
 			gameObject->SetActive(false);
 			m_isPlayerCaught = true;
@@ -187,11 +181,11 @@ void Monster::SetSeek(bool state)
 
 	if (m_seek)
 	{
-		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
+		//MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 0.25f, 0.25f });
 	}
 	else
 	{
-		MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
+		//MATERIAL_MANAGER.ChangeMaterial((int)TagMaterial::_MONSTER, -1, -1, { 1, 1, 1 });
 		m_afkTimer.ResetProgress();
 	}
 
@@ -361,7 +355,7 @@ void Monster::HandleJumpscareAnimation()
 	float ratio = m_animTimer.GetProgress() / m_animTimer.GetTargetTime();
 	float distanceFromPlayer = 0.5f + powf((1 - ratio), 4) * 0.5f;
 
-	float offsetY = -GetComponent<MeshRendererComponent>().mp_mesh->m_extend.y * 0.75f;
+	float offsetY = -GetComponent<MeshRendererComponent>().mp_mesh->m_extend.y * 1.1f;
 
 	XMVECTOR toCamV = XMLoadFloat3(&p_cam->mp_transform->GetLocalAxis(_Forward));
 	XMVECTOR camUpV = XMLoadFloat3(&p_cam->mp_transform->GetLocalAxis(_Up));
@@ -369,7 +363,7 @@ void Monster::HandleJumpscareAnimation()
 	XMFLOAT3 camPos = p_cam->mp_transform->GetWorldPosition();
 
 	float shakeIntensity = 0.05f;
-	XMFLOAT3 randomShake = { Rng::Float(-1.f, 1.f) * shakeIntensity, Rng::Float(-1.f, 1.f) * shakeIntensity, Rng::Float(-1.f, 1.f) * shakeIntensity };
+	XMFLOAT3 randomShake = { Rng::Float(-1.f, 1.f) * shakeIntensity +0.1f, Rng::Float(-1.f, 1.f) * shakeIntensity, Rng::Float(-1.f, 1.f) * shakeIntensity };
 	XMVECTOR randomShakeV = XMLoadFloat3(&randomShake);
 
 	XMVECTOR monsterPosV = XMLoadFloat3(&camPos) + XMVectorScale(toCamV, distanceFromPlayer) + camUpV * offsetY + randomShakeV;

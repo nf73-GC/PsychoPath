@@ -7,6 +7,7 @@
 #include "Chunk.h"
 #include "Room.h"
 #include "PathFinding.h"
+#include "DigiCodeObject.h"
 
 void TestSceneTeddy::Init()
 {
@@ -41,14 +42,22 @@ void TestSceneTeddy::Init()
 	object->AddBoxCollider();
 	object->mp_transform->SetWorldPosition({ 9,2,0 });
 
+	Door* door = CreateGameObject<Door>();
+	door->SetProperties({ 0.5f,1,0.1 }, true, true, XM_PIDIV2, 1, false);
+	door->mp_transform->SetWorldPosition({ 8,0,3 });
+	door->m_name = "door";
 	InteractComponent ic;
-	object->AddComponent(ic);
+	door->AddComponent(ic);
 
+	DigiCodeObject* digicode = CreateGameObject< DigiCodeObject>();
+	digicode->InitCode("0000");
+	digicode->m_isActiveCode = true;
 	CreateGridChunks();
 	mp_monster = CreateGameObject<Monster>();
 	PathFindingComponent pc;
 	pc.InitPathfinding(m_Grid, 1);
 	mp_monster->AddComponent(pc);
+
 
 }
 
@@ -63,6 +72,7 @@ void TestSceneTeddy::Start()
 	{
 		XMFLOAT3 position = mp_monster->mp_pathComp->SetStartPosition(0, 36, 1);
 		mp_monster->mp_transform->SetWorldPosition({ position.x,1,position.z });
+
 	}
 	APP->SetAmbientLightColor({ 1, 1, 1 });
 
@@ -107,6 +117,8 @@ void TestSceneTeddy::LoadAsset()
 	AudioManager::LoadSound("Laughs", "../../res/Sfx/laughs.wav", 4.f);
 
 	APP->LoadTexture(L"../../res/Font Sheets/sen.dds", (int)TagTexture::_FontSen, false);
+
+	APP->LoadTexture(L"../../res/Assets/Stalker/Monster_Base_Color.dds", (int)TagTexture::_Stalker, false);
 }
 
 void TestSceneTeddy::CreateGridChunks()

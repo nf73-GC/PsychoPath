@@ -24,11 +24,23 @@ void Door::OnStart()
 
 	m_pivotPoint = mp_transform->GetWorldPosition();
 
-	XMFLOAT3 right = (mp_transform->GetLocalAxis(LocalAxis::_Right));
+	XMFLOAT3 axis = {};
+	float halfSize = -1;
 
-	m_pivotPoint.x += right.x * pivotSens * m_dims.width * 0.5f;
-	m_pivotPoint.y += right.y * pivotSens * m_dims.width * 0.5f;
-	m_pivotPoint.z += right.z * pivotSens * m_dims.width * 0.5f;
+	if (m_dims.width > m_dims.depth)
+	{
+		axis = mp_transform->GetLocalAxis(LocalAxis::_Right); // X
+		halfSize = m_dims.width * 0.5f;
+	}
+	else
+	{
+		axis = mp_transform->GetLocalAxis(LocalAxis::_Forward); // Z
+		halfSize = m_dims.depth * 0.5f;
+	}
+
+	m_pivotPoint.x += axis.x * pivotSens * halfSize;
+	m_pivotPoint.y += axis.y * pivotSens * halfSize;
+	m_pivotPoint.z += axis.z * pivotSens * halfSize;
 }
 
 void Door::OnUpdate()
@@ -61,8 +73,6 @@ void Door::OnDestroy()
 
 void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, float maxAngle, float animDuration, bool canOpen)
 {
-	_ASSERT(!HasComponent<MeshRendererComponent>() && "Door Already Setted");
-
 	m_dims = dimensions;
 
 	m_rightPivot = rightPivot;
@@ -72,6 +82,9 @@ void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, flo
 
 	if (animDuration > 0)
 		m_animTimer.SetTargetTime(animDuration);
+
+	if (HasComponent<MeshRendererComponent>())
+		return;
 
 	Mesh* mp_mesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	mp_mesh->BuildBox({ m_dims.width, m_dims.height, m_dims.depth }, { 1, 1, 1, 1 });

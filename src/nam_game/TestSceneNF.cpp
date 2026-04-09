@@ -76,8 +76,7 @@ void TestSceneNF::Init()
 	Door* p_door = CreateGameObject<Door>();
 	p_door->SetTag((int)TagObject::_Door_Closed);
 	p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f, false);
-	p_door->mp_transform->SetWorldPosition({ 14.f, 1, 5 });
-	p_door->mp_transform->SetWorldYPR({ 0, 0, 0 });
+	p_door->mp_transform->SetWorldPosition({ 8.f, 1, 0.f });
 
 	p_door->AddComponent<InteractComponent>(InteractComponent());
 	InteractComponent& ic = p_door->GetComponent<InteractComponent>();
@@ -85,6 +84,8 @@ void TestSceneNF::Init()
 	ic.m_indicatorColor = { 1, 0, 0, 0.75f };
 	ic.InitInteract([this, p_door, &ic]()
 		{
+			p_door->CanOpen(true);
+
 			if(mp_player->GetInventory().HasItem(ItemListName::Blue_Key))
 			{
 				AudioManager::PlaySound("DoorOpenLocked");

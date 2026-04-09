@@ -23,13 +23,15 @@ namespace Regexword
 	//Specific classes
 	constexpr const char* FLASHLIGHT = "flashlight";
 	constexpr const char* FIRST_KEY = "firstkey";
-	constexpr const char* LOCKER = "locker";
+	constexpr const char* LOCKER = "Locker";
 	constexpr const char* EQUATION_SHEET = "equationsheet";
 	constexpr const char* SAVE = "save";
 	constexpr const char* DOOR = "door";
 	constexpr const char* BATTERY = "battery";
+	constexpr const char* ENDSCREEN = "endscreen";
 
 	//Specific behaviors
+	constexpr const char* LIGHT = "light";
 	constexpr const char* TRIGGER = "trigger";
 	constexpr const char* COLLIDER = "P";
 	constexpr const char* NOREPULSE = "NR";
@@ -60,6 +62,7 @@ private:
 	static void HandleTagFloor(std::string name, GameObject* p_go);
 	static void HandleTagWall(std::string name, GameObject* p_go);
 
+	static void HandleLight(std::string name, GameObject* p_go);
 	static void HandlePathCheckpoint(GameScene* gs, std::string name, GameObject*& p_go);
 	static void HandlePursuitPoint(GameScene* gs, std::string name, GameObject* p_go);
 

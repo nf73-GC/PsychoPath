@@ -20,7 +20,7 @@ void Player::OnInit()
 
 	MeshRendererComponent meshComp;
 	Mesh* p_mesh = meshComp.CreateMeshInstance();
-	m_size = { 0.5f, 1.75f, 0.5f };
+	m_size = { 0.5f, 1.5f, 0.5f };
 	p_mesh->BuildBox(m_size, { 0, 0, 1, 1 });
 	p_mesh->SetVisibilty(false);
 
@@ -30,7 +30,7 @@ void Player::OnInit()
 
 	PhysicComponent pc;
 	pc.m_bounciness = 0.f;
-	pc.m_isKinematic = false;
+	pc.m_isKinematic = true;
 	AddComponent(pc);
 
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_HIDE,States::_DEATH });

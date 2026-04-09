@@ -64,6 +64,27 @@ namespace nam
 		return n->m_pos;
 	}
 
+	XMFLOAT3& PathFindingComponent::SetStartPosition(XMFLOAT3 pos)
+	{
+		if (mp_position != nullptr)
+		{
+			Node* node = mp_grid->GetNodesFromID(m_id);
+
+			if (node != nullptr)
+			{
+				node->m_id = 0;
+				node->m_isWalkable = true;
+			}
+		}
+
+		Node* n = mp_grid->GetNearestNode(pos);
+		n->m_id = m_id;
+		mp_position = n;
+		StartNewCheckpoint();
+
+		return n->m_pos;
+	}
+
 	void PathFindingComponent::SetPosition(size_t floor, size_t col, size_t row)
 	{
 		mp_position = mp_grid->GetNode(floor, col, row);

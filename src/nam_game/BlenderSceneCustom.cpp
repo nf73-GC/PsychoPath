@@ -16,6 +16,7 @@
 #include "Battery.h"
 #include "Locker.h"
 #include "FlashlightCollectible.h"
+#include "EndscreenTrigger.h"
 
 #include "InteractComponent.h"
 
@@ -158,6 +159,8 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
         HandleTexture(obj, p_mesh, textureFolder);
         HandleCollider(name, p_go, boundingBox);
     
+        HandleLight(name, p_go);
+
         HandleTagFloor(name, p_go);
         HandleTagWall(name, p_go);
 
@@ -239,6 +242,11 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
     {
         Battery* p_battery = s->CreateGameObject<Battery>();
         p_ref = p_battery;
+    }
+    else if (hasName(Regexword::ENDSCREEN, name))
+    {
+        EndscreenTrigger* t = s->CreateGameObject<EndscreenTrigger>();
+        p_ref = t;
     }
     else
     {
@@ -400,6 +408,19 @@ void BlenderSceneCustom::HandleTagWall(std::string name, GameObject* p_go)
     if (std::regex_search(name, patternTagWall))
     {
         p_go->SetTag((int)TagObject::_WallPaper);
+    }
+}
+
+void BlenderSceneCustom::HandleLight(std::string name, GameObject* p_go)
+{
+    std::regex patternLight(Regexword::LIGHT);
+
+    if (std::regex_search(name, patternLight))
+    {
+        LightComponent lc;
+        Light* p_light = lc.CreateLightInstance();
+        p_light->SetToPointLight(1.f, { 0, 0, 0 }, 5.f, { 1, 1, 1 });
+        p_go->AddComponent(lc);
     }
 }
 

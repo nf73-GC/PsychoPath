@@ -7,6 +7,7 @@
 #include "BlenderSceneCustom.h"
 
 #include "SaveManager.h"
+#include "EndscreenTrigger.h"
 
 void GameScene::Init()
 {
@@ -24,7 +25,7 @@ void GameScene::Init()
 
 void GameScene::Start()
 {
-	APP->SetAmbientLightColor({ 1, 1, 1 });
+	APP->SetAmbientLightColor({ 0, 0, 0 });
 	AudioManager::PlayMusic("Ambient2", 1.f, true, false);
 
 	StartGameObjects();
@@ -35,12 +36,12 @@ void GameScene::Start()
 
 	if (mp_monster->mp_pathComp)
 	{
-		XMFLOAT3 position = mp_monster->mp_pathComp->SetStartPosition(0, 36, 1);
+		XMFLOAT3 position = mp_monster->mp_pathComp->SetStartPosition({68.f, 0.36f, -0.3f});
 		mp_monster->mp_transform->SetWorldPosition({ position.x, 1, position.z });
 	}
 
 	mp_monster->AddPursuitPoints(m_pursuitPoints);
-	mp_monster->ActivatePursuit();
+	//mp_monster->ActivatePursuit();
 }
 
 void GameScene::Update()
@@ -64,6 +65,7 @@ void GameScene::Update()
 
 void GameScene::End()
 {
+	Input::ShowMouse();
 }
 
 Grid* GameScene::GetGrid() const

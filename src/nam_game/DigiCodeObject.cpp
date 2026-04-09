@@ -50,8 +50,9 @@ void DigiCodeObject::OnInit()
 	AddBoxCollider((int)TagCollision::_Decor);
 
 	XMFLOAT2 textPosition = WINDOW->GetCenter(true);
-	textPosition.y += 1;
-	mp_codeInterface->CreateText(textPosition, " ", 1, { 0,0,0,0.75f });
+	textPosition.x += textPosition.x * 0.65f;
+	textPosition.y -= textPosition.y *0.75f;
+	mp_codeInterface->CreateText(textPosition, " ", 2, { 0,0,0,0.75f });
 
 	mp_codeInterface->SetActive(false);
 }

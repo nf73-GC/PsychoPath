@@ -49,6 +49,7 @@ namespace nam
 
 		void SetKerning(float kerning);
 		void SetCharacterSize(DirectX::XMFLOAT2 size);
+		void SetOpacity(float val);
 	};
 }
 

@@ -141,4 +141,10 @@ namespace nam
 		m_characterSize = size;
 		SetText(m_currentText);
 	}
+
+	void Text::SetOpacity(float val)
+	{
+		m_color = { m_color.x, m_color.y, m_color.z, val };
+		SetText(m_currentText);
+	}
 }

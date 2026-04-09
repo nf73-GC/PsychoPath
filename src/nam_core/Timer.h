@@ -32,6 +32,9 @@ namespace nam
 		void SetTargetTime(float time);
 		bool IsTargetReached() const;
 
+		//Give the ratio of the progression between 0 and 1
+		const float GetRatioProgress() const;
+
 		std::string GetDisplay() const;
 	};
 }

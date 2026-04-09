@@ -88,4 +88,9 @@ namespace nam
 		m_size = { radius * 2.f, radius * 2.f };
 		AddToGlobalMesh(vertices, indices, { offset.x, offset.y, 0 }, { 0, 0, 0 });
 	}
+
+	void Sprite::SetOpacity(float value)
+	{
+		SetColor({ m_color.x, m_color.y, m_color.z, value });
+	}
 }

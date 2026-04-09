@@ -22,6 +22,8 @@ namespace nam
 		//If erase == true, the vertices and indices will be cleared before
 		void BuildRect(DirectX::XMFLOAT2 size, DirectX::XMFLOAT4 color, bool erase = false, DirectX::XMFLOAT2 offset = { 0, 0 }, float roll = 0);
 		void BuildCircle(float radius, int stacks, DirectX::XMFLOAT4 color, DirectX::XMFLOAT2 offset = { 0, 0 });
+
+		void SetOpacity(float value);
 	};
 }
 

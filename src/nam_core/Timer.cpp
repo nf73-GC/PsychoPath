@@ -84,6 +84,24 @@ namespace nam
 			return m_progress <= 0;
 	}
 
+	const float Timer::GetRatioProgress() const
+	{
+		if (m_countdownMode == false)
+		{
+			if (m_targetTime == 0)
+				return -1;
+
+			return std::clamp(m_progress / m_targetTime, 0.f, 1.f);
+		}
+		else
+		{
+			if (m_progress == 0)
+				return -1;
+
+			return std::clamp(m_targetTime / m_progress, 0.f, 1.f);
+		}
+	}
+
 	std::string Timer::GetDisplay() const
 	{
 		std::string txt = "";

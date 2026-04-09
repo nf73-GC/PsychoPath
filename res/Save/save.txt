@@ -1,2 +1,2 @@
-Position 4.23915 1.125 -0.379875
+Position 7.04755 1.125 0.141774
 Inventory END

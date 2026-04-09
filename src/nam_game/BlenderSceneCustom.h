@@ -22,11 +22,14 @@ namespace Regexword
 	//Specific classes
 	constexpr const char* SAVE = "save";
 	constexpr const char* DOOR = "door";
+	constexpr const char* BATTERY = "battery";
 
 	//Specific behaviors
-	constexpr const char* TRIGGER = "TRIGGER";
+	constexpr const char* TRIGGER = "trigger";
 	constexpr const char* COLLIDER = "P";
-	constexpr const char* NO_MESH = "NOMESH";
+	constexpr const char* NOREPULSE = "NR";
+
+	constexpr const char* NO_MESH = "nomesh";
 
 	//Tags to set
 	constexpr const char* FLOOR = "floor";

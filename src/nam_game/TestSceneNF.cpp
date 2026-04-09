@@ -47,20 +47,6 @@ void TestSceneNF::Init()
 
 		mp_noise->SetNoiseComponent("Oof", 2.f, 15.f);
 	}*/
-
-	{
-		Collectible* o = CreateGameObject<Collectible>();
-
-		MeshRendererComponent meshComp;
-		Mesh* p_mesh = meshComp.CreateMeshInstance();
-		p_mesh->BuildIcoSphere(0.25f, 4, { 0, 1, 1, 1 });
-		p_mesh->SetTexture((int)TagTexture::_Wood);
-		o->AddComponent(meshComp);
-		o->SetProperties(ItemListName::Blue_Key, ItemListDesc::Blue_Key, false);
-
-		o->mp_transform->SetWorldPosition({ 3, 1, 0 });
-	}
-
 	{
 		Battery* b = CreateGameObject<Battery>();
 
@@ -73,28 +59,28 @@ void TestSceneNF::Init()
 		b->mp_transform->SetWorldPosition({6, 1, 0 });
 	}
 
-	Door* p_door = CreateGameObject<Door>();
-	p_door->SetTag((int)TagObject::_Door_Closed);
-	p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f, false);
-	p_door->mp_transform->SetWorldPosition({ 8.f, 1, 0.f });
+	//Door* p_door = CreateGameObject<Door>();
+	//p_door->SetTag((int)TagObject::_Door_Closed);
+	//p_door->SetProperties({ 0.5f, 2, 0.1f }, true, true, XM_PIDIV2, 1.f, false);
+	//p_door->mp_transform->SetWorldPosition({ 8.f, 1, 0.f });
 
-	p_door->AddComponent<InteractComponent>(InteractComponent());
-	InteractComponent& ic = p_door->GetComponent<InteractComponent>();
-	ic.m_indicator = "x";
-	ic.m_indicatorColor = { 1, 0, 0, 0.75f };
-	ic.InitInteract([this, p_door, &ic]()
-		{
-			if(mp_player->GetInventory().HasItem(ItemListName::Blue_Key))
-			{
-				AudioManager::PlaySound("DoorOpenLocked");
-				ic.m_indicator = "o";
-				ic.m_indicatorColor = ic.m_defaultColor;
-				mp_player->GetInventory().UseItem(ItemListName::Blue_Key);
-				p_door->CanOpen(true);
-			}
+	//p_door->AddComponent<InteractComponent>(InteractComponent());
+	//InteractComponent& ic = p_door->GetComponent<InteractComponent>();
+	//ic.m_indicator = "x";
+	//ic.m_indicatorColor = { 1, 0, 0, 0.75f };
+	//ic.InitInteract([this, p_door, &ic]()
+	//	{
+	//		if(mp_player->GetInventory().HasItem(ItemListName::FirstKey))
+	//		{
+	//			AudioManager::PlaySound("DoorOpenLocked");
+	//			ic.m_indicator = "o";
+	//			ic.m_indicatorColor = ic.m_defaultColor;
+	//			mp_player->GetInventory().UseItem(ItemListName::FirstKey);
+	//			p_door->CanOpen(true);
+	//		}
 
-			p_door->ToggleDoor();
-		});
+	//		p_door->ToggleDoor();
+	//	});
 
 	CreateTestChunks();
 }
@@ -151,7 +137,7 @@ void TestSceneNF::CreateTestChunks()
 	m_chunks[0] = c1;
 
 	//Proto
-	BlenderSceneCustom::Load(L"../../res/Blender/scene_testFlow.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
+	BlenderSceneCustom::Load(L"../../res/Blender/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/Textures/", c1);
 
 	//Final
 	//BlenderSceneCustom::Load(L"../../res/Blender/FinalScene/scene_test.json", (size)TagScene::_Main, L"../../res/Blender/FinalScene/Textures/", c1);

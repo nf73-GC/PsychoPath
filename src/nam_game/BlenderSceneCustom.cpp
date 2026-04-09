@@ -13,6 +13,9 @@
 
 #include "SavePoint.h"
 #include "Door.h"
+#include "Battery.h"
+
+#include "InteractComponent.h"
 
 static int TexturesLoaded = 0;
 inline void MakeCustomGeometry(
@@ -136,7 +139,6 @@ std::vector<GameObject*> BlenderSceneCustom::Load(std::wstring jsonPath, size ta
         std::string name = obj.value("n", "Unnamed");
 
         GameObject* p_go = HandleGameObjectType(p_scene, name);
-        p_go->m_name = name;
 
         HandleTransform(obj, p_go);
 
@@ -177,11 +179,34 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
     else if (hasName(Regexword::DOOR, name))
     {
         Door* p_door = s->CreateGameObject<Door>();
+
+        bool right = false;
+        if (hasName("rPivot", name))
+            right = true;
+        
+        bool locked = false;
+        if (hasName("locked", name))
+            locked = true;
+
+        p_door->SetProperties({ 0, 0, 0 }, right, false, XM_PIDIV2, 0.75f, !locked);
+
+        InteractComponent& ic = p_door->GetComponent<InteractComponent>();
+        ic.InitInteract([p_door, &ic]()
+    	    {
+    		    p_door->ToggleDoor();
+    	    });
+
         p_ref = p_door;
+    }
+    else if (hasName(Regexword::BATTERY, name))
+    {
+        Battery* p_battery = s->CreateGameObject<Battery>();
+        p_ref = p_battery;
     }
     else
     {
         p_ref = s->CreateGameObject<GameObject>();
+        p_ref->m_name = name;
     }
 
     return p_ref;
@@ -307,6 +332,11 @@ void BlenderSceneCustom::HandleCollider(std::string name, GameObject* p_go, cons
         }
         else
         {
+            std::regex patternNoPhysic(Regexword::NOREPULSE);
+
+            if (std::regex_search(name, patternNoPhysic))
+                return;
+
             PhysicComponent pc;
             pc.m_bounciness = 0.f;
             pc.m_isKinematic = true;

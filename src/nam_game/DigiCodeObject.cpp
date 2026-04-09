@@ -61,7 +61,6 @@ void DigiCodeObject::OnStart()
 
 	bool positionOnX = (dim.x < dim.z);
 
-
 	XMFLOAT3 basePos = mp_transform->GetWorldPosition();
 
 	float spacingX = dim.x * 0.90f;

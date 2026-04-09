@@ -17,6 +17,7 @@
 #include "Locker.h"
 #include "FlashlightCollectible.h"
 #include "EndscreenTrigger.h"
+#include "PursuitTrigger.h"
 
 #include "DigiCodeObject.h"
 
@@ -239,6 +240,11 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
     	    });
 
         p_ref = p_door;
+    }
+    else if (hasName(Regexword::TRIGGER_PURSUIT, name))
+    {
+        PursuitTrigger* p = s->CreateGameObject<PursuitTrigger>();
+        p_ref = p;
     }
     else if (hasName(Regexword::DIGICODE, name))
     {

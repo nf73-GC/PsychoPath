@@ -352,9 +352,9 @@ void Monster::HandleJumpscareAnimation()
 {
 	GameObject* p_cam = APP->GetCamera();
 	float ratio = m_animTimer.GetProgress() / m_animTimer.GetTargetTime();
-	float distanceFromPlayer = 0.5f + powf((1 - ratio), 4) * 0.5f;
+	float distanceFromPlayer = 0.4f + powf((1 - ratio), 4) * 0.5f;
 
-	float offsetY = -GetComponent<MeshRendererComponent>().mp_mesh->m_extend.y * 1.1f;
+	float offsetY = -GetComponent<MeshRendererComponent>().mp_mesh->m_extend.y * 1.0f;
 
 	XMVECTOR toCamV = XMLoadFloat3(&p_cam->mp_transform->GetLocalAxis(_Forward));
 	XMVECTOR camUpV = XMLoadFloat3(&p_cam->mp_transform->GetLocalAxis(_Up));

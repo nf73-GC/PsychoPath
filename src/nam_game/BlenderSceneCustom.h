@@ -33,7 +33,7 @@ namespace Regexword
 
 	//Specific behaviors
 	constexpr const char* LIGHT = "light";
-	constexpr const char* TRIGGER = "trigger";
+	constexpr const char* TRIGGER_PURSUIT = "triggerpursuit";
 	constexpr const char* COLLIDER = "P";
 	constexpr const char* NOREPULSE = "NR";
 

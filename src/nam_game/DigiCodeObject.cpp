@@ -36,7 +36,7 @@ void DigiCodeObject::OnInit()
 	MeshRendererComponent mrc;
 
 	Mesh* p_digicodeMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	p_digicodeMesh->BuildBox({ 0.1f, 0.5f, 0.5f }, { 1, 1, 1, 1 });
+	p_digicodeMesh->BuildBox({ 0.5f, 0.5f, 0.01f }, { 1, 1, 1, 1 });
 	p_digicodeMesh->SetTexture((int)TagTexture::_Floor);
 	mrc.SetMeshInstance(p_digicodeMesh);
 
@@ -63,16 +63,16 @@ void DigiCodeObject::OnStart()
 
 	XMFLOAT3 basePos = mp_transform->GetWorldPosition();
 
-	float spacingX = dim.x * 0.90f;
+	float spacingX = dim.x * 0.30f;
 	float spacingY = dim.y * 0.20f;
-	float spacingZ = dim.z * 0.90f;
+	float spacingZ = dim.z * 0.30f;
 
 	float depthOffsetX = dim.x * 0.10f;
 	float depthOffsetZ = dim.z * 0.10f;
 
-	float startx = dim.x + dim.x * 0.7f;
+	float startx =  dim.x * 0.6f;
 	float starty = dim.y - dim.y * 0.7f;
-	float startz = dim.z + dim.z * 0.7f;
+	float startz = dim.z - dim.z * 0.40f;
 
 	for (int i = 0; i < 3; i++)
 	{
@@ -83,17 +83,16 @@ void DigiCodeObject::OnStart()
 			if (positionOnX)
 			{
 
-				pos.x -= depthOffsetZ;
+				pos.x -= depthOffsetX;
 				pos.y += starty - i * spacingY;
-				pos.z += startx - j * spacingX ;
+				pos.z += startz - j * spacingZ ;
 
 			}
 			else
 			{
-
-				pos.x -= startz - j * spacingZ ;
+				pos.x -= startx - j * spacingX;
 				pos.y += starty - i * spacingY;
-				pos.z += depthOffsetX;
+				pos.z += depthOffsetZ;
 			}
 
 			m_buttons[i * 3 + j]->mp_transform->SetWorldPosition(pos);
@@ -106,15 +105,15 @@ void DigiCodeObject::OnStart()
 
 				pos.x -= depthOffsetZ;
 				pos.y += starty - 3 * spacingY;
-				pos.z += startx - 2 * spacingX;
+				pos.z += startz - 2 * spacingZ;
 
 			}
 			else
 			{
 
-				pos.x -= startz - 2 * spacingX;
+				pos.x += startx - 2 * spacingX;
 				pos.y += starty - 3 * spacingY;
-				pos.z += depthOffsetX;
+				pos.z += depthOffsetZ;
 			}
 
 			m_buttons[0]->mp_transform->SetWorldPosition(pos);

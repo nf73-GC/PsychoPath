@@ -13,14 +13,14 @@ void TestSceneTeddy::Init()
 {
 	LoadAsset();
 
-	AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
-	AudioManager::LoadSound("Oof", "../../res/Sfx/Oof.mp3", 1.f);
+	//AudioManager::LoadSound("Vine", "../../res/Sfx/vineboom.ogg", 1.f);
+	//AudioManager::LoadSound("Oof", "../../res/Sfx/Oof.mp3", 1.f);
 
-	AudioManager::LoadMusic("Windfall", "../../res/Musics/Windfall.mp3");
-	AudioManager::LoadMusic("SkyHigh", "../../res/Musics/Skyhigh.mp3");
+	//AudioManager::LoadMusic("Windfall", "../../res/Musics/Windfall.mp3");
+	//AudioManager::LoadMusic("SkyHigh", "../../res/Musics/Skyhigh.mp3");
 
-	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);
-	MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
+	//MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_METAL, 0.f, 0.5f);
+	//MATERIAL_MANAGER.CreateMaterial((int)TagMaterial::_MONSTER, 0.f, 0.f, { 1, 1, 1 });
 
 	mp_player = CreateGameObject<Player>();
 

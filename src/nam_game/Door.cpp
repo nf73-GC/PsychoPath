@@ -22,6 +22,8 @@ void Door::OnInit()
 
 void Door::OnStart()
 {
+	m_canOpen = m_canOpenFirst;
+
 	if (m_dims.width == 0 && m_dims.depth == 0)
 	{
 		Mesh* p_mesh = GetComponent<MeshRendererComponent>().mp_mesh;
@@ -87,6 +89,7 @@ void Door::SetProperties(Dimensions dimensions, bool rightPivot, bool inner, flo
 	m_inner = inner;
 	m_maxAngle = maxAngle;
 	m_canOpen = canOpen;
+	m_canOpenFirst = canOpen;
 
 	if (animDuration > 0)
 		m_animTimer.SetTargetTime(animDuration);

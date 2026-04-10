@@ -386,7 +386,7 @@ void Player::SwitchHideState()
 			return;
 
 		if (p_monster->m_stateManager.IsActiveState(Monster::States::_FOLLOW))
-			p_monster->m_stateManager.SetExclusiveActiveState(Monster::States::_PATROL);
+			p_monster->ToPatrol();
 	}
 		
 	m_stateManager.DesactivateState(States::_HIDE);

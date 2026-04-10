@@ -36,6 +36,7 @@ namespace Regexword
 	constexpr const char* TRIGGER_PURSUIT = "triggerpursuit";
 	constexpr const char* COLLIDER = "P";
 	constexpr const char* NOREPULSE = "NR";
+	constexpr const char* NOPATH = "nopath";
 
 	constexpr const char* NO_MESH = "nomesh";
 

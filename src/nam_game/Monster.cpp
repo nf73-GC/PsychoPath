@@ -81,13 +81,7 @@ void Monster::OnUpdate()
 	{
 		if (m_dontSeePlayerTimer.IsTargetReached())
 		{
-			if (m_stateManager.IsActiveState(States::_FOLLOW))
-			{
-				AudioManager::PlayMusic("Ambient2", 1.f, true, false);
-				m_stateManager.SetExclusiveActiveState(States::_PATROL);
-			}
-			
-			SetSeek(false);
+			ToPatrol();
 			return;
 		}
 
@@ -276,6 +270,17 @@ void Monster::MonsterPursuit()
 	XMStoreFloat3(&dir, XMVector3Normalize(XMLoadFloat3(&dir)));
 	mp_transform->LookToWorld(dir);
 	mp_transform->MoveWorld(m_speed * CHRONO.GetScaledDeltaTime(), LocalAxis::_Forward);
+}
+
+void Monster::ToPatrol()
+{
+	if (m_stateManager.IsActiveState(States::_FOLLOW))
+	{
+		AudioManager::PlayMusic("Ambient2", 1.f, true, false);
+		m_stateManager.SetExclusiveActiveState(States::_PATROL);
+	}
+
+	SetSeek(false);
 }
 
 bool Monster::PursitIsArrived()

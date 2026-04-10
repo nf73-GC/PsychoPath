@@ -121,6 +121,9 @@ void GameScene::CreateGridAndChunks()
 			{
 				Mesh* p_mesh = go->GetComponent<MeshRendererComponent>().mp_mesh;
 
+				if (p_mesh == nullptr)
+					continue;
+
 				XMFLOAT3 goPos = go->mp_transform->GetWorldPosition();
 				XMVECTOR goPosV = XMLoadFloat3(&goPos);
 

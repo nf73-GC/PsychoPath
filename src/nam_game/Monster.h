@@ -59,6 +59,7 @@ public:
 
 	void MonsterPursuit();
 
+	void ToPatrol();
 
 	bool PursitIsArrived();
 

@@ -52,6 +52,7 @@ void TestSceneTeddy::Init()
 	DigiCodeObject* digicode = CreateGameObject< DigiCodeObject>();
 	digicode->InitCode("0000");
 	digicode->m_isActiveCode = true;
+	digicode->m_digiCodeOnX = true;
 	CreateGridChunks();
 	mp_monster = CreateGameObject<Monster>();
 	PathFindingComponent pc;

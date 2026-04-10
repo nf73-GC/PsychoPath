@@ -3,7 +3,12 @@
 
 //lib
 
+#if _DEBUG
 #pragma comment(lib, "../../ide/nam_engine/x64/Debug/nam_engine.lib")
+#else
+#pragma comment(lib, "../../ide/nam_engine/x64/Release/nam_engine.lib")
+#endif
+
 #include <FrameworkEngine.h>
 #include <CollisionInfo.h>
 

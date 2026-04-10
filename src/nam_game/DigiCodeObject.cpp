@@ -33,14 +33,6 @@ void DigiCodeObject::OnInit()
 		go->AddBoxCollider((int)TagCollision::_Decor);
 		m_buttons[i] = go;
 	}
-	MeshRendererComponent mrc;
-
-	Mesh* p_digicodeMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	p_digicodeMesh->BuildBox({ 0.5f, 0.5f, 0.01f }, { 1, 1, 1, 1 });
-	p_digicodeMesh->SetTexture((int)TagTexture::_Floor);
-	mrc.SetMeshInstance(p_digicodeMesh);
-
-	AddComponent(mrc);
 	mp_transform->SetWorldPosition({ 5,1,0 });
 
 	AddBoxCollider((int)TagCollision::_Decor);
@@ -51,12 +43,26 @@ void DigiCodeObject::OnInit()
 	mp_codeInterface->CreateText(textPosition, " ", 2, { 0,0,0,0.75f });
 
 	mp_codeInterface->SetActive(false);
+
+	Mesh* p_digicodeMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	MeshRendererComponent mrc;
+	mrc.SetMeshInstance(p_digicodeMesh);
+	AddComponent(mrc);
+	p_digicodeMesh->SetTexture((int)TagTexture::_Floor);
+	p_digicodeMesh->BuildBox({1 , 1,1}, { 1, 1, 1, 1 });
 }
 
 void DigiCodeObject::OnStart()
 {
-	Mesh* p_mesh = GetComponent<MeshRendererComponent>().mp_mesh;
-	XMFLOAT3 dim = {p_mesh->m_extend.x * 2.f,p_mesh->m_extend.y * 2.f,p_mesh->m_extend.z * 2.f};
+
+	BoxColliderComponent& bcc = GetComponent<BoxColliderComponent>();
+
+	MeshRendererComponent& p_mesh = GetComponent< MeshRendererComponent>();
+	
+	p_mesh.mp_mesh->BuildBox({ bcc.m_box.Extents.x * 2  , bcc.m_box.Extents.y * 2,bcc.m_box.Extents.z * 2 }, { 1, 1, 1, 1 });
+
+
+	XMFLOAT3 dim = { p_mesh.mp_mesh->m_extend.x * 2.f,p_mesh.mp_mesh->m_extend.y * 2.f,p_mesh.mp_mesh->m_extend.z * 2.f};
 
 	bool positionOnX = (dim.x < dim.z);
 

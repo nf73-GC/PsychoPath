@@ -15,6 +15,7 @@ class Door : public nam::GameObject
 	bool m_isClosed = true;
 	bool m_isOnAnimation = false;
 	bool m_canOpen = true;
+	bool m_canOpenFirst = false;
 
 	//If false the pivot is on the left
 	bool m_rightPivot = false;

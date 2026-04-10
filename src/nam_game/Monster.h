@@ -7,6 +7,7 @@ public:
 	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> m_pursuitPoints = {};
 
 	PathFindingComponent* mp_pathComp = nullptr;
+	StatesManager m_stateManager;
 
 	enum States
 	{
@@ -19,7 +20,6 @@ public:
 private:
 	
 	Mesh* mp_mesh = nullptr;
-	StatesManager m_stateManager;
 
 	//Stats
 	float m_height = 2.f;

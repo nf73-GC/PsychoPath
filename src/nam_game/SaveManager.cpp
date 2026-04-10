@@ -85,6 +85,7 @@ void SaveManager::GetNewDatas()
 {
 	SaveDatas newDatas = {};
 	m_saveDatas = newDatas;
+	SaveDatasInFile();
 }
 
 SaveDatas& SaveManager::GetDatas()

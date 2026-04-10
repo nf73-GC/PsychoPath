@@ -30,7 +30,7 @@ void Player::OnInit()
 
 	PhysicComponent pc;
 	pc.m_bounciness = 0.f;
-	pc.m_isKinematic = true;
+	pc.m_isKinematic = false;
 	AddComponent(pc);
 
 	m_stateManager.Init({ States::_IDLE, States::_WALK, States::_RUN, States::_JUMP, States::_CROUCH, States::_SLIDE, States::_CLIMB, States::_HIDE,States::_DEATH });
@@ -376,7 +376,17 @@ void Player::SwitchHideState()
 	if (m_stateManager.IsActiveState(States::_HIDE) == false)
 	{
 		m_stateManager.SetExclusiveActiveState(States::_HIDE);
-		return;
+
+		Monster* p_monster = (Monster*)GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Monster);
+
+		if (p_monster == nullptr)
+			return;
+
+		if(p_monster->m_stateManager.IsActiveState(Monster::States::_PURSUIT))
+			return;
+
+		if (p_monster->m_stateManager.IsActiveState(Monster::States::_FOLLOW))
+			p_monster->m_stateManager.SetExclusiveActiveState(Monster::States::_PATROL);
 	}
 		
 	m_stateManager.DesactivateState(States::_HIDE);

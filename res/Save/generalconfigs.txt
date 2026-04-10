@@ -1,4 +1,4 @@
 SensivityScale 1
-GlobalVolume 0.3
+GlobalVolume 0.5
 MusicVolume 1
 SfxVolume 1

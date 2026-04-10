@@ -41,7 +41,6 @@ void GameScene::Start()
 	}
 
 	mp_monster->AddPursuitPoints(m_pursuitPoints);
-	//mp_monster->ActivatePursuit();
 }
 
 void GameScene::Update()
@@ -51,15 +50,6 @@ void GameScene::Update()
 	if (Input::IsKeyDown('P'))
 	{
 		SaveManager::SaveDatasInFile();
-	}
-
-	if (Input::IsKeyDown('A'))
-	{
-		CHRONO.SetTimeWarp(5.f);
-	}
-	else if (Input::IsKeyUp('A'))
-	{
-		CHRONO.SetTimeWarp(1.f);
 	}
 }
 

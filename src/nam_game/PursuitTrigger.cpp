@@ -27,5 +27,6 @@ void PursuitTrigger::OnCollision(u32 self, u32 other, const CollisionInfo& colli
 
 		Monster* m = (Monster*)GetScene()->GetFirstGameObjectWithTag((int)TagObject::_Monster);
 		m->ActivatePursuit();
+		m->mp_transform->SetWorldPosition({ 68.f, 0.3f, 0.5f });
 	}
 }

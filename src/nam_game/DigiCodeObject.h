@@ -5,7 +5,6 @@ class DigiCodeObject : public GameObject
 
 	Door* m_door = nullptr;
 
-
 	std::string m_CodeValues;
 	std::string m_Code;
 

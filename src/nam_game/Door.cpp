@@ -22,6 +22,9 @@ void Door::OnInit()
 
 void Door::OnStart()
 {
+	if (m_isClosed == false)
+		ToggleDoor();
+
 	m_canOpen = m_canOpenFirst;
 
 	if (m_dims.width == 0 && m_dims.depth == 0)

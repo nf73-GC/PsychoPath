@@ -66,8 +66,8 @@ void Player::OnInit()
 void Player::OnStart()
 {
 	SaveDatas& dat = SaveManager::GetDatas();
-
-	SetPursuitMode(dat.hasFlashlight);
+	SetPursuitMode(false);
+	SetHasFlashlight(dat.hasFlashlight);
 	m_batteryCount = 0;
 	GetComponent<PhysicComponent>().ResetVelocity(true, true, true);
 	m_isPaused = false;
@@ -262,7 +262,7 @@ void Player::HandleInputs()
 	if (Input::IsKeyDown(GameKeybinds::GetKey(KeyAction::_Jump)) || p_0->IsButtonDown(GameKeybinds::GetButton(KeyAction::_Jump)))
 	{
 		if(m_isGrounded)
-			Jump(5.f);
+			Jump(4.f);
 	}
 
 	//RUN

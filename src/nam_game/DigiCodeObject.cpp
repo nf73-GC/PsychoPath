@@ -2,7 +2,9 @@
 #include "DigiCodeObject.h"
 #include "UIObject.h"
 #include "InteractComponent.h"
+#include "InventoryScene.h"
 #include <regex>
+
 void DigiCodeObject::OnInit()
 {
 	SetBehavior();
@@ -26,6 +28,7 @@ void DigiCodeObject::OnInit()
 		ic.m_indicator = std::to_string(i);
 		ic.InitInteract([this, go, i]()
 			{
+				AudioManager::PlaySound("ButtonHover", 1.5f);
 				this->m_CodeValues += std::to_string(i);
 			});
 		go->AddComponent(ic);
@@ -39,14 +42,18 @@ void DigiCodeObject::OnInit()
 
 	XMFLOAT2 textPosition = WINDOW->GetCenter(true);
 	textPosition.x += textPosition.x * 0.65f;
-	textPosition.y -= textPosition.y *0.75f;
-	mp_codeInterface->CreateText(textPosition, " ", 2, { 0,0,0,0.75f });
+	textPosition.y -= textPosition.y * 0.75f;
+	mp_codeInterface->CreateText(textPosition, " ", 1, { 1,1,1,0.75f });
 
 	mp_codeInterface->SetActive(false);
 }
 
 void DigiCodeObject::OnStart()
 {
+	mp_codeInterface->SetActive(false);
+	m_isActiveCode = true;
+	m_CodeValues.clear();
+
 	Mesh* p_digicodeMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
 	MeshRendererComponent mrc;
 
@@ -66,8 +73,6 @@ void DigiCodeObject::OnStart()
 	}
 
 	XMFLOAT3 dim = { mrc.mp_mesh->m_extend.x * 2.f,mrc.mp_mesh->m_extend.y * 2.f,mrc.mp_mesh->m_extend.z * 2.f};
-
-
 	XMFLOAT3 basePos = mp_transform->GetWorldPosition();
 
 	float spacingX = dim.x * 0.30f;
@@ -136,6 +141,12 @@ void DigiCodeObject::OnUpdate()
 	else
 		mp_codeInterface->SetActive(true);
 
+	if (SCENE_MANAGER.IsSceneActive((int)TagScene::_Inventory) || SCENE_MANAGER.IsSceneActive((int)TagScene::_Pause))
+	{
+		mp_codeInterface->SetActive(false);
+		return;
+	}
+
 	if (m_CodeValues.size() > m_Code.size())
 		m_CodeValues.clear();
 
@@ -143,6 +154,7 @@ void DigiCodeObject::OnUpdate()
 	{
 		if (m_CodeValues == m_Code)
 		{
+			AudioManager::PlaySound("SaveButton");
 			m_isActiveCode = false;
 
 			InteractComponent& ic = m_door->GetComponent<InteractComponent>();
@@ -155,6 +167,7 @@ void DigiCodeObject::OnUpdate()
 		else
 			m_CodeValues.clear();
 	}
+
 	std::string codeValue = "Code : " + m_CodeValues;
 	mp_codeInterface->mp_text->SetText(codeValue);
 }

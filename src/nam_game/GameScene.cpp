@@ -46,11 +46,6 @@ void GameScene::Start()
 void GameScene::Update()
 {
 	SaveManager::UpdateDisplay(CHRONO.GetRealDeltaTime());
-
-	if (Input::IsKeyDown('P'))
-	{
-		SaveManager::SaveDatasInFile();
-	}
 }
 
 void GameScene::End()

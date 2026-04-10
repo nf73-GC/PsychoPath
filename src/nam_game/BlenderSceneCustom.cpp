@@ -256,6 +256,16 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
         if (std::regex_search(name, match, pattern))
         {
             DigiCodeObject* dc = s->CreateGameObject<DigiCodeObject>();
+            
+            if (std::regex_search(name, std::regex("right")))
+            {
+                dc->m_digiCodeOnX = true;
+            }
+            else
+            {
+                dc->m_digiCodeOnX = false;
+            }
+
             dc->InitCode(match[1]);
             dc->m_isActiveCode = true;
 

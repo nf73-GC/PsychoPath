@@ -33,14 +33,6 @@ void DigiCodeObject::OnInit()
 		go->AddBoxCollider((int)TagCollision::_Decor);
 		m_buttons[i] = go;
 	}
-	MeshRendererComponent mrc;
-
-	Mesh* p_digicodeMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
-	p_digicodeMesh->BuildBox({ 0.5f, 0.5f, 0.01f }, { 1, 1, 1, 1 });
-	p_digicodeMesh->SetTexture((int)TagTexture::_Floor);
-	mrc.SetMeshInstance(p_digicodeMesh);
-
-	AddComponent(mrc);
 	mp_transform->SetWorldPosition({ 5,1,0 });
 
 	AddBoxCollider((int)TagCollision::_Decor);
@@ -55,10 +47,26 @@ void DigiCodeObject::OnInit()
 
 void DigiCodeObject::OnStart()
 {
-	Mesh* p_mesh = GetComponent<MeshRendererComponent>().mp_mesh;
-	XMFLOAT3 dim = {p_mesh->m_extend.x * 2.f,p_mesh->m_extend.y * 2.f,p_mesh->m_extend.z * 2.f};
+	Mesh* p_digicodeMesh = RENDER_ITEM_MANAGER.CreateRenderItem<Mesh>();
+	MeshRendererComponent mrc;
 
-	bool positionOnX = (dim.x < dim.z);
+	if (m_digiCodeOnX)
+	{
+		p_digicodeMesh->SetTexture((int)TagTexture::_Floor);
+		p_digicodeMesh->BuildBox({ 0.5f, 0.5f, 0.01f }, { 1, 1, 1, 1 });
+		mrc.SetMeshInstance(p_digicodeMesh);
+		AddComponent(mrc);
+	}
+	else
+	{
+		p_digicodeMesh->SetTexture((int)TagTexture::_Floor);
+		p_digicodeMesh->BuildBox({ 0.01f, 0.5f, 0.5f }, { 1, 1, 1, 1 });
+		mrc.SetMeshInstance(p_digicodeMesh);
+		AddComponent(mrc);
+	}
+
+	XMFLOAT3 dim = { mrc.mp_mesh->m_extend.x * 2.f,mrc.mp_mesh->m_extend.y * 2.f,mrc.mp_mesh->m_extend.z * 2.f};
+
 
 	XMFLOAT3 basePos = mp_transform->GetWorldPosition();
 
@@ -79,19 +87,17 @@ void DigiCodeObject::OnStart()
 		{
 			XMFLOAT3 pos = basePos;
 
-			if (positionOnX)
-			{
-
-				pos.x -= depthOffsetX;
-				pos.y += starty - i * spacingY;
-				pos.z += startz - j * spacingZ ;
-
-			}
-			else
+			if (m_digiCodeOnX)
 			{
 				pos.x -= startx - j * spacingX;
 				pos.y += starty - i * spacingY;
 				pos.z += depthOffsetZ;
+			}
+			else
+			{
+				pos.x -= depthOffsetX;
+				pos.y += starty - i * spacingY;
+				pos.z += startz - j * spacingZ;
 			}
 
 			m_buttons[i * 3 + j]->mp_transform->SetWorldPosition(pos);
@@ -99,20 +105,17 @@ void DigiCodeObject::OnStart()
 		{
 			XMFLOAT3 pos = basePos;
 
-			if (positionOnX)
+			if (m_digiCodeOnX)
 			{
-
-				pos.x -= depthOffsetZ;
-				pos.y += starty - 3 * spacingY;
-				pos.z += startz - 2 * spacingZ;
-
-			}
-			else
-			{
-
 				pos.x += startx - 2 * spacingX;
 				pos.y += starty - 3 * spacingY;
 				pos.z += depthOffsetZ;
+			}
+			else
+			{
+				pos.x -= depthOffsetZ;
+				pos.y += starty - 3 * spacingY;
+				pos.z += startz - 2 * spacingZ;
 			}
 
 			m_buttons[0]->mp_transform->SetWorldPosition(pos);

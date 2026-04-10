@@ -92,7 +92,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR cmdLine, i
 	SCENE_MANAGER.CreateScene<OptionsScene>((int)TagScene::_Options);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Options, false);
 
-	SCENE_MANAGER.CreateScene<GameScene>((int)TagScene::_Main);
+	SCENE_MANAGER.CreateScene<TestSceneTeddy>((int)TagScene::_Main);
 	SCENE_MANAGER.SetActiveScene((int)TagScene::_Main, false);
 
 	SCENE_MANAGER.CreateScene<PauseScene>((int)TagScene::_Pause);

@@ -41,6 +41,8 @@ inline static void LoadCommonAssets(App* p_app)
 	APP->LoadTexture(L"../../res/Sprites/battery.dds", (int)TagTexture::_BatteryCharge, false);
 	APP->LoadTexture(L"../../res/Assets/Stalker/Monster_Base_Color.dds", (int)TagTexture::_Stalker, false);
 
+	APP->LoadTexture(L"../../res/Assets/Stalker/Monster_Base_Color.dds", (int)TagTexture::_Stalker, false);
+
 	AudioManager::LoadMusic("Seeking", "../../res/Musics/seeking.wav", 0.4f);
 	AudioManager::LoadMusic("Ambient2", "../../res/Musics/ambient2.wav", 0.25f);
 	AudioManager::LoadMusic("Intense", "../../res/Musics/intense.wav", 0.75f);

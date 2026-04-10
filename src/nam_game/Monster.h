@@ -4,6 +4,8 @@
 class Monster : public nam::GameObject
 {
 public:
+	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> m_pursuitPoints = {};
+
 	PathFindingComponent* mp_pathComp = nullptr;
 
 	enum States
@@ -33,8 +35,6 @@ private:
 	//Animation
 	bool m_isPlayerCaught = false;
 	Timer m_animTimer;
-
-	std::priority_queue<PursuitPoint, Vector<PursuitPoint>, Compare> m_pursuitPoints = {};
 
 public:
 	void OnInit() override;

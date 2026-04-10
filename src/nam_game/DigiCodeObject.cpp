@@ -56,7 +56,6 @@ void DigiCodeObject::OnInit()
 void DigiCodeObject::OnStart()
 {
 	Mesh* p_mesh = GetComponent<MeshRendererComponent>().mp_mesh;
-
 	XMFLOAT3 dim = {p_mesh->m_extend.x * 2.f,p_mesh->m_extend.y * 2.f,p_mesh->m_extend.z * 2.f};
 
 	bool positionOnX = (dim.x < dim.z);

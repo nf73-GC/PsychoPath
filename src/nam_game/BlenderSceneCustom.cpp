@@ -25,6 +25,8 @@
 
 #include "GameScene.h"
 
+#include "InventoryScene.h"
+
 static int TexturesLoaded = 0;
 inline void MakeCustomGeometry(
     Vector<float> vertices,
@@ -240,6 +242,7 @@ GameObject* BlenderSceneCustom::HandleGameObjectType(Scene* s, std::string name)
     	    });
 
         p_ref = p_door;
+        p_ref->m_name = name;
     }
     else if (hasName(Regexword::TRIGGER_PURSUIT, name))
     {
@@ -342,8 +345,14 @@ void BlenderSceneCustom::HandleTexture(nlohmann::json::value_type& obj, Mesh* p_
     if (!baseColorTex.empty())
     {
         size index = baseColorTex.size();
-        baseColorTex = baseColorTex.substr(0, index - 3);
-        baseColorTex += std::string("dds");
+
+        size_t pos = baseColorTex.find('.');
+        if (pos != std::string::npos)
+        {
+            baseColorTex.erase(pos);
+        }
+
+        baseColorTex += std::string(".dds");
 
         std::wstring pathColor(baseColorTex.begin(), baseColorTex.end());
 
@@ -480,6 +489,28 @@ void BlenderSceneCustom::HandleChunkRoom(Chunk* p_chunk, Scene* p_scene, std::st
 {
     if (p_go == nullptr)
         return;
+
+    std::regex patternFirstDoor("locked0");
+    if (std::regex_search(name, patternFirstDoor))
+    {
+        Door* p_door = (Door*)p_go;
+
+        p_door->GetComponent<InteractComponent>().InitInteract([p_door]
+            {
+                if (InventoryScene* is = (InventoryScene*)SCENE_MANAGER.GetScene((int)TagScene::_Inventory))
+                {
+                    if (is->HasItem(ItemListName::FirstKey))
+                    {
+                        AudioManager::PlaySound("DoorOpenLocked");
+                        is->UseItem(ItemListName::FirstKey);
+                        p_door->CanOpen(true);
+                    }
+   
+                    p_door->ToggleDoor();
+                }
+            
+            });
+    }
 
     std::smatch roomMatch;
     std::regex patternRoom(Regexword::ROOM);
